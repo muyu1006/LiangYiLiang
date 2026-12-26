@@ -11,7 +11,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
-import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentTorchBinding
@@ -37,12 +36,10 @@ class TorchFragment : BaseScreenFragment() {
     private lateinit var controller: TorchController
     private var mode = Mode.OFF
     private var blinkJob: Job? = null
-    private var warned = false
+    private var askedPermission = false
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (!granted) {
-            Toast.makeText(requireContext(), getString(R.string.permission_needed), Toast.LENGTH_SHORT).show()
-        }
+        if (_binding != null && !granted) showFailure(R.string.torch_permission)
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -61,65 +58,71 @@ class TorchFragment : BaseScreenFragment() {
         binding.chipSlow.setOnClickListener { select(Mode.SLOW) }
         binding.chipSos.setOnClickListener { select(Mode.SOS) }
 
-        if (!controller.available) {
-            binding.tvState.text = getString(R.string.unavailable_torch)
-        }
         select(Mode.OFF)
     }
 
+    private fun hasPermission() =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
     override fun onResume() {
         super.onResume()
-        if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+        controller.observeUnavailable {
+            if (mode != Mode.OFF) showFailure(R.string.torch_failed)
+        }
+        if (!hasPermission() && !askedPermission) {
+            askedPermission = true
             permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
     override fun onPause() {
-        super.onPause()
         select(Mode.OFF)
+        controller.release()
+        super.onPause()
     }
 
     private fun select(newMode: Mode) {
-        mode = newMode
         blinkJob?.cancel()
         blinkJob = null
+        if (newMode != Mode.OFF && !isResumed) return
+        if (newMode != Mode.OFF && !hasPermission()) {
+            showFailure(R.string.torch_permission)
+            return
+        }
+        mode = newMode
         when (newMode) {
-            Mode.OFF -> applyTorch(false)
-            Mode.STEADY -> applyTorch(true)
-            Mode.SLOW -> blinkJob = viewLifecycleOwner.lifecycleScope.launch {
-                while (isActive) {
-                    applyTorch(true)
-                    delay(650)
-                    applyTorch(false)
-                    delay(420)
-                }
+            Mode.OFF, Mode.STEADY -> if (!controller.setTorch(newMode == Mode.STEADY)) {
+                showFailure(R.string.torch_failed)
+                return
             }
-            Mode.SOS -> blinkJob = viewLifecycleOwner.lifecycleScope.launch {
-                val unit = 170L
-                while (isActive) {
-                    repeat(3) {
-                        applyTorch(true); delay(unit)
-                        applyTorch(false); delay(unit)
+            Mode.SLOW, Mode.SOS -> {
+                val pattern = if (newMode == Mode.SOS) BlinkPattern.sos else BlinkPattern.slow
+                blinkJob = viewLifecycleOwner.lifecycleScope.launch {
+                    while (isActive) {
+                        for (flash in pattern) {
+                            if (!controller.setTorch(true)) return@launch showFailure(R.string.torch_failed)
+                            delay(flash.onMs)
+                            if (!controller.setTorch(false)) return@launch showFailure(R.string.torch_failed)
+                            delay(flash.offMs)
+                        }
                     }
-                    delay(unit * 2)
-                    repeat(3) {
-                        applyTorch(true); delay(unit * 3)
-                        applyTorch(false); delay(unit)
-                    }
-                    delay(unit * 6)
                 }
+                if (mode == Mode.OFF) return
             }
         }
         updateChips()
         updateIndicator()
+        if (!controller.available) binding.tvState.setText(R.string.unavailable_torch)
     }
 
-    private fun applyTorch(on: Boolean) {
-        val ok = controller.setTorch(on)
-        if (!ok && on && !warned) {
-            warned = true
-            Toast.makeText(requireContext(), getString(R.string.unavailable_torch), Toast.LENGTH_SHORT).show()
-        }
+    private fun showFailure(message: Int) {
+        blinkJob?.cancel()
+        controller.setTorch(false)
+        mode = Mode.OFF
+        updateChips()
+        updateIndicator()
+        binding.indicator.text = "—"
+        binding.tvState.setText(message)
     }
 
     private fun updateChips() {
