@@ -132,7 +132,7 @@
     <string name="settings_declination_desc">当前 %1$s°</string>
     <string name="settings_export">导出记录为 CSV</string>
     <string name="settings_about">关于</string>
-    <string name="settings_about_desc">量一量 1.0 · 单 Activity + MVVM · 全部离线</string>
+    <string name="settings_about_desc">量一量 %1$s · 单 Activity + MVVM · 全部离线</string>
     <string name="settings_tech_desc">Kotlin · 自定义 View · AudioRecord · FFT · 传感器融合 · Room</string>
 
     <!-- 校准 -->

@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.example.liangyiliang.BuildConfig
 import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.MainActivity
 import com.example.liangyiliang.R
@@ -38,6 +39,7 @@ class SettingsFragment : BaseScreenFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireHeader()
+        binding.tvAbout.text = getString(R.string.settings_about_desc, BuildConfig.VERSION_NAME)
         setTitle(getString(R.string.settings_title))
 
         binding.rowCalibration.setOnClickListener { (requireActivity() as MainActivity).openCalibration() }
