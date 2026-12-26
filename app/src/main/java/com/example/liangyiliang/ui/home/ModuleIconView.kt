@@ -11,6 +11,8 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.withRotation
+import androidx.core.graphics.withTranslation
 import com.example.liangyiliang.R
 
 /** 44 单位高的静态示意图。紧凑版用于收藏与编辑，宽版用于分类卡片。 */
@@ -73,21 +75,20 @@ class ModuleIconView @JvmOverloads constructor(context: Context, attrs: Attribut
             else -> 120f
         }
         val scale = minOf(width / span, height / 44f)
-        canvas.save()
-        canvas.translate(width / 2f, height / 2f)
-        canvas.scale(scale, scale)
-        when (type) {
-            ModuleType.DECIBEL -> sound(canvas)
-            ModuleType.SPECTRUM -> spectrum(canvas)
-            ModuleType.LEVEL -> level(canvas)
-            ModuleType.COMPASS -> compass(canvas)
-            ModuleType.ALTITUDE -> altitude(canvas)
-            ModuleType.LIGHT -> light(canvas)
-            ModuleType.TORCH -> torch(canvas)
-            ModuleType.ENV_CHECK -> environment(canvas)
-            ModuleType.SENSOR_LAB -> Unit
+        canvas.withTranslation(width / 2f, height / 2f) {
+            canvas.scale(scale, scale)
+            when (type) {
+                ModuleType.DECIBEL -> sound(canvas)
+                ModuleType.SPECTRUM -> spectrum(canvas)
+                ModuleType.LEVEL -> level(canvas)
+                ModuleType.COMPASS -> compass(canvas)
+                ModuleType.ALTITUDE -> altitude(canvas)
+                ModuleType.LIGHT -> light(canvas)
+                ModuleType.TORCH -> torch(canvas)
+                ModuleType.ENV_CHECK -> environment(canvas)
+                ModuleType.SENSOR_LAB -> Unit
+            }
         }
-        canvas.restore()
     }
 
     private fun sound(c: Canvas) {
@@ -114,10 +115,9 @@ class ModuleIconView @JvmOverloads constructor(context: Context, attrs: Attribut
             }
             c.drawArc(-29f, -16f, 29f, 42f, 183f + 5.65f * i, 4.1f, false, stroke(color, 3.3f))
             if (i % 3 == 0) {
-                c.save()
-                c.rotate(-85f + i * 5.65f, 0f, 13f)
-                c.drawLine(0f, -10f, 0f, -7f, stroke(muted, 1f))
-                c.restore()
+                c.withRotation(-85f + i * 5.65f, 0f, 13f) {
+                    drawLine(0f, -10f, 0f, -7f, stroke(muted, 1f))
+                }
             }
         }
         c.drawLine(0f, 13f, -9f, -7f, stroke(ink, 2.2f))

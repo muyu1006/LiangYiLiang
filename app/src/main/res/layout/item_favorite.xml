@@ -3,8 +3,7 @@
     style="@style/ToolCard"
     android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
     android:orientation="vertical" android:gravity="center"
-    android:paddingStart="2dp" android:paddingEnd="2dp"
-    android:paddingTop="@dimen/space_8" android:paddingBottom="@dimen/space_8">
+    android:padding="4dp" android:minHeight="72dp">
 
     <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
         android:layout_width="match_parent" android:layout_height="32dp" />

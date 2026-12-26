@@ -92,7 +92,7 @@
 
         <TextView style="@style/SectionHeading" android:text="@string/home_env" />
 
-        <LinearLayout android:id="@+id/environmentCard" style="@style/ToolCard"
+        <LinearLayout android:id="@+id/environmentCard" android:baselineAligned="false" style="@style/ToolCard"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:gravity="center_vertical" android:orientation="horizontal">
 

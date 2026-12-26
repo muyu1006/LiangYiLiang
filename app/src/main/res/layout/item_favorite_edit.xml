@@ -3,7 +3,7 @@
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:gravity="center_vertical"
     android:background="@drawable/bg_card" android:layout_marginBottom="@dimen/space_8"
-    android:paddingStart="@dimen/space_12" android:minHeight="58dp">
+    android:paddingStart="@dimen/space_12" android:paddingEnd="0dp" android:minHeight="58dp">
 
     <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
         android:layout_width="32dp" android:layout_height="32dp" />

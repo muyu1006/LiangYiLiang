@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.isEmpty
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
@@ -50,11 +51,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             types.forEach { type ->
                 val item = items.getValue(type)
                 val card = ItemModuleCardBinding.inflate(layoutInflater, row, false)
-                card.title.text = when (type) {
-                    ModuleType.ALTITUDE -> getString(R.string.home_altitude)
-                    ModuleType.SPECTRUM -> getString(R.string.home_spectrum)
-                    else -> item.title
-                }
+                card.title.text = item.title
                 card.icon.wide = true
                 card.icon.type = type
                 card.desc.text = item.reason
@@ -76,7 +73,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     LiangApp.instance.prefs.favoriteTools.map(FavoriteTools::decode).distinctUntilChanged().collect {
-                        if (it != favorites || b.favorites.childCount == 0) showFavorites(b, items, it)
+                        if (it != favorites || b.favorites.isEmpty()) showFavorites(b, items, it)
                         favorites = it
                         b.editFavorites.isEnabled = true
                     }
@@ -129,7 +126,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 addCard(row, card.root)
             }
             repeat(columns - group.size) {
-                addCard(row, Space(requireContext()).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+                addCard(row, Space(requireContext()).apply { layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f) })
             }
         }
     }
