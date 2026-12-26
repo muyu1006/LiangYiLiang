@@ -27,9 +27,10 @@ class SkinPreviewView @JvmOverloads constructor(
         }
     }
 
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        postOnAnimation(ticker)
+    override fun onVisibilityAggregated(isVisible: Boolean) {
+        super.onVisibilityAggregated(isVisible)
+        removeCallbacks(ticker)
+        if (isVisible) postOnAnimation(ticker)
     }
 
     override fun onDetachedFromWindow() {

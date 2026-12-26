@@ -5,6 +5,7 @@ import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -29,7 +30,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     private val binding get() = _binding!!
 
     private lateinit var sensorManager: SensorManager
-    private val valueViews = HashMap<Sensor, TextView>()
+    private val valueViews = HashMap<Sensor, ItemSensorRowBinding>()
 
     private val triaxialTypes = setOf(
         Sensor.TYPE_ACCELEROMETER,
@@ -37,10 +38,11 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         Sensor.TYPE_MAGNETIC_FIELD,
         Sensor.TYPE_GRAVITY,
         Sensor.TYPE_LINEAR_ACCELERATION,
-        Sensor.TYPE_ACCELEROMETER_UNCALIBRATED,
         Sensor.TYPE_GYROSCOPE_UNCALIBRATED,
         Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED
-    )
+    ).let { types ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) types + Sensor.TYPE_ACCELEROMETER_UNCALIBRATED else types
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSensorLabBinding.inflate(inflater, container, false)
@@ -57,8 +59,15 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
 
     override fun onResume() {
         super.onResume()
-        valueViews.keys.forEach { sensor ->
-            sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+        valueViews.forEach { (sensor, row) ->
+            val registered = try {
+                sensor.reportingMode != Sensor.REPORTING_MODE_ONE_SHOT &&
+                    sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+            } catch (_: SecurityException) {
+                false
+            }
+            row.tvStatus.setText(if (registered) R.string.lab_available else R.string.lab_unreadable)
+            if (!registered) row.tvValue.text = "--"
         }
     }
 
@@ -68,6 +77,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     }
 
     override fun onDestroyView() {
+        valueViews.clear()
         super.onDestroyView()
         _binding = null
     }
@@ -78,19 +88,19 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
 
         addSection(getString(R.string.lab_section_builtin))
         val known = linkedMapOf(
-            Sensor.TYPE_ACCELEROMETER to (R.string.lab_name_accel to R.string.lab_unit_accel),
-            Sensor.TYPE_GYROSCOPE to (R.string.lab_name_gyro to R.string.lab_unit_gyro),
-            Sensor.TYPE_MAGNETIC_FIELD to (R.string.lab_name_mag to R.string.lab_unit_mag),
-            Sensor.TYPE_LIGHT to (R.string.lab_name_light to R.string.lab_unit_light),
-            Sensor.TYPE_PROXIMITY to (R.string.lab_name_proximity to R.string.lab_unit_proximity),
-            Sensor.TYPE_PRESSURE to (R.string.lab_name_pressure to R.string.lab_unit_pressure)
+            Sensor.TYPE_ACCELEROMETER to R.string.lab_name_accel,
+            Sensor.TYPE_GYROSCOPE to R.string.lab_name_gyro,
+            Sensor.TYPE_MAGNETIC_FIELD to R.string.lab_name_mag,
+            Sensor.TYPE_LIGHT to R.string.lab_name_light,
+            Sensor.TYPE_PROXIMITY to R.string.lab_name_proximity,
+            Sensor.TYPE_PRESSURE to R.string.lab_name_pressure
         )
 
         val shown = HashSet<Sensor>()
         known.forEach { (type, res) ->
             val sensor = sensorManager.getDefaultSensor(type)
             if (sensor != null) shown.add(sensor)
-            addRow(sensor, type, getString(res.first), getString(res.second))
+            addRow(sensor, type, getString(res))
         }
 
         val others = sensorManager.getSensorList(Sensor.TYPE_ALL)
@@ -98,7 +108,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         if (others.isNotEmpty()) {
             addSection(getString(R.string.lab_section_all, others.size))
             others.forEach { sensor ->
-                addRow(sensor, sensor.type, sensor.name.ifBlank { typeName(sensor.type) }, unitOf(sensor.type))
+                addRow(sensor, sensor.type, sensor.name.ifBlank { typeName(sensor.type) })
             }
         }
     }
@@ -114,7 +124,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         binding.container.addView(tv)
     }
 
-    private fun addRow(sensor: Sensor?, type: Int, displayName: String, unit: String) {
+    private fun addRow(sensor: Sensor?, type: Int, displayName: String) {
         val item = ItemSensorRowBinding.inflate(layoutInflater, binding.container, false)
         item.tvName.text = displayName
         item.tvSub.text = sensor?.vendor?.takeIf { it.isNotBlank() } ?: typeName(type)
@@ -129,14 +139,15 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
             item.tvValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
             item.tvStatus.text = getString(R.string.lab_available)
             item.tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
-            valueViews[sensor] = item.tvValue
+            valueViews[sensor] = item
             item.root.setOnClickListener { showDetail(sensor, displayName) }
         }
         binding.container.addView(item.root)
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        val tv = valueViews[event.sensor] ?: return
+        if (!isResumed) return
+        val tv = valueViews[event.sensor]?.tvValue ?: return
         val values = event.values
         if (values.isEmpty()) return
         val num = when {
@@ -179,8 +190,8 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         Sensor.TYPE_LIGHT -> getString(R.string.lab_unit_light)
         Sensor.TYPE_PROXIMITY -> getString(R.string.lab_unit_proximity)
         Sensor.TYPE_PRESSURE -> getString(R.string.lab_unit_pressure)
-        Sensor.TYPE_RELATIVE_HUMIDITY -> "%"
-        Sensor.TYPE_AMBIENT_TEMPERATURE -> "℃"
+        Sensor.TYPE_RELATIVE_HUMIDITY -> getString(R.string.lab_unit_humidity)
+        Sensor.TYPE_AMBIENT_TEMPERATURE -> getString(R.string.lab_unit_temperature)
         Sensor.TYPE_STEP_COUNTER -> getString(R.string.lab_unit_step)
         else -> ""
     }

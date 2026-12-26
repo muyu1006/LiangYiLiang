@@ -53,8 +53,8 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
     private val listener = object : SensorHub.Listener {
         override fun onSensor(type: Int, values: FloatArray, timestampNanos: Long) {
             when (type) {
-                Sensor.TYPE_ACCELEROMETER -> accel = values.copyOf()
-                Sensor.TYPE_MAGNETIC_FIELD -> mag = values.copyOf()
+                Sensor.TYPE_ACCELEROMETER -> accel = values.copyInto(accel ?: FloatArray(3), endIndex = 3)
+                Sensor.TYPE_MAGNETIC_FIELD -> mag = values.copyInto(mag ?: FloatArray(3), endIndex = 3)
                 else -> return
             }
             val a = accel ?: return
@@ -64,7 +64,10 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
             if (now - lastEmit < 50L) return
 
             val heading = Attitude.headingDegrees(a, m)
-            if (heading.isNaN()) return
+            if (!heading.isFinite()) {
+                _state.value = UiState(declination = declination, warning = true)
+                return
+            }
             smoothed = Attitude.smoothHeading(smoothed, heading, 0.16f)
             lastEmit = now
 
@@ -86,7 +89,7 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
 
     init {
         viewModelScope.launch {
-            LiangApp.instance.prefs.configuredDeclination.collect { declination = it }
+            LiangApp.instance.prefs.configuredDeclination.collect { declination = it?.takeIf(Float::isFinite) }
         }
     }
 

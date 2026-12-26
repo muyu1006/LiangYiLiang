@@ -35,9 +35,14 @@ class SensorHub(context: Context) : SensorEventListener {
         val mgr = manager ?: return
         stop()
         this.listener = listener
-        for (type in types) {
+        for (type in types.distinct()) {
             val sensor = mgr.getDefaultSensor(type) ?: continue
-            if (mgr.registerListener(this, sensor, delayMicros)) {
+            val success = try {
+                mgr.registerListener(this, sensor, delayMicros)
+            } catch (_: SecurityException) {
+                false
+            }
+            if (success) {
                 registered.add(sensor)
             }
         }
@@ -53,6 +58,10 @@ class SensorHub(context: Context) : SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent) {
+        val values = event.values
+        if (values.isEmpty() || values.any { !it.isFinite() }) return
+        if ((event.sensor.type == Sensor.TYPE_ACCELEROMETER || event.sensor.type == Sensor.TYPE_MAGNETIC_FIELD)
+            && values.size < 3) return
         listener?.onSensor(event.sensor.type, event.values, event.timestamp)
     }
 

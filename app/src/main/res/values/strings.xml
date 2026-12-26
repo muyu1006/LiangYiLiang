@@ -199,12 +199,14 @@
 
     <!-- 体感游戏乐园 -->
     <string name="nav_game">体感乐园</string>
+    <string name="game_paused">已暂停\n点击继续</string>
     <string name="game_title">体感迷宫</string>
     <string name="unavailable_env">本机缺少麦克风与光线传感器，无法进行环境检测</string>
 
     <!-- 传感器实验室 -->
     <string name="lab_title">传感器实验室</string>
     <string name="lab_available">正常</string>
+    <string name="lab_unreadable">无法实时读取</string>
     <string name="lab_absent">不支持</string>
     <string name="lab_section_builtin">常用传感器</string>
     <string name="lab_section_all">设备上的其他传感器（%1$d）</string>

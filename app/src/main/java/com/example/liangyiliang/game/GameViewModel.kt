@@ -40,6 +40,9 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun stopSensors() {
         hub.stop()
+        smoothX = 0f
+        smoothY = 0f
+        _tilt.value = Tilt()
     }
 
     override fun onCleared() {

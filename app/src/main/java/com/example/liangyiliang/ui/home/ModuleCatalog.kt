@@ -31,7 +31,7 @@ object ModuleCatalog {
             item(context, ModuleType.DECIBEL, R.string.module_decibel, R.string.module_decibel_desc, mic, R.string.unavailable_mic),
             item(context, ModuleType.ENV_CHECK, R.string.module_env_check, R.string.module_env_check_desc, envAvailable, R.string.unavailable_env),
             item(context, ModuleType.LEVEL, R.string.module_level, R.string.module_level_desc, accel, R.string.unavailable_accel),
-            item(context, ModuleType.COMPASS, R.string.module_compass, R.string.module_compass_desc, mag && accel, R.string.unavailable_mag),
+            item(context, ModuleType.COMPASS, R.string.module_compass, R.string.module_compass_desc, mag && accel, if (accel) R.string.unavailable_mag else R.string.unavailable_accel),
             item(context, ModuleType.SPECTRUM, R.string.module_spectrum, R.string.module_spectrum_desc, mic, R.string.unavailable_mic),
             item(context, ModuleType.LIGHT, R.string.module_light, R.string.module_light_desc, light, R.string.unavailable_light),
             item(context, ModuleType.TORCH, R.string.module_torch, R.string.module_torch_desc, flash, R.string.unavailable_torch),

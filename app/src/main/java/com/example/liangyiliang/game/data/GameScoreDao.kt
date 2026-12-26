@@ -5,8 +5,25 @@ import androidx.room.Insert
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+private const val STATS_SQL = """
+SELECT
+    COUNT(*) AS plays,
+    COALESCE(SUM(CASE WHEN won = 1 THEN 1 ELSE 0 END), 0) AS wins,
+    COALESCE(SUM(stars), 0) AS stars,
+    COALESCE(SUM(coins), 0) AS earnedCoins,
+    COALESCE(SUM(CASE WHEN stars >= 3 THEN 1 ELSE 0 END), 0) AS threeStars,
+    COALESCE(SUM(CASE WHEN collisions = 0 AND stars > 0 THEN 1 ELSE 0 END), 0) AS perfectRuns,
+    COALESCE(SUM(CASE WHEN mode = 'ai' AND won = 1 THEN 1 ELSE 0 END), 0) AS aiWins,
+    COALESCE(SUM(CASE WHEN mode = 'hotseat' AND won = 1 THEN 1 ELSE 0 END), 0) AS versusWins,
+    COUNT(DISTINCT CASE WHEN stars > 0 THEN levelIndex END) AS levelsCleared
+FROM game_scores
+"""
+
 @Dao
 interface GameScoreDao {
+
+    @Insert
+    suspend fun insertAll(scores: List<GameScoreEntity>)
 
     @Insert
     suspend fun insert(score: GameScoreEntity): Long
@@ -38,37 +55,9 @@ interface GameScoreDao {
     @Query("SELECT COALESCE(SUM(coins), 0) FROM game_scores")
     suspend fun totalCoinsOnce(): Int
 
-    @Query(
-        """
-        SELECT
-            COUNT(*) AS plays,
-            COALESCE(SUM(CASE WHEN won = 1 THEN 1 ELSE 0 END), 0) AS wins,
-            COALESCE(SUM(stars), 0) AS stars,
-            COALESCE(SUM(coins), 0) AS earnedCoins,
-            COALESCE(SUM(CASE WHEN stars >= 3 THEN 1 ELSE 0 END), 0) AS threeStars,
-            COALESCE(SUM(CASE WHEN collisions = 0 AND stars > 0 THEN 1 ELSE 0 END), 0) AS perfectRuns,
-            COALESCE(SUM(CASE WHEN mode = 'ai' AND won = 1 THEN 1 ELSE 0 END), 0) AS aiWins,
-            COALESCE(SUM(CASE WHEN mode = 'hotseat' AND won = 1 THEN 1 ELSE 0 END), 0) AS versusWins,
-            COUNT(DISTINCT CASE WHEN stars > 0 THEN levelIndex END) AS levelsCleared
-        FROM game_scores
-        """
-    )
+    @Query(STATS_SQL)
     fun observeStats(): Flow<GameStats>
 
-    @Query(
-        """
-        SELECT
-            COUNT(*) AS plays,
-            COALESCE(SUM(CASE WHEN won = 1 THEN 1 ELSE 0 END), 0) AS wins,
-            COALESCE(SUM(stars), 0) AS stars,
-            COALESCE(SUM(coins), 0) AS earnedCoins,
-            COALESCE(SUM(CASE WHEN stars >= 3 THEN 1 ELSE 0 END), 0) AS threeStars,
-            COALESCE(SUM(CASE WHEN collisions = 0 AND stars > 0 THEN 1 ELSE 0 END), 0) AS perfectRuns,
-            COALESCE(SUM(CASE WHEN mode = 'ai' AND won = 1 THEN 1 ELSE 0 END), 0) AS aiWins,
-            COALESCE(SUM(CASE WHEN mode = 'hotseat' AND won = 1 THEN 1 ELSE 0 END), 0) AS versusWins,
-            COUNT(DISTINCT CASE WHEN stars > 0 THEN levelIndex END) AS levelsCleared
-        FROM game_scores
-        """
-    )
+    @Query(STATS_SQL)
     suspend fun statsOnce(): GameStats
 }

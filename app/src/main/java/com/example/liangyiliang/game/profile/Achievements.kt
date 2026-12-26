@@ -26,7 +26,7 @@ object Achievements {
         Achievement("plays_10", "🕹️", "小有所成", "累计完成 10 局", 10, 100) { it.plays },
         Achievement("plays_50", "🔥", "身经百战", "累计完成 50 局", 50, 300) { it.plays },
         Achievement("clear_1", "🏁", "闯关新手", "通过第 1 关", 1, 60) { it.levelsCleared },
-        Achievement("clear_all", "👑", "迷宫大师", "通关全部 3 个关卡", 3, 300) { it.levelsCleared },
+        Achievement("clear_all", "👑", "迷宫大师", "通关 3 个不同关卡", 3, 300) { it.levelsCleared },
         Achievement("stars_9", "🌟", "满天星斗", "累计获得 9 颗星", 9, 200) { it.stars },
         Achievement("three_star", "✨", "完美一击", "任意关卡获得三星", 1, 120) { it.threeStars },
         Achievement("perfect", "🛡️", "丝滑零碰撞", "零碰撞通关一次", 1, 150) { it.perfectRuns },

@@ -21,6 +21,7 @@ import com.example.liangyiliang.game.data.GameScoreEntity
 import com.example.liangyiliang.game.profile.Achievement
 import com.example.liangyiliang.game.profile.AchievementEngine
 import com.example.liangyiliang.ui.BaseScreenFragment
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,7 +48,6 @@ class GameFragment : BaseScreenFragment() {
     // 虚拟方向键叠加倾角
     private var virtualX = 0f
     private var virtualY = 0f
-    private var sensorAvailable = false
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentGameBinding.inflate(inflater, container, false)
@@ -92,12 +92,14 @@ class GameFragment : BaseScreenFragment() {
 
         // 暂停后点击画布继续
         val resumeClick = View.OnClickListener {
+            if (!isResumed) return@OnClickListener
             when (binding.ballView.currentPhase()) {
                 BalanceBallView.Phase.PAUSED -> {
                     binding.tvCountdown.visibility = View.GONE
+                    viewModel.startSensors()
                     binding.ballView.resumePlay()
                 }
-                BalanceBallView.Phase.READY -> if (!roundActive) startRound()
+                BalanceBallView.Phase.READY -> if (!roundActive && countdownJob?.isActive != true) startRound()
                 else -> Unit
             }
         }
@@ -108,32 +110,36 @@ class GameFragment : BaseScreenFragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.tilt.collect { tilt ->
-                    sensorAvailable = tilt.available
-                    // 竖屏左倾时 tilt.x 为正，画布向左为负；虚拟方向键已使用画布坐标。
-                    binding.ballView.setTilt(-tilt.x + virtualX, tilt.y + virtualY)
-                }
+                viewModel.tilt.collect { updateTilt() }
             }
         }
 
-        startRound()
+        countdownJob = null
+    }
+
+    private fun updateTilt() {
+        val tilt = viewModel.tilt.value
+        // 左倾时传感器 x 为正，方向键使用画布坐标。无传感器时也响应按键。
+        binding.ballView.setTilt(-tilt.x + virtualX, tilt.y + virtualY)
     }
 
     override fun onResume() {
         super.onResume()
-        viewModel.startSensors()
+        if (countdownJob == null) startRound()
     }
 
     override fun onPause() {
         super.onPause()
+        virtualX = 0f
+        virtualY = 0f
         viewModel.stopSensors()
         countdownJob?.cancel()
         _binding?.let { b ->
-            if (b.ballView.currentPhase() == BalanceBallView.Phase.PLAYING) {
+            if (b.ballView.currentPhase() != BalanceBallView.Phase.FINISHED) {
                 b.ballView.pausePlay()
                 b.tvCountdown.apply {
                     visibility = View.VISIBLE
-                    text = "已暂停\n点击继续"
+                    setText(R.string.game_paused)
                 }
             }
         }
@@ -153,6 +159,7 @@ class GameFragment : BaseScreenFragment() {
                         button.alpha = 1f
                     }
                 }
+                updateTilt()
                 true
             }
         }
@@ -163,6 +170,8 @@ class GameFragment : BaseScreenFragment() {
     }
 
     private fun startRound() {
+        if (!isResumed) return
+        viewModel.startSensors()
         countdownJob?.cancel()
         roundActive = false
         virtualX = 0f
@@ -170,6 +179,7 @@ class GameFragment : BaseScreenFragment() {
 
         val level = GameLevels.of(levelIndex)
         binding.ballView.loadLevel(level)
+        updateTilt()
         binding.tvTime.text = GameScoring.formatTime(0L)
         binding.tvCollisions.text = "0"
         bonusCoins = 0
@@ -215,6 +225,7 @@ class GameFragment : BaseScreenFragment() {
 
     private fun handleWin(timeMs: Long, collisions: Int) {
         if (!roundActive) return
+        viewModel.stopSensors()
         roundActive = false
         val level = GameLevels.of(levelIndex)
         val stars = GameScoring.starsOf(level, timeMs, collisions)
@@ -362,6 +373,7 @@ class GameFragment : BaseScreenFragment() {
 
     private fun handleDeath(cause: DeathCause) {
         if (!roundActive) return
+        viewModel.stopSensors()
         roundActive = false
         vibrate(180L)
         val reason = when (cause) {
@@ -385,12 +397,17 @@ class GameFragment : BaseScreenFragment() {
         after: (List<Achievement>) -> Unit
     ) {
         viewLifecycleOwner.lifecycleScope.launch {
-            val grants = runCatching {
-                scores.forEach { LiangApp.instance.gameScores.save(it) }
+            val grants = try {
+                LiangApp.instance.gameScores.saveAll(scores)
                 coins.forEach { amount -> LiangApp.instance.profile.addCoins(amount) }
                 val stats = LiangApp.instance.gameScores.statsOnce()
                 AchievementEngine.evaluate(LiangApp.instance.profile, stats)
-            }.getOrDefault(emptyList())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                android.util.Log.e("GameFragment", "保存成绩失败", error)
+                emptyList()
+            }
             after(grants)
         }
     }
@@ -450,8 +467,11 @@ class GameFragment : BaseScreenFragment() {
     }
 
     override fun onDestroyView() {
-        super.onDestroyView()
         countdownJob?.cancel()
+        countdownJob = null
+        binding.ballView.pausePlay()
+        binding.ballView.listener = null
+        super.onDestroyView()
         _binding = null
     }
 

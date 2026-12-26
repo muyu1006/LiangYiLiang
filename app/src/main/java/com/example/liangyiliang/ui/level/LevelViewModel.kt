@@ -33,8 +33,8 @@ class LevelViewModel(application: Application) : AndroidViewModel(application) {
         override fun onSensor(type: Int, values: FloatArray, timestampNanos: Long) {
             if (type != Sensor.TYPE_ACCELEROMETER) return
             val tilt = Attitude.tiltDegrees(values)
-            smoothX = smoothX * 0.72f + tilt[0] * 0.28f
-            smoothY = smoothY * 0.72f + tilt[1] * 0.28f
+            smoothX = if (_state.value.ready) smoothX * 0.72f + tilt[0] * 0.28f else tilt[0]
+            smoothY = if (_state.value.ready) smoothY * 0.72f + tilt[1] * 0.28f else tilt[1]
             val now = SystemClock.elapsedRealtime()
             if (now - lastEmit < 40L) return
             lastEmit = now

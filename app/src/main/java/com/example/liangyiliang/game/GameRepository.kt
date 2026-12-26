@@ -29,6 +29,6 @@ class GameRepository(private val dao: GameScoreDao) {
     }
 
     suspend fun saveAll(scores: List<GameScoreEntity>) {
-        scores.forEach { dao.insert(it) }
+        dao.insertAll(scores)
     }
 }
