@@ -9,7 +9,8 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            style="@style/ActionIcon.Back" />
+            style="@style/ActionIcon.Back"
+            android:contentDescription="@string/action_back" />
 
         <TextView
             android:id="@+id/tvTitle"
@@ -41,7 +42,7 @@
             style="@style/Text.Value"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="--°"
+            android:text="@string/reading_angle_empty"
             android:textSize="46sp" />
 
         <TextView
@@ -114,7 +115,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="-- μT"
+                android:text="@string/reading_field_empty"
                 android:textSize="16sp" />
         </LinearLayout>
 
@@ -142,7 +143,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:text="0.0°"
+                android:text="@string/reading_angle_zero"
                 android:textSize="16sp" />
         </LinearLayout>
     </LinearLayout>

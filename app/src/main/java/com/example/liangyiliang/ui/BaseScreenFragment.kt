@@ -20,7 +20,7 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
 
     protected fun wireHeader(action: (() -> Unit)? = null, actionIcon: Int = R.drawable.ic_bookmark) {
         val view = view ?: return
-        view.findViewById<ImageButton>(R.id.btnBack).setOnClickListener {
+        view.findViewById<ImageButton?>(R.id.btnBack)?.setOnClickListener {
             parentFragmentManager.popBackStack()
         }
         val button = view.findViewById<ImageButton?>(R.id.btnAction)

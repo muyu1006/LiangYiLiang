@@ -3,31 +3,34 @@ package com.example.liangyiliang
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.graphics.Typeface
+import android.content.res.Configuration
+import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.widget.ImageView
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
 import com.example.liangyiliang.databinding.ActivityMainBinding
+import com.example.liangyiliang.game.GameHomeFragment
 import com.example.liangyiliang.ui.altitude.AltitudeFragment
 import com.example.liangyiliang.ui.calibration.CalibrationFragment
 import com.example.liangyiliang.ui.compass.CompassFragment
 import com.example.liangyiliang.ui.decibel.DecibelFragment
 import com.example.liangyiliang.ui.env.EnvCheckFragment
-import com.example.liangyiliang.game.GameHomeFragment
 import com.example.liangyiliang.ui.home.HomeFragment
-import com.example.liangyiliang.ui.lab.SensorLabFragment
 import com.example.liangyiliang.ui.home.ModuleType
+import com.example.liangyiliang.ui.lab.SensorLabFragment
 import com.example.liangyiliang.ui.level.LevelFragment
 import com.example.liangyiliang.ui.light.LightFragment
 import com.example.liangyiliang.ui.records.RecordsFragment
@@ -36,37 +39,49 @@ import com.example.liangyiliang.ui.spectrum.SpectrumFragment
 import com.example.liangyiliang.ui.torch.TorchFragment
 import com.example.liangyiliang.util.CrashReporter
 
-/**
- * 单 Activity 多 Fragment：底部导航承载“量一量”和“体感乐园”两个顶层页，
- * 各模块继续沿用原有的二级页面与返回栈。
- */
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var binding: ActivityMainBinding
-    private var currentTab = Tab.MEASURE
+    private enum class Tab(val create: () -> Fragment) {
+        MEASURE(::HomeFragment),
+        EXPLORE(::GameHomeFragment),
+        RECORDS(::RecordsFragment),
+        PROFILE(::SettingsFragment)
+    }
 
-    private enum class Tab { MEASURE, GAME }
+    private lateinit var binding: ActivityMainBinding
+    private lateinit var tabs: Map<Tab, View>
+    private var currentTab = Tab.MEASURE
+    private var openingDetail = false
+    private val backToHome = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = selectTab(Tab.MEASURE)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applySystemBars()
-        currentTab = savedInstanceState?.getString(KEY_TAB)
-            ?.let { saved -> Tab.entries.firstOrNull { it.name == saved } }
+        tabs = mapOf(
+            Tab.MEASURE to binding.navMeasure,
+            Tab.EXPLORE to binding.navExplore,
+            Tab.RECORDS to binding.navRecords,
+            Tab.PROFILE to binding.navProfile
+        )
+        tabs.forEach { (tab, item) -> item.setOnClickListener { selectTab(tab) } }
+        onBackPressedDispatcher.addCallback(this, backToHome)
+        currentTab = Tab.entries.firstOrNull { it.name == savedInstanceState?.getString(KEY_TAB) }
             ?: Tab.MEASURE
-
+        supportFragmentManager.addOnBackStackChangedListener {
+            openingDetail = false
+            syncChrome()
+        }
         if (savedInstanceState == null) {
-            // 同步挂载首屏，确保随后同步底部导航时已经能找到顶层 Fragment。
             supportFragmentManager.commitNow {
-                replace(R.id.container, rootFragment(currentTab))
+                add(R.id.container, currentTab.create(), currentTab.name)
             }
             showLastCrashDialog()
         }
-
-        binding.navMeasure.setOnClickListener { selectTab(Tab.MEASURE) }
-        binding.navGame.setOnClickListener { selectTab(Tab.GAME) }
-        supportFragmentManager.addOnBackStackChangedListener { syncChrome() }
         syncChrome()
     }
 
@@ -75,55 +90,34 @@ class MainActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun rootFragment(tab: Tab): Fragment = when (tab) {
-        Tab.MEASURE -> HomeFragment()
-        Tab.GAME -> GameHomeFragment()
-    }
-
-    /** 底部导航只切换两个顶层页；切换时清空旧页面的子页面栈。 */
+    // 根页不入栈。detach 保留 Fragment 和视图状态，销毁视图并取消其生命周期内的订阅。
     private fun selectTab(tab: Tab) {
-        if (tab == currentTab && supportFragmentManager.backStackEntryCount == 0) return
+        val fm = supportFragmentManager
+        if (fm.isStateSaved || openingDetail || fm.backStackEntryCount != 0 || currentTab == tab) return
+        val previous = fm.findFragmentById(R.id.container) ?: return
+        val next = fm.findFragmentByTag(tab.name)
+        fm.commitNow {
+            setReorderingAllowed(true)
+            detach(previous)
+            if (next == null) add(R.id.container, tab.create(), tab.name) else attach(next)
+        }
         currentTab = tab
-        supportFragmentManager.popBackStackImmediate(
-            null,
-            FragmentManager.POP_BACK_STACK_INCLUSIVE
-        )
-        supportFragmentManager.beginTransaction()
-            .setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
-            .replace(R.id.container, rootFragment(tab))
-            .commitNow()
         syncChrome()
     }
 
-    /** 只有两个顶层页显示底部导航，进入测量或游戏子页时让出完整内容区。 */
     private fun syncChrome() {
-        val current = supportFragmentManager.findFragmentById(R.id.container)
-        val atRoot = current is HomeFragment || current is GameHomeFragment
-        binding.bottomNav.visibility = if (atRoot) View.VISIBLE else View.GONE
-        if (current is HomeFragment) currentTab = Tab.MEASURE
-        if (current is GameHomeFragment) currentTab = Tab.GAME
-
-        styleTab(
-            binding.ivNavMeasure, binding.tvNavMeasure,
-            selected = currentTab == Tab.MEASURE
-        )
-        styleTab(
-            binding.ivNavGame, binding.tvNavGame,
-            selected = currentTab == Tab.GAME
-        )
+        val atRoot = supportFragmentManager.backStackEntryCount == 0
+        backToHome.isEnabled = atRoot && currentTab != Tab.MEASURE
+        tabs.forEach { (tab, item) -> item.isSelected = currentTab == tab }
+        binding.bottomNav.isVisible = atRoot
+        ViewCompat.requestApplyInsets(binding.root)
     }
 
-    private fun styleTab(icon: ImageView, label: TextView, selected: Boolean) {
-        val color = ContextCompat.getColor(
-            this,
-            if (selected) R.color.accent else R.color.text_tertiary
-        )
-        icon.setColorFilter(color)
-        label.setTextColor(color)
-        label.typeface = Typeface.create(
-            "sans-serif-medium",
-            if (selected) Typeface.BOLD else Typeface.NORMAL
-        )
+    // 详情使用 BottomSheet，保留列表高度，关闭后不改变原滚动位置。
+    fun showRecordDetail(showing: Boolean) {
+        if (currentTab == Tab.RECORDS && supportFragmentManager.backStackEntryCount == 0) {
+            binding.bottomNav.visibility = if (showing) View.INVISIBLE else View.VISIBLE
+        }
     }
 
     private fun showLastCrashDialog() {
@@ -155,16 +149,44 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun applySystemBars() {
-        val night = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
-            android.content.res.Configuration.UI_MODE_NIGHT_YES
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = !night
             isAppearanceLightNavigationBars = !night
         }
+        // API 24–25 的系统导航按钮只能显示为白色。
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            window.navigationBarColor = getColor(android.R.color.black)
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isNavigationBarContrastEnforced = false
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
+            val safe = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            // 底部只分配一次，根页的导航背景延伸到手势区。
+            root.setPadding(safe.left, safe.top, safe.right, if (binding.bottomNav.visibility == View.GONE) safe.bottom else 0)
+            binding.bottomNav.updatePadding(bottom = safe.bottom)
+            insets
+        }
     }
 
     fun open(fragment: Fragment) {
-        supportFragmentManager.commit {
+        when (fragment) {
+            is HomeFragment -> return selectTab(Tab.MEASURE)
+            is GameHomeFragment -> return selectTab(Tab.EXPLORE)
+            is RecordsFragment -> return openRecords()
+            is SettingsFragment -> return openSettings()
+        }
+        val fm = supportFragmentManager
+        if (fm.isStateSaved || openingDetail) return
+        // 同一帧重复点击时，等待上一次异步 replace 入栈后再接受新操作。
+        openingDetail = true
+        fm.commit {
+            setReorderingAllowed(true)
             setCustomAnimations(
                 R.anim.slide_in_right,
                 R.anim.fade_out,
@@ -191,9 +213,9 @@ class MainActivity : AppCompatActivity() {
         open(fragment)
     }
 
-    fun openRecords() = open(RecordsFragment())
+    fun openRecords() = selectTab(Tab.RECORDS)
 
-    fun openSettings() = open(SettingsFragment())
+    fun openSettings() = selectTab(Tab.PROFILE)
 
     fun openCalibration() = open(CalibrationFragment())
 

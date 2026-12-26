@@ -9,7 +9,8 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            style="@style/ActionIcon.Back" />
+            style="@style/ActionIcon.Back"
+            android:contentDescription="@string/action_back" />
 
         <TextView
             android:id="@+id/tvTitle"
@@ -53,7 +54,7 @@
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="用时" />
+                android:text="@string/game_elapsed" />
 
             <TextView
                 android:id="@+id/tvTime"
@@ -61,7 +62,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="0:00.00"
+                android:text="@string/game_initial_time"
                 android:textSize="20sp" />
         </LinearLayout>
 
@@ -81,7 +82,7 @@
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="目标" />
+                android:text="@string/game_target" />
 
             <TextView
                 android:id="@+id/tvTarget"
@@ -109,7 +110,7 @@
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="碰撞" />
+                android:text="@string/game_collisions" />
 
             <TextView
                 android:id="@+id/tvCollisions"
@@ -117,7 +118,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="0"
+                android:text="@string/reading_zero"
                 android:textSize="20sp" />
         </LinearLayout>
 
@@ -137,14 +138,14 @@
                 style="@style/Text.Label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="金星" />
+                android:text="@string/game_bonus" />
 
             <TextView
                 android:id="@+id/tvBonus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
-                android:text="0"
+                android:text="@string/reading_zero"
                 android:textColor="@color/amber"
                 android:textSize="20sp"
                 android:fontFamily="sans-serif-medium" />
@@ -249,7 +250,7 @@
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_chip_selected"
             android:gravity="center"
-            android:text="◀"
+            android:text="@string/game_left"
             android:textColor="@color/accent"
             android:textSize="16sp" />
 
@@ -260,7 +261,7 @@
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_chip_selected"
             android:gravity="center"
-            android:text="▲"
+            android:text="@string/game_up"
             android:textColor="@color/accent"
             android:textSize="16sp" />
 
@@ -271,7 +272,7 @@
             android:layout_marginEnd="8dp"
             android:background="@drawable/bg_chip_selected"
             android:gravity="center"
-            android:text="▼"
+            android:text="@string/game_down"
             android:textColor="@color/accent"
             android:textSize="16sp" />
 
@@ -281,7 +282,7 @@
             android:layout_height="44dp"
             android:background="@drawable/bg_chip_selected"
             android:gravity="center"
-            android:text="▶"
+            android:text="@string/game_right"
             android:textColor="@color/accent"
             android:textSize="16sp" />
     </LinearLayout>

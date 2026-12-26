@@ -10,7 +10,8 @@
 
         <ImageButton
             android:id="@+id/btnBack"
-            style="@style/ActionIcon.Back" />
+            style="@style/ActionIcon.Back"
+            android:contentDescription="@string/action_back" />
 
         <TextView
             android:id="@+id/tvTitle"
@@ -219,7 +220,7 @@
                             style="@style/Text.Value"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="0"
+                            android:text="@string/reading_zero"
                             android:textColor="@color/accent"
                             android:textSize="56sp" />
 

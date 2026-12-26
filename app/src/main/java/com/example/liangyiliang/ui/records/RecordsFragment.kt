@@ -1,7 +1,6 @@
 package com.example.liangyiliang.ui.records
 
 import android.graphics.Canvas
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -9,6 +8,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.liangyiliang.LiangApp
+import com.example.liangyiliang.MainActivity
 import com.example.liangyiliang.R
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
@@ -38,6 +39,8 @@ class RecordsFragment : BaseScreenFragment() {
     private val binding get() = _binding!!
 
     private lateinit var adapter: RecordAdapter
+    private var detail: BottomSheetDialog? = null
+    private var undo: Snackbar? = null
     private val filters: List<RecordType?> = listOf(null) + RecordType.entries
     private var filter: RecordType? = null
     private var current: List<RecordEntity> = emptyList()
@@ -50,9 +53,12 @@ class RecordsFragment : BaseScreenFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireHeader(actionIcon = R.drawable.ic_download, action = { exportRecords { current } })
-        setTitle(getString(R.string.records_title))
+        savedInstanceState?.let { state ->
+            filter = RecordType.entries.firstOrNull { it.key == state.getString(KEY_FILTER) }
+        }
 
         adapter = RecordAdapter { entity -> showDetail(entity) }
+        adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         binding.list.layoutManager = LinearLayoutManager(requireContext())
         binding.list.adapter = adapter
         binding.list.itemAnimator = null
@@ -161,7 +167,11 @@ class RecordsFragment : BaseScreenFragment() {
             val label = type?.label ?: getString(R.string.records_filter_all)
             val chip = TextView(requireContext()).apply {
                 text = label
-                textSize = 12f
+                setTextAppearance(R.style.Text_Tag)
+                setBackgroundResource(R.drawable.bg_filter)
+                foreground = AppCompatResources.getDrawable(requireContext(), R.drawable.feedback)
+                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                isFocusable = true
                 gravity = android.view.Gravity.CENTER
                 setPadding(dp(16), dp(8), dp(16), dp(8))
                 setOnClickListener {
@@ -180,20 +190,14 @@ class RecordsFragment : BaseScreenFragment() {
     }
 
     private fun updateChipStyles() {
-        val selectedBg = GradientDrawable().apply {
-            cornerRadius = 99f * resources.displayMetrics.density
-            setColor(ContextCompat.getColor(requireContext(), R.color.surface_alt))
-            setStroke((1.2f * resources.displayMetrics.density).roundToInt(), ContextCompat.getColor(requireContext(), R.color.accent))
+        filters.forEachIndexed { index, type ->
+            binding.filterRow.getChildAt(index).isSelected = type == filter
         }
-        val normalBg = ContextCompat.getDrawable(requireContext(), R.drawable.bg_pill)
-        val accent = ContextCompat.getColor(requireContext(), R.color.accent)
-        val secondary = ContextCompat.getColor(requireContext(), R.color.text_secondary)
-        for (i in 0 until binding.filterRow.childCount) {
-            val chip = binding.filterRow.getChildAt(i) as TextView
-            val isSelected = filters[i] == filter
-            chip.background = if (isSelected) selectedBg else normalBg
-            chip.setTextColor(if (isSelected) accent else secondary)
-        }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(KEY_FILTER, filter?.key)
     }
 
     private fun attachSwipeToDelete() {
@@ -224,13 +228,19 @@ class RecordsFragment : BaseScreenFragment() {
     private fun delete(entity: RecordEntity) {
         viewLifecycleOwner.lifecycleScope.launch {
             LiangApp.instance.records.delete(entity)
-            Snackbar.make(binding.root, getString(R.string.deleted, 1), Snackbar.LENGTH_LONG)
+            val owner = viewLifecycleOwner
+            val context = requireContext()
+            undo = Snackbar.make(binding.root, getString(R.string.deleted, 1), Snackbar.LENGTH_LONG)
+                .setAnchorView(R.id.bottomNav)
+                .setBackgroundTint(context.getColor(R.color.surface_alt))
+                .setTextColor(context.getColor(R.color.text_primary))
+                .setActionTextColor(context.getColor(R.color.accent))
                 .setAction(R.string.action_undo) {
-                    viewLifecycleOwner.lifecycleScope.launch {
+                    owner.lifecycleScope.launch {
                         LiangApp.instance.records.restore(listOf(entity.copy(id = 0)))
                     }
                 }
-                .show()
+            undo?.show()
         }
     }
 
@@ -239,7 +249,7 @@ class RecordsFragment : BaseScreenFragment() {
         val content = DialogRecordDetailBinding.inflate(layoutInflater)
         val type = RecordType.of(entity.type)
         content.tvValue.text = entity.displayValue(type, detail = true)
-        content.tvMeta.text = "${entity.typeLabel(type)} · ${Format.fullTime(entity.createdAt)}"
+        content.tvMeta.text = getString(R.string.record_meta, entity.typeLabel(type), Format.fullTime(entity.createdAt))
         val extra = entity.extraJson()
         content.tvExtra.text = if (type == RecordType.UNKNOWN) {
             listOf(entity.note, entity.extra).filter { it.isNotBlank() }.joinToString("\n").ifEmpty { "—" }
@@ -262,14 +272,32 @@ class RecordsFragment : BaseScreenFragment() {
             delete(entity)
         }
         dialog.setContentView(content.root)
+        detail = dialog
+        val host = requireActivity() as MainActivity
+        host.showRecordDetail(true)
+        dialog.setOnDismissListener {
+            host.showRecordDetail(false)
+            detail = null
+        }
         dialog.show()
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     override fun onDestroyView() {
+        undo?.dismiss()
+        undo = null
+        detail?.setOnDismissListener(null)
+        detail?.dismiss()
+        detail = null
+        current = emptyList()
         binding.list.adapter = null
+        adapter.submit(emptyList())
         super.onDestroyView()
         _binding = null
+    }
+
+    private companion object {
+        const val KEY_FILTER = "record_filter"
     }
 }

@@ -138,16 +138,17 @@ class GameRecordsFragment : Fragment() {
             }
 
             val title = TextView(requireContext()).apply {
-                text = "${GameLevels.of(score.levelIndex).name}　$modeText"
+                text = getString(R.string.game_record_title, GameLevels.of(score.levelIndex).name, modeText)
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 textSize = 14f
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             }
 
             val detail = TextView(requireContext()).apply {
-                text = "${GameScoring.formatTime(score.timeMs)}　" +
-                    "★".repeat(score.stars) + "　碰撞 ${score.collisions}　" +
-                    "+${score.coins} 金币"
+                text = getString(
+                    R.string.game_record_detail, GameScoring.formatTime(score.timeMs),
+                    "★".repeat(score.stars), score.collisions, score.coins
+                )
                 setTextColor(ContextCompat.getColor(context, R.color.text_secondary))
                 textSize = 12f
                 setPadding(0, (7 * dp).toInt(), 0, 0)

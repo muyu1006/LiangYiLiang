@@ -38,9 +38,7 @@ class SettingsFragment : BaseScreenFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        wireHeader()
         binding.tvAbout.text = getString(R.string.settings_about_desc, BuildConfig.VERSION_NAME)
-        setTitle(getString(R.string.settings_title))
 
         binding.rowCalibration.setOnClickListener { (requireActivity() as MainActivity).openCalibration() }
         binding.rowTheme.setOnClickListener { cycleTheme() }
@@ -76,7 +74,7 @@ class SettingsFragment : BaseScreenFragment() {
     }
 
     private fun cycleTheme() {
-        viewLifecycleOwner.lifecycleScope.launch {
+        requireActivity().lifecycleScope.launch {
             val current = prefs.themeOnce()
             val next = when (current) {
                 PrefsRepository.THEME_DARK -> PrefsRepository.THEME_LIGHT

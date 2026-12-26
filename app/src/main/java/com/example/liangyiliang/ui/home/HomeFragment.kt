@@ -8,7 +8,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -80,8 +79,8 @@ class HomeFragment : Fragment() {
         chips.forEach { (label, ok) ->
             val chip = TextView(context).apply {
                 text = label
-                textSize = 11f
-                setTextColor(ContextCompat.getColor(context, if (ok) R.color.text_secondary else R.color.text_tertiary))
+                setTextAppearance(R.style.Text_Tag)
+                isEnabled = ok
                 setBackgroundResource(R.drawable.bg_pill)
                 setCompoundDrawablesWithIntrinsicBounds(
                     if (ok) R.drawable.dot_ok else R.drawable.dot_off, 0, 0, 0

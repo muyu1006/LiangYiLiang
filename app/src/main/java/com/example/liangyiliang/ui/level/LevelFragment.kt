@@ -66,8 +66,8 @@ class LevelFragment : BaseScreenFragment() {
     private fun render(state: LevelViewModel.UiState) {
         binding.btnSaveReading.isEnabled = state.ready
         binding.bubble.setTilt(state.tiltX, state.tiltY, state.leveled)
-        binding.tvX.text = "${Format.one(state.tiltX)}°"
-        binding.tvY.text = "${Format.one(state.tiltY)}°"
+        binding.tvX.text = getString(R.string.reading_angle, Format.one(state.tiltX))
+        binding.tvY.text = getString(R.string.reading_angle, Format.one(state.tiltY))
 
         if (state.leveled) {
             binding.tvStatus.text = getString(R.string.level_leveled)

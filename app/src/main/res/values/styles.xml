@@ -6,6 +6,11 @@
         <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorSecondary">@color/secondary</item>
         <item name="colorSurface">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorPrimaryContainer">@color/surface_pressed</item>
+        <item name="colorOnPrimaryContainer">@color/text_primary</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="android:colorBackground">@color/bg</item>
         <item name="colorOutline">@color/outline</item>
@@ -88,7 +93,6 @@
 
     <style name="ActionIcon.Back">
         <item name="android:src">@drawable/ic_back</item>
-        <item name="android:contentDescription">@string/action_back</item>
         <item name="tint">@color/text_primary</item>
     </style>
 
@@ -134,5 +138,24 @@
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:focusable">true</item>
         <item name="android:padding">@dimen/space_12</item>
+    </style>
+
+    <style name="NavItem" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/nav_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:drawablePadding">@dimen/space_4</item>
+        <item name="android:drawableTint">@color/nav_tint</item>
+        <item name="android:textColor">@color/nav_tint</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+        <item name="android:clickable">true</item>
     </style>
 </resources>

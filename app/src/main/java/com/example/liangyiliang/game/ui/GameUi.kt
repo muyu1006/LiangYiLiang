@@ -26,7 +26,7 @@ object GameUi {
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(ContextCompat.getColor(context, R.color.bg))
+            if (showBack) setBackgroundColor(ContextCompat.getColor(context, R.color.bg))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
@@ -37,16 +37,15 @@ object GameUi {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, dp(context, 56)
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            setPadding(dp(context, 6), 0, dp(context, 12), 0)
+            minimumHeight = dp(context, if (showBack) 56 else 64)
+            setPadding(dp(context, 4), 0, dp(context, 12), 0)
         }
 
         val titleView = TextView(context).apply {
             text = title
-            textSize = if (showBack) 15f else 18f
-            setTextColor(ContextCompat.getColor(context, R.color.text_primary))
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+            setTextAppearance(if (showBack) R.style.Text_Title else R.style.Text_Page)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -54,12 +53,11 @@ object GameUi {
         }
 
         if (showBack) {
-            val back = ImageButton(context).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(context, 44), dp(context, 44))
-                setBackgroundResource(android.R.color.transparent)
+            val back = ImageButton(context, null, 0, R.style.ActionIcon_Back).apply {
+                layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48))
                 setImageResource(R.drawable.ic_back)
                 setColorFilter(ContextCompat.getColor(context, R.color.text_primary))
-                contentDescription = "返回"
+                contentDescription = context.getString(R.string.action_back)
                 setOnClickListener { fragment.parentFragmentManager.popBackStack() }
             }
             bar.addView(back)
@@ -67,6 +65,7 @@ object GameUi {
         bar.addView(titleView)
 
         val scroll = ScrollView(context).apply {
+            id = R.id.gameScroll
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
             layoutParams = LinearLayout.LayoutParams(

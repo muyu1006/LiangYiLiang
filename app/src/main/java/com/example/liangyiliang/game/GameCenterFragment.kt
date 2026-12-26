@@ -60,7 +60,7 @@ class GameCenterFragment : Fragment() {
                 LiangApp.instance.gameScores.observeBest().collect { list ->
                     bestMap = list.associateBy { it.levelIndex }
                     val totalStars = list.sumOf { it.bestStars }
-                    binding.tvStars.text = totalStars.toString()
+                    binding.tvStars.text = getString(R.string.game_stat_value, totalStars)
                     renderLevels()
                 }
             }
@@ -68,14 +68,14 @@ class GameCenterFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LiangApp.instance.profile.balance.collect {
-                    binding.tvCoins.text = it.toString()
+                    binding.tvCoins.text = getString(R.string.game_stat_value, it)
                 }
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LiangApp.instance.gameScores.observeWins().collect {
-                    binding.tvWins.text = it.toString()
+                    binding.tvWins.text = getString(R.string.game_stat_value, it)
                 }
             }
         }

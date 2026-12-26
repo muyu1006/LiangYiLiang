@@ -11,8 +11,6 @@ class ModuleAdapter(
     private val onClick: (ModuleItem) -> Unit
 ) : RecyclerView.Adapter<ModuleAdapter.CardHolder>() {
 
-    private val animated = HashSet<Int>()
-
     class CardHolder(val binding: ItemModuleCardBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CardHolder {
@@ -33,25 +31,8 @@ class ModuleAdapter(
             )
         )
         binding.desc.text = item.reason ?: item.desc
-        binding.root.alpha = if (item.available) 1f else 0.55f
+        binding.desc.setTextAppearance(if (item.available) R.style.Text_Tag else R.style.Text_Tag_Warning)
         binding.root.setOnClickListener { onClick(item) }
-
-        if (animated.add(position)) {
-            val view = binding.root
-            view.alpha = 0f
-            view.scaleX = 0.94f
-            view.scaleY = 0.94f
-            view.translationY = 26f
-            view.animate()
-                .alpha(if (item.available) 1f else 0.55f)
-                .scaleX(1f)
-                .scaleY(1f)
-                .translationY(0f)
-                .setStartDelay(position * 45L)
-                .setDuration(300L)
-                .setInterpolator(android.view.animation.DecelerateInterpolator())
-                .start()
-        }
     }
 
     override fun getItemCount(): Int = items.size

@@ -114,7 +114,16 @@
     <string name="torch_hint">SOS 按摩尔斯码三短三长三短循环，不同机型响应速度略有差异。</string>
 
     <!-- 记录 -->
-    <string name="records_title">测量记录</string>
+    <string name="nav_measure">测量</string>
+    <string name="nav_explore">探索</string>
+    <string name="nav_records">记录</string>
+    <string name="nav_profile">我的</string>
+    <string name="record_meta">%1$s · %2$s</string>
+    <string name="explore_game_title">平衡球迷宫大冒险</string>
+    <string name="explore_game_desc">六大关卡 · 黑洞 / 烈焰 / 传送门 / 隐藏金星</string>
+    <string name="explore_start">开始闯关</string>
+    <string name="explore_tips">玩法提示</string>
+    <string name="explore_guide">· 倾斜手机或按住方向键控制小球，把球送进发光终点洞\n· 紫黑黑洞与周期火焰碰到即失败，注意吸附与喷火节奏\n· 金色星星是隐藏奖励，通关时折算额外金币\n· 成对的彩色传送门可以瞬移，落点保持速度\n· 选关页可切换单人 / 人机 / 双人轮流模式</string>
     <string name="records_filter_all">全部</string>
     <string name="records_detail">记录详情</string>
     <string name="records_extra">附加信息</string>
@@ -267,4 +276,28 @@
     <string name="calibration_max">115 dB</string>
     <string name="calibration_formula">显示分贝 = 相对电平 + 偏移\n当前偏移 +%1$d dB\n满量程 0 dB 对应 %1$d dB\n调节偏移可使本机读数与其他声级计对齐</string>
     <string name="lab_lead">列出本机全部传感器与实时读数，点击任意一项可查看分辨率、量程、功耗等参数。</string>
+
+    <string name="reading_zero">0</string>
+    <string name="reading_angle">%1$s°</string>
+    <string name="reading_angle_zero">0.0°</string>
+    <string name="reading_angle_empty">--°</string>
+    <string name="reading_field_empty">-- μT</string>
+    <string name="reading_frequency_empty">-- Hz</string>
+    <string name="game_elapsed">用时</string>
+    <string name="game_initial_time">0:00.00</string>
+    <string name="game_target">目标</string>
+    <string name="game_collisions">碰撞</string>
+    <string name="game_bonus">金星</string>
+    <string name="game_left">◀</string>
+    <string name="game_up">▲</string>
+    <string name="game_down">▼</string>
+    <string name="game_right">▶</string>
+    <string name="game_intro">倾斜手机闯迷宫，或和同学轮流 PK、挑战 AI。</string>
+    <string name="game_select_mode">选择模式</string>
+    <string name="game_difficulty">AI 难度</string>
+    <string name="game_select_level">选择关卡</string>
+    <string name="game_awards">成就</string>
+    <string name="game_stat_value">%1$d</string>
+    <string name="game_record_title">%1$s　%2$s</string>
+    <string name="game_record_detail">%1$s　%2$s　碰撞 %3$d　+%4$d 金币</string>
 </resources>
