@@ -1,26 +1,41 @@
 # 量一量架构与数据兼容性
 
-本文对应 v1.3.2 开发分支。文末的共享采集与迁移流程为后续方案。
+本文对应 v1.4.0 阶段 1.1，构建基线为 v1.3.2。文末的共享采集与迁移流程为后续方案。
 
 ## 入口和导航
 
 `LiangApp` 安装本地崩溃记录器，建立两个 Room 数据库和各自的仓库，初始化设置、游戏钱包及主题。首次初始化钱包时使用历史累计金币和现有余额中的较大值，写入一次性标记。当前启动过程用 `runBlocking` 读取主题及历史金币，数据量增长时需关注启动耗时。
 
-`MainActivity` 管理唯一容器和返回栈。根页使用底部导航，切换时清理子页。二级页面经 `open` 执行 Fragment 替换并加入返回栈，隐藏底部导航。大部分测量页通过 `BaseScreenFragment` 接线返回按钮、标题或导出动作。
+`MainActivity` 使用一个 FragmentContainerView。四个根页按 Tab 名称作为稳定标签，初次访问时添加。在同一帧内通过 `commitNow` 分离旧根页并重新附加目标根页，重复选择当前项不执行事务。顶层切换不入栈。首页的设置与记录快捷入口共用选栏方法。探索沿用游戏菜单，仅通过 `openModule(SENSOR_LAB)` 调用实验室，与首页进入实验室时使用同一个实现。
 
 ```mermaid
 flowchart TD
-    A[MainActivity] --> H[HomeFragment 量一量]
-    A --> G[GameHomeFragment 体感乐园]
+    A[MainActivity] --> H[HomeFragment 测量]
+    A --> G[GameHomeFragment 探索]
+    A --> R[RecordsFragment 记录]
+    A --> S[SettingsFragment 我的]
     H --> M[ModuleCatalog 九个工具入口]
-    H --> R[RecordsFragment 历史与导出]
-    H --> S[SettingsFragment 设置与导出]
+    M --> Lab[SensorLabFragment 实验室]
+    G --> Lab
+    H -.快捷切栏.-> R
+    H -.快捷切栏.-> S
     S --> C[CalibrationFragment 分贝校准]
     G --> L[GameCenterFragment 模式与选关]
     L --> B[GameFragment 迷宫]
     G --> P[皮肤商店 / 成就墙 / 对局记录]
     L --> P
 ```
+
+- 子页经 `open` 执行 replace 并入栈。事务在保存状态后停止提交，同一次开页尚未入栈时忽略重复请求。栈非空时隐藏导航，由 FragmentManager 逐级返回。记录详情仍用 BottomSheet，临时隐藏导航并保持列表高度。其他根页的返回回调只在空栈启用，回到测量后交给系统。
+- Activity 保存选栏名称，FragmentManager 负责还原页面和子栈。滚动容器使用稳定 ID，记录筛选保存类型键，列表等数据到达后再还原位置。分离根页时销毁视图，Fragment 保留在 CREATED。绑定和订阅由视图生命周期管理，重新附加后重新绑定。首页仅查询能力，探索页仅订阅已有统计和余额。
+- 根容器统一计算系统栏、挖孔及输入法的安全区。顶部和左右由容器避让，底部在根页分配给导航内边距，在子页分配给容器。新增页面无需重复添加系统栏高度。
+
+## 视觉资源与复用
+
+- 主题在 `res/values/styles.xml`，颜色由 `values` 和 `values-night` 的同名资源提供。窗口用 bg，普通卡片用 surface，次级面板用 surface_alt。accent、secondary、success、amber、danger 分别表示主色、辅助强调、成功、警告和错误。自绘仪表从当前 Context 取色，尺寸变化时更新波形和照度渐变。
+- `dimens.xml` 集中管理 4、8、12、16、20、24、32dp 间距和 8、12、16dp 圆角。标题使用 Text.Page、Text.Title、Text.Section、Text.Card，正文与标签用 Text.Body、Text.Tag，读数用 Text.Value。字号使用 sp，按钮和标题栏优先使用最小高度配合内容自适应。
+- 普通卡、列表组和局部强调分别复用 bg_card、bg_panel 和 bg_explore。可点击卡片用 ToolCard，操作用 Action、Action.Secondary、Action.Danger、Action.More 与 ActionIcon，标签用 bg_filter 和 label_tint。二级页复用 Header、ActionIcon.Back 及 BaseScreenFragment.wireHeader，根页不放返回按钮。
+- NavItem 使用等宽布局、24dp 矢量图标与 12sp 文字，按选中状态同步着色。后续改版优先组合现有样式和可绘制资源，保留工具的自绘图标，避免在布局或 Canvas 代码里写死主题色。
 
 ## 各包与数据流
 
