@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.lifecycle.Lifecycle
@@ -25,14 +24,12 @@ import com.example.liangyiliang.data.RecordType
 import com.example.liangyiliang.databinding.DialogRecordDetailBinding
 import com.example.liangyiliang.databinding.FragmentRecordsBinding
 import com.example.liangyiliang.ui.BaseScreenFragment
-import com.example.liangyiliang.util.CsvExporter
 import com.example.liangyiliang.util.Format
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.snackbar.Snackbar
 import kotlinx.coroutines.launch
-import org.json.JSONObject
 import kotlin.math.roundToInt
 
 class RecordsFragment : BaseScreenFragment() {
@@ -52,7 +49,7 @@ class RecordsFragment : BaseScreenFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        wireHeader(actionIcon = R.drawable.ic_download, action = { export() })
+        wireHeader(actionIcon = R.drawable.ic_download, action = { exportRecords { current } })
         setTitle(getString(R.string.records_title))
 
         adapter = RecordAdapter { entity -> showDetail(entity) }
@@ -146,11 +143,11 @@ class RecordsFragment : BaseScreenFragment() {
     private fun buildRows(records: List<RecordEntity>): List<RecordRow> {
         val activeFilter = filter
         if (activeFilter != null) {
-            return records.filter { it.type == activeFilter.key }.map { RecordRow.Item(it) }
+            return records.filter { RecordType.of(it.type) == activeFilter }.map { RecordRow.Item(it) }
         }
         val rows = ArrayList<RecordRow>()
         RecordType.entries.forEach { type ->
-            val items = records.filter { it.type == type.key }
+            val items = records.filter { RecordType.of(it.type) == type }
             if (items.isEmpty()) return@forEach
             rows.add(RecordRow.Header("${type.label} · ${items.size} 条"))
             items.forEach { rows.add(RecordRow.Item(it)) }
@@ -241,14 +238,12 @@ class RecordsFragment : BaseScreenFragment() {
         val dialog = BottomSheetDialog(requireContext())
         val content = DialogRecordDetailBinding.inflate(layoutInflater)
         val type = RecordType.of(entity.type)
-        content.tvValue.text = when (type) {
-            RecordType.LUX, RecordType.ALTITUDE -> "${Format.one(entity.value.toFloat())} ${entity.unit}"
-            RecordType.TILT -> "${Format.one(entity.value.toFloat())}${entity.unit}"
-            else -> "${Format.zero(entity.value.toFloat())} ${entity.unit}"
-        }
-        content.tvMeta.text = "${type.label} · ${Format.fullTime(entity.createdAt)}"
-        val extra = runCatching { JSONObject(entity.extra) }.getOrNull()
-        content.tvExtra.text = if (type == RecordType.ALTITUDE && extra != null) {
+        content.tvValue.text = entity.displayValue(type, detail = true)
+        content.tvMeta.text = "${entity.typeLabel(type)} · ${Format.fullTime(entity.createdAt)}"
+        val extra = entity.extraJson()
+        content.tvExtra.text = if (type == RecordType.UNKNOWN) {
+            listOf(entity.note, entity.extra).filter { it.isNotBlank() }.joinToString("\n").ifEmpty { "—" }
+        } else if (type == RecordType.ALTITUDE && extra != null) {
             listOfNotNull(
                 extra.optDouble("pressureHpa").takeIf { it.isFinite() }?.let {
                     getString(R.string.altitude_pressure_value, Format.one(it.toFloat()))
@@ -256,9 +251,9 @@ class RecordsFragment : BaseScreenFragment() {
                 extra.optDouble("relativeMeters").takeIf { it.isFinite() }?.let {
                     getString(R.string.altitude_relative_value, Format.signed(it.toFloat(), " m"))
                 }
-            ).joinToString("\n")
+            ).joinToString("\n").ifEmpty { entity.extra }
         } else if (extra == null || extra.length() == 0) {
-            getString(R.string.records_extra) + "：—"
+            entity.extra.ifBlank { getString(R.string.records_extra) + "：—" }
         } else {
             extra.keys().asSequence().joinToString("\n") { key -> "$key : ${extra.opt(key)}" }
         }
@@ -270,25 +265,10 @@ class RecordsFragment : BaseScreenFragment() {
         dialog.show()
     }
 
-    private fun export() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val records = current
-            if (records.isEmpty()) {
-                Toast.makeText(requireContext(), getString(R.string.export_empty), Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-            val result = CsvExporter.export(requireContext(), records)
-            val message = result.fold(
-                onSuccess = { getString(R.string.export_done) + "\n$it" },
-                onFailure = { getString(R.string.export_failed, it.message ?: "未知错误") }
-            )
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
-        }
-    }
-
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     override fun onDestroyView() {
+        binding.list.adapter = null
         super.onDestroyView()
         _binding = null
     }

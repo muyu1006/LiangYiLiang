@@ -162,7 +162,8 @@
     <string name="calibration_saved">偏移已保存</string>
     <string name="declination_lead">地理北与磁北存在夹角。国内大部分地区磁偏角在 -10° 至 +10° 之间，可按所在城市查表填入。</string>
 
-    <string name="export_done">已导出到 Download 目录</string>
+    <string name="unknown_error">未知错误</string>
+    <string name="export_done">已导出记录</string>
     <string name="export_empty">没有可导出的记录</string>
     <string name="export_failed">导出失败：%1$s</string>
     <string name="action_save_reading">保存读数</string>

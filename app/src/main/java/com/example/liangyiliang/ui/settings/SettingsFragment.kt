@@ -7,7 +7,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.Lifecycle
@@ -19,7 +18,6 @@ import com.example.liangyiliang.R
 import com.example.liangyiliang.data.PrefsRepository
 import com.example.liangyiliang.databinding.FragmentSettingsBinding
 import com.example.liangyiliang.ui.BaseScreenFragment
-import com.example.liangyiliang.util.CsvExporter
 import com.example.liangyiliang.util.Format
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
@@ -45,7 +43,7 @@ class SettingsFragment : BaseScreenFragment() {
         binding.rowCalibration.setOnClickListener { (requireActivity() as MainActivity).openCalibration() }
         binding.rowTheme.setOnClickListener { cycleTheme() }
         binding.rowDeclination.setOnClickListener { editDeclination() }
-        binding.rowExport.setOnClickListener { export() }
+        binding.rowExport.setOnClickListener { exportRecords { LiangApp.instance.records.loadAll() } }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -110,22 +108,6 @@ class SettingsFragment : BaseScreenFragment() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
-    }
-
-    private fun export() {
-        viewLifecycleOwner.lifecycleScope.launch {
-            val records = LiangApp.instance.records.loadAll()
-            if (records.isEmpty()) {
-                Toast.makeText(requireContext(), getString(R.string.export_empty), Toast.LENGTH_SHORT).show()
-                return@launch
-            }
-            val result = CsvExporter.export(requireContext(), records)
-            val message = result.fold(
-                onSuccess = { getString(R.string.export_done) + "\n$it" },
-                onFailure = { getString(R.string.export_failed, it.message ?: "未知错误") }
-            )
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
-        }
     }
 
     override fun onDestroyView() {

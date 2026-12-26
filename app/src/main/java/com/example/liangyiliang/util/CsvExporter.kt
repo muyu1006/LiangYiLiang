@@ -19,21 +19,8 @@ object CsvExporter {
 
     fun export(context: Context, records: List<RecordEntity>): Result<String> {
         if (records.isEmpty()) return Result.failure(IllegalStateException("empty"))
-        val builder = StringBuilder("id,type,value,unit,extra,note,created_at,time\n")
-        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA)
-        records.forEach { record ->
-            builder.append(record.id).append(',')
-                .append(escape(record.type)).append(',')
-                .append(record.value).append(',')
-                .append(escape(record.unit)).append(',')
-                .append(escape(record.extra)).append(',')
-                .append(escape(record.note)).append(',')
-                .append(record.createdAt).append(',')
-                .append(escape(formatter.format(Date(record.createdAt))))
-                .append('\n')
-        }
         val name = "liangyiliang_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.CHINA).format(Date()) + ".csv"
-        val bytes = builder.toString().toByteArray(Charsets.UTF_8)
+        val bytes = encode(records).toByteArray(Charsets.UTF_8)
 
         return runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -56,9 +43,26 @@ object CsvExporter {
         }
     }
 
+    internal fun encode(records: List<RecordEntity>): String {
+        val builder = StringBuilder("id,type,value,unit,extra,note,created_at,time\n")
+        val formatter = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.CHINA)
+        records.forEach { record ->
+            builder.append(record.id).append(',')
+                .append(escape(record.type)).append(',')
+                .append(record.value).append(',')
+                .append(escape(record.unit)).append(',')
+                .append(escape(record.extra)).append(',')
+                .append(escape(record.note)).append(',')
+                .append(record.createdAt).append(',')
+                .append(escape(formatter.format(Date(record.createdAt))))
+                .append('\n')
+        }
+        return builder.toString()
+    }
+
     private fun escape(value: String): String {
         if (value.isEmpty()) return ""
-        val needsQuote = value.contains(',') || value.contains('"') || value.contains('\n')
+        val needsQuote = value.contains(',') || value.contains('"') || value.contains('\n') || value.contains('\r')
         val escaped = value.replace("\"", "\"\"")
         return if (needsQuote) "\"$escaped\"" else escaped
     }

@@ -1,6 +1,7 @@
 package com.example.liangyiliang.data
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /**
  * 记录类型：单表 + 类型字段，各测量模块共用一张表。
@@ -11,10 +12,11 @@ enum class RecordType(val key: String, val label: String, val unit: String) {
     AZIMUTH("AZIMUTH", "方位", "°"),
     LUX("LUX", "照度", "lx"),
     ALTITUDE("ALTITUDE", "估算海拔", "m"),
-    ENV("ENV", "环境报告", "分");
+    ENV("ENV", "环境报告", "分"),
+    UNKNOWN("UNKNOWN", "未知类型", "");
 
     companion object {
-        fun of(key: String?): RecordType = entries.firstOrNull { it.key == key } ?: DECIBEL
+        fun of(key: String?): RecordType = entries.firstOrNull { it.key == key } ?: UNKNOWN
     }
 }
 
@@ -22,7 +24,9 @@ class RecordRepository(private val dao: RecordDao) {
 
     val all: Flow<List<RecordEntity>> = dao.observeAll()
 
-    fun byType(type: RecordType): Flow<List<RecordEntity>> = dao.observeByType(type.key)
+    fun byType(type: RecordType): Flow<List<RecordEntity>> =
+        if (type == RecordType.UNKNOWN) all.map { rows -> rows.filter { RecordType.of(it.type) == type } }
+        else dao.observeByType(type.key)
 
     suspend fun insert(record: RecordEntity): Long = dao.insert(record)
 
