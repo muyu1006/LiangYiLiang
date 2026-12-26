@@ -185,7 +185,7 @@ class GameFragment : BaseScreenFragment() {
         bonusCoins = 0
         binding.tvBonus.text = "0"
         binding.tvHint.text = level.tip.ifBlank {
-            "倾斜手机控制小球，也可按住方向键；把球送进发光的洞"
+            getString(R.string.game_hint)
         }
         binding.resultOverlay.visibility = View.GONE
         updateHud()

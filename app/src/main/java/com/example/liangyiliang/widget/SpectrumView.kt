@@ -10,7 +10,6 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.liangyiliang.R
 import kotlin.math.log10
-import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /**

@@ -1,17 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">量一量</string>
-    <string name="app_subtitle">手机测量工具箱</string>
 
     <!-- 首页 -->
-    <string name="home_title">量一量</string>
     <string name="home_kicker">手机测量工具箱</string>
     <string name="home_lead">把手机里闲置的传感器，变成一组随时可用的随身仪表。</string>
     <string name="home_sensors">设备传感器</string>
-    <string name="home_sensor_ok">可用</string>
-    <string name="home_sensor_missing">缺失</string>
     <string name="home_records">测量记录</string>
-    <string name="home_settings">设置</string>
     <string name="home_records_summary">共 %1$d 条 · 最近 %2$s</string>
 
     <string name="module_decibel">分贝仪</string>
@@ -35,11 +30,8 @@
 
     <!-- 通用 -->
     <string name="action_back">返回</string>
-    <string name="action_save">保存记录</string>
-    <string name="action_start">开始</string>
     <string name="action_pause">暂停</string>
     <string name="action_resume">继续</string>
-    <string name="action_reset">归零</string>
     <string name="action_export">导出 CSV</string>
     <string name="action_delete">删除</string>
     <string name="action_undo">撤销</string>
@@ -53,7 +45,6 @@
     <string name="permission_go_settings">前往设置</string>
     <string name="audio_start_failed">麦克风启动失败，可能被其他应用占用</string>
     <string name="sensor_missing_title">传感器不可用</string>
-    <string name="sensor_missing_hint">这台设备没有提供该模块所需的传感器，其他模块不受影响。</string>
 
     <!-- 分贝仪 -->
     <string name="decibel_unit">相对声级 (dB)</string>
@@ -71,7 +62,6 @@
     <string name="level_hint">放在平面上，气泡进入中心环即水平</string>
     <string name="level_leveled">已水平</string>
     <string name="level_tilt">倾斜 %1$s°</string>
-    <string name="level_diagonal">对角差 %1$s°</string>
 
     <!-- 指南针 -->
     <string name="compass_n">北</string>
@@ -84,10 +74,8 @@
     <string name="compass_nw">西北</string>
     <string name="compass_hint">画 8 字可校正磁力计。远离金属与电子设备读数更稳。</string>
     <string name="compass_warn">磁场异常，请远离金属物体或画 8 字校准</string>
-    <string name="compass_field">磁场 %1$s μT</string>
 
     <!-- 频谱 -->
-    <string name="spectrum_title">频谱分析</string>
     <string name="spectrum_dominant">主频</string>
     <string name="spectrum_axis_linear">线性轴</string>
     <string name="spectrum_axis_log">对数轴</string>
@@ -129,9 +117,7 @@
     <string name="records_title">测量记录</string>
     <string name="records_filter_all">全部</string>
     <string name="records_detail">记录详情</string>
-    <string name="records_note_hint">备注（可选）</string>
     <string name="records_extra">附加信息</string>
-    <string name="records_time">时间</string>
 
     <!-- 设置 -->
     <string name="settings_title">设置</string>
@@ -141,22 +127,18 @@
     <string name="settings_theme_dark">仪器深色</string>
     <string name="settings_theme_light">纸面浅色</string>
     <string name="settings_theme_system">跟随系统</string>
-    <string name="settings_units">单位</string>
     <string name="settings_units_desc">分贝 dB · 角度 ° · 照度 lx</string>
     <string name="settings_declination">磁偏角校正</string>
     <string name="settings_declination_desc">当前 %1$s°</string>
     <string name="settings_export">导出记录为 CSV</string>
     <string name="settings_about">关于</string>
     <string name="settings_about_desc">量一量 1.0 · 单 Activity + MVVM · 全部离线</string>
-    <string name="settings_tech">技术栈</string>
     <string name="settings_tech_desc">Kotlin · 自定义 View · AudioRecord · FFT · 传感器融合 · Room</string>
 
     <!-- 校准 -->
     <string name="calibration_title">分贝校准</string>
     <string name="calibration_lead">用一台可信的声级计同时测量，把差值填入下方即可。偏移量为正表示本机读数偏低。</string>
     <string name="calibration_offset">偏移量</string>
-    <string name="calibration_reference">参考读数</string>
-    <string name="calibration_preview">校准后读数</string>
     <string name="calibration_save">保存偏移</string>
     <string name="calibration_reset">恢复默认</string>
     <string name="calibration_saved">偏移已保存</string>
@@ -210,7 +192,6 @@
     <string name="lab_absent">不支持</string>
     <string name="lab_section_builtin">常用传感器</string>
     <string name="lab_section_all">设备上的其他传感器（%1$d）</string>
-    <string name="lab_detail_title">传感器信息</string>
     <string name="lab_vendor">厂商</string>
     <string name="lab_type">类型编号</string>
     <string name="lab_resolution">分辨率</string>
@@ -247,7 +228,6 @@
     <string name="env_countdown">剩余 %1$d 秒</string>
     <string name="env_current_noise">噪声</string>
     <string name="env_current_light">照度</string>
-    <string name="env_report_title">自习环境检测报告</string>
     <string name="env_place_hint">地点（选填，如：图书馆三楼）</string>
     <string name="env_item_noise">环境噪声</string>
     <string name="env_item_light">环境照度</string>
@@ -272,7 +252,13 @@
     <string name="env_only_light">未获得噪声数据，仅完成照度检测</string>
     <string name="env_only_noise">未获得照度数据，仅完成噪声检测</string>
     <string name="env_no_data">没有采集到有效数据，请检查权限或传感器后重试</string>
-    <string name="env_value_none">—</string>
-    <string name="env_db_spread_unit">dB</string>
-    <string name="env_lux_spread_unit">lx</string>
+    <string name="game_stars">累计星星</string>
+    <string name="game_coins">金币</string>
+    <string name="game_wins">获胜局数</string>
+    <string name="game_shop">皮肤商店</string>
+    <string name="game_records">对局记录</string>
+    <string name="game_achievements">成就墙</string>
+    <string name="game_hint">倾斜手机控制小球，也可按住方向键；把球送进发光的洞</string>
+    <string name="placeholder_dash">--</string>
+    <string name="placeholder_empty">—</string>
 </resources>

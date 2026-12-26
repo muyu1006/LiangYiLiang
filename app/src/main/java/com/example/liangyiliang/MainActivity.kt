@@ -24,7 +24,6 @@ import com.example.liangyiliang.ui.calibration.CalibrationFragment
 import com.example.liangyiliang.ui.compass.CompassFragment
 import com.example.liangyiliang.ui.decibel.DecibelFragment
 import com.example.liangyiliang.ui.env.EnvCheckFragment
-import com.example.liangyiliang.game.GameCenterFragment
 import com.example.liangyiliang.game.GameHomeFragment
 import com.example.liangyiliang.ui.home.HomeFragment
 import com.example.liangyiliang.ui.lab.SensorLabFragment

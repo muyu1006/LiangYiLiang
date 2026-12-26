@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:fontFamily="sans-serif-medium"
-            android:text="体感迷宫"
+            android:text="@string/game_title"
             android:textColor="@color/text_primary"
             android:textSize="15sp" />
 
@@ -315,7 +315,7 @@
         android:layout_marginEnd="20dp"
         android:layout_marginBottom="14dp"
         android:gravity="center"
-        android:text="倾斜手机控制小球，也可按住方向键；把球送进发光的洞"
+        android:text="@string/game_hint"
         android:textColor="@color/text_tertiary"
         android:textSize="11sp" />
 

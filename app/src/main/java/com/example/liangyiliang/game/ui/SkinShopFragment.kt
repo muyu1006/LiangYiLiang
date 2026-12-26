@@ -30,7 +30,7 @@ class SkinShopFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val (root, content) = GameUi.page(this, "皮肤商店")
+        val (root, content) = GameUi.page(this, getString(R.string.game_shop))
         val context = requireContext()
 
         // 余额面板

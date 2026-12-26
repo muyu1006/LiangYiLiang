@@ -31,7 +31,7 @@ class AchievementsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val (root, content) = GameUi.page(this, "成就墙")
+        val (root, content) = GameUi.page(this, getString(R.string.game_achievements))
         val context = requireContext()
 
         val panel = LinearLayout(context).apply {

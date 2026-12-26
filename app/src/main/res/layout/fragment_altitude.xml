@@ -73,7 +73,7 @@
                 style="@style/Text.Value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="—"
+                android:text="@string/placeholder_empty"
                 android:textSize="62sp" />
 
             <TextView

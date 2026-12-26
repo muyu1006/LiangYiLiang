@@ -1,6 +1,5 @@
 package com.example.liangyiliang.ui.home
 
-import android.animation.TimeInterpolator
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView

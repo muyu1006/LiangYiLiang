@@ -37,7 +37,7 @@ class GameHomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val (root, content) = GameUi.page(this, "体感乐园", showBack = false)
+        val (root, content) = GameUi.page(this, getString(R.string.nav_game), showBack = false)
         val context = requireContext()
 
         // 渐变 Banner
@@ -77,11 +77,11 @@ class GameHomeFragment : Fragment() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = GameUi.dp(context, 14) }
         }
-        starsValue = addStatColumn(stats, "累计星星", "0")
+        starsValue = addStatColumn(stats, getString(R.string.game_stars), "0")
         addDivider(stats)
-        coinsValue = addStatColumn(stats, "金币", "0")
+        coinsValue = addStatColumn(stats, getString(R.string.game_coins), "0")
         addDivider(stats)
-        winsValue = addStatColumn(stats, "获胜局数", "0")
+        winsValue = addStatColumn(stats, getString(R.string.game_wins), "0")
         content.addView(stats)
 
         // 主 CTA
@@ -106,9 +106,9 @@ class GameHomeFragment : Fragment() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = GameUi.dp(context, 10) }
         }
-        row.addView(menuSmallButton("皮肤商店") { SkinShopFragment() })
-        row.addView(menuSmallButton("成就墙") { AchievementsFragment() })
-        row.addView(menuSmallButton("对局记录") { GameRecordsFragment() })
+        row.addView(menuSmallButton(getString(R.string.game_shop)) { SkinShopFragment() })
+        row.addView(menuSmallButton(getString(R.string.game_achievements)) { AchievementsFragment() })
+        row.addView(menuSmallButton(getString(R.string.game_records)) { GameRecordsFragment() })
         content.addView(row)
 
         // 玩法说明

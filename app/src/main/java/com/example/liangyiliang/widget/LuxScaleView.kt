@@ -11,7 +11,6 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import com.example.liangyiliang.R
 import kotlin.math.log10
-import kotlin.math.pow
 
 /**
  * 照度刻度尺：对数刻度的水平标尺，显示当前读数在 1 至 100000 勒克斯之间的位置。

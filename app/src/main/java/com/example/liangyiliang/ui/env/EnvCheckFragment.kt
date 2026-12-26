@@ -100,9 +100,9 @@ class EnvCheckFragment : BaseScreenFragment() {
                 binding.progressBar.progress = (state.progress * 1000).toInt()
                 binding.tvCountdown.text = getString(R.string.env_countdown, state.remainSec)
                 binding.tvRunNoise.text = state.curDb?.let { "${Format.one(it)} dB" }
-                    ?: getString(R.string.env_value_none)
+                    ?: getString(R.string.placeholder_empty)
                 binding.tvRunLight.text = state.curLux?.let { "${Format.zero(it)} lx" }
-                    ?: getString(R.string.env_value_none)
+                    ?: getString(R.string.placeholder_empty)
             }
 
             EnvCheckViewModel.Phase.DONE -> {
@@ -126,7 +126,7 @@ class EnvCheckFragment : BaseScreenFragment() {
 
     private fun bindReport(state: EnvCheckViewModel.UiState) {
         val report = state.report ?: return
-        val none = getString(R.string.env_value_none)
+        val none = getString(R.string.placeholder_empty)
 
         binding.tvScore.text = report.score.toString()
         binding.tvGrade.text = report.gradeLabel

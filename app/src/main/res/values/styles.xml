@@ -39,9 +39,4 @@
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
-    <!-- 面板 -->
-    <style name="Panel">
-        <item name="android:background">@drawable/bg_panel</item>
-    </style>
-
 </resources>

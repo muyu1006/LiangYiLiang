@@ -30,7 +30,7 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:fontFamily="sans-serif-medium"
-            android:text="体感乐园"
+            android:text="@string/nav_game"
             android:textColor="@color/text_primary"
             android:textSize="15sp" />
     </LinearLayout>
@@ -76,7 +76,7 @@
                         style="@style/Text.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="累计星星" />
+                        android:text="@string/game_stars" />
 
                     <TextView
                         android:id="@+id/tvStars"
@@ -104,7 +104,7 @@
                         style="@style/Text.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="金币" />
+                        android:text="@string/game_coins" />
 
                     <TextView
                         android:id="@+id/tvCoins"
@@ -132,7 +132,7 @@
                         style="@style/Text.Label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="获胜局数" />
+                        android:text="@string/game_wins" />
 
                     <TextView
                         android:id="@+id/tvWins"
@@ -210,7 +210,7 @@
                     android:layout_marginEnd="8dp"
                     android:background="@drawable/bg_game_primary"
                     android:gravity="center"
-                    android:text="皮肤商店"
+                    android:text="@string/game_shop"
                     android:textColor="@color/on_accent"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium" />
@@ -235,7 +235,7 @@
                     android:layout_weight="1"
                     android:background="@drawable/bg_chip_selected"
                     android:gravity="center"
-                    android:text="对局记录"
+                    android:text="@string/game_records"
                     android:textColor="@color/accent"
                     android:textSize="13sp"
                     android:fontFamily="sans-serif-medium" />
