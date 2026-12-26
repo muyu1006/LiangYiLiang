@@ -1,12 +1,12 @@
 # 量一量架构与数据兼容性
 
-本文对应 v1.4.0 阶段 1.1，构建基线为 v1.3.2。文末的共享采集与迁移流程为后续方案。
+本文对应 v1.4.0 阶段 1.2，构建基线为 v1.3.2。文末的共享采集与迁移流程为后续方案。
 
 ## 入口和导航
 
 `LiangApp` 安装本地崩溃记录器，建立两个 Room 数据库和各自的仓库，初始化设置、游戏钱包及主题。首次初始化钱包时使用历史累计金币和现有余额中的较大值，写入一次性标记。当前启动过程用 `runBlocking` 读取主题及历史金币，数据量增长时需关注启动耗时。
 
-`MainActivity` 使用一个 FragmentContainerView。四个根页按 Tab 名称作为稳定标签，初次访问时添加。在同一帧内通过 `commitNow` 分离旧根页并重新附加目标根页，重复选择当前项不执行事务。顶层切换不入栈。首页的设置与记录快捷入口共用选栏方法。探索沿用游戏菜单，仅通过 `openModule(SENSOR_LAB)` 调用实验室，与首页进入实验室时使用同一个实现。
+`MainActivity` 使用一个 FragmentContainerView。四个根页按 Tab 名称作为稳定标签，初次访问时添加。在同一帧内通过 `commitNow` 分离旧根页并重新附加目标根页，重复选择当前项不执行事务。顶层切换不入栈。首页设置图标切到我的，记录由底部导航进入。探索直接打开实验室、选关及各游戏子页。
 
 ```mermaid
 flowchart TD
@@ -14,10 +14,10 @@ flowchart TD
     A --> G[GameHomeFragment 探索]
     A --> R[RecordsFragment 记录]
     A --> S[SettingsFragment 我的]
-    H --> M[ModuleCatalog 九个工具入口]
-    M --> Lab[SensorLabFragment 实验室]
-    G --> Lab
-    H -.快捷切栏.-> R
+    H --> M[ModuleCatalog 八个测量工具]
+    H --> F[FavoritesFragment 编辑常用工具]
+    G --> Lab[SensorLabFragment 实验室]
+    G --> D[LessonDialog 离线科普]
     H -.快捷切栏.-> S
     S --> C[CalibrationFragment 分贝校准]
     G --> L[GameCenterFragment 模式与选关]
@@ -27,8 +27,15 @@ flowchart TD
 ```
 
 - 子页经 `open` 执行 replace 并入栈。事务在保存状态后停止提交，同一次开页尚未入栈时忽略重复请求。栈非空时隐藏导航，由 FragmentManager 逐级返回。记录详情仍用 BottomSheet，临时隐藏导航并保持列表高度。其他根页的返回回调只在空栈启用，回到测量后交给系统。
-- Activity 保存选栏名称，FragmentManager 负责还原页面和子栈。滚动容器使用稳定 ID，记录筛选保存类型键，列表等数据到达后再还原位置。分离根页时销毁视图，Fragment 保留在 CREATED。绑定和订阅由视图生命周期管理，重新附加后重新绑定。首页仅查询能力，探索页仅订阅已有统计和余额。
+- Activity 保存选栏名称，FragmentManager 负责还原页面和子栈。滚动容器使用稳定 ID，记录筛选保存类型键，列表等数据到达后再还原位置。分离根页时销毁视图，Fragment 保留在 CREATED。绑定和订阅由视图生命周期管理，重新附加后重新绑定。测量和探索根页不注册传感器、不申请权限、不启动音频采集或物理循环。
 - 根容器统一计算系统栏、挖孔及输入法的安全区。顶部和左右由容器避让，底部在根页分配给导航内边距，在子页分配给容器。新增页面无需重复添加系统栏高度。
+
+## 测量与探索根页
+
+- `HomeFragment` 组合硬件标签、收藏和分类行。`ModuleIconView` 绘制静态示意，`EnvironmentRingView` 只在报告变更时播放 260ms 的进度动画。`RecordDao.observeLatest` 按类型筛选，按创建时间、主键倒序取一条。评分和评价与环境检测页共用 `EnvironmentGrade`，无有效报告显示空环。
+- `FavoritesFragment` 用 ItemTouchHelper 移动已选行，草稿随实例状态保存。只有点击保存才写入 DataStore 的 `favorite_tools`。值为按顺序用逗号连接的 `ModuleType.key`，缺少键时使用默认四项，空串表示用户清空。读取时去重、忽略未知键与实验室，最多保留 8 项。
+- `GameHomeFragment` 从 SensorManager 枚举本机传感器，从 GameLevels 和 GameMode 读取配置。探索与游戏中心的累计星数均来自 GameStats，选关与解锁仍使用各关最佳成绩。余额订阅 GameProfile.balance，返回探索时重新读取拥有的皮肤。成就没有时间字段，按达成状态和固定优先级选三枚，不新增统计表。
+- `SensorLessons` 组装六张双列卡片，`LessonDialog` 通过子 FragmentManager 展示本地资源中的图文说明。无网络请求。
 
 ## 视觉资源与复用
 
@@ -113,7 +120,7 @@ GameScoreDao 查询最近 100 条成绩，按关卡聚合最佳成绩，并为 G
 
 ### 设置和游戏资产
 
-Preferences DataStore `liang_settings` 保存 `db_offset`（整数，默认 94，范围 70～115）、`theme`（dark、light、system，默认 dark）和可选浮点数 `declination`（手动校正 −30°～30°）。未设置磁偏角代表磁北，手动设置 0° 仍代表已配置。
+Preferences DataStore `liang_settings` 保存 `db_offset`（整数，默认 94，范围 70～115）、`theme`（dark、light、system，默认 dark）、可选浮点数 `declination`（手动校正 −30°～30°）及有序收藏 `favorite_tools`。未设置磁偏角代表磁北，手动设置 0° 仍代表已配置。
 
 SharedPreferences `game_profile` 保存 `coin_balance`、`wallet_seeded_v1`、`owned_skins`、`selected_skin` 和 `claimed_achievements`。消费余额与成绩表累计产出用途不同。Room 和钱包之间没有跨存储事务，异常退出时需关注一致性。
 
