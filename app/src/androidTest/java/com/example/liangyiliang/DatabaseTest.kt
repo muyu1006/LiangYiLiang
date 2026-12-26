@@ -42,6 +42,18 @@ class DatabaseTest {
         assertTrue(records.byType(RecordType.DECIBEL).first().isEmpty())
     }
 
+    @Test fun latestReportExcludesOtherToolsAndBreaksTimeTiesById() = runBlocking {
+        records.insert(lux.copy(createdAt = 100))
+        assertNull(records.latestEnvironment.first())
+        val report = RecordEntity(type = RecordType.ENV.key, value = 68.0, unit = "分", createdAt = 50)
+        records.insert(report)
+        records.insert(report.copy(createdAt = 10, value = 12.0))
+        val newest = records.insert(report.copy(value = 83.0))
+        assertEquals(newest, records.latestEnvironment.first()?.id)
+        records.deleteById(newest)
+        assertEquals(68.0, records.latestEnvironment.first()!!.value, 0.0)
+    }
+
     @Test fun unknownRecordsRetainRawFields() = runBlocking {
         records.insert(old)
         records.insert(old.copy(type = "FUTURE", createdAt = 3))
@@ -71,6 +83,7 @@ class DatabaseTest {
             assertEquals(2, stats.plays)
             assertEquals(1, stats.versusWins)
             assertEquals(290, stats.earnedCoins)
+            assertEquals(6, stats.stars)
             assertEquals(stats, repository.observeStats().first())
             assertTrue(records.loadAll().isEmpty())
         } finally {

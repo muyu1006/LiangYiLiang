@@ -18,11 +18,28 @@ import com.example.liangyiliang.ui.calibration.CalibrationFragment
 import com.example.liangyiliang.ui.home.HomeFragment
 import com.example.liangyiliang.ui.home.ModuleType
 import com.example.liangyiliang.ui.lab.SensorLabFragment
+import com.example.liangyiliang.ui.altitude.AltitudeFragment
+import com.example.liangyiliang.ui.compass.CompassFragment
+import com.example.liangyiliang.ui.decibel.DecibelFragment
+import com.example.liangyiliang.ui.env.EnvCheckFragment
+import com.example.liangyiliang.ui.home.ModuleCatalog
+import com.example.liangyiliang.ui.light.LightFragment
 import com.example.liangyiliang.ui.level.LevelFragment
+import com.example.liangyiliang.ui.spectrum.SpectrumFragment
+import com.example.liangyiliang.ui.torch.TorchFragment
 import com.example.liangyiliang.ui.records.RecordAdapter
 import com.example.liangyiliang.ui.records.RecordRow
 import com.example.liangyiliang.ui.records.RecordsFragment
 import com.example.liangyiliang.ui.settings.SettingsFragment
+import com.example.liangyiliang.game.GameMode
+import com.example.liangyiliang.game.GameRecordsFragment
+import com.example.liangyiliang.game.profile.Achievements
+import com.example.liangyiliang.game.skin.BallSkins
+import com.example.liangyiliang.game.ui.AchievementsFragment
+import com.example.liangyiliang.game.ui.SkinShopFragment
+import com.example.liangyiliang.ui.home.FavoriteTools
+import com.example.liangyiliang.ui.lab.LessonDialog
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
@@ -159,6 +176,164 @@ class NavigationTest {
                 back()
                 checkTab(R.id.navExplore)
             }
+        }
+    }
+
+    @Test fun categoryCardsRouteToAvailableTools() {
+        launch().use { scenario ->
+            // 在 onResume 前验证目标页面，避免设备权限对话框打断导航测试。
+            scenario.moveToState(Lifecycle.State.STARTED)
+            scenario.onMain {
+                val available = ModuleCatalog.build(this).associate { it.type to it.available }
+                fun verify(card: View, type: ModuleType, target: Class<out Fragment>) {
+                    assertTrue(card.performClick())
+                    val fm = supportFragmentManager
+                    fm.executePendingTransactions()
+                    if (available.getValue(type)) {
+                        assertEquals(target, fm.findFragmentById(R.id.container)!!.javaClass)
+                        assertTrue(fm.popBackStackImmediate())
+                    }
+                    assertEquals(0, fm.backStackEntryCount)
+                    assertTrue(fm.findFragmentById(R.id.container) is HomeFragment)
+                }
+                fun card(row: Int, index: Int) = findViewById<ViewGroup>(row).getChildAt(index)
+                verify(findViewById(R.id.environmentCard), ModuleType.ENV_CHECK, EnvCheckFragment::class.java)
+                verify(card(R.id.soundRow, 0), ModuleType.DECIBEL, DecibelFragment::class.java)
+                verify(card(R.id.soundRow, 1), ModuleType.SPECTRUM, SpectrumFragment::class.java)
+                verify(card(R.id.spaceRow, 0), ModuleType.LEVEL, LevelFragment::class.java)
+                verify(card(R.id.spaceRow, 1), ModuleType.COMPASS, CompassFragment::class.java)
+                verify(card(R.id.spaceRow, 2), ModuleType.ALTITUDE, AltitudeFragment::class.java)
+                verify(card(R.id.assistRow, 0), ModuleType.LIGHT, LightFragment::class.java)
+                verify(card(R.id.assistRow, 1), ModuleType.TORCH, TorchFragment::class.java)
+            }
+        }
+    }
+
+    @Test fun exploreShortcutsModesAndLessonsReturnToSamePage() {
+        launch().use { scenario ->
+            scenario.onMain {
+                tap(R.id.navExplore)
+                for ((id, target) in listOf(R.id.shop to SkinShopFragment::class.java,
+                    R.id.achievements to AchievementsFragment::class.java,
+                    R.id.history to GameRecordsFragment::class.java,
+                    R.id.allBadges to AchievementsFragment::class.java)) {
+                    tap(id)
+                    checkPage(target, 1)
+                    back()
+                    checkTab(R.id.navExplore)
+                }
+                tap(R.id.startGame)
+                checkPage(GameCenterFragment::class.java, 1)
+                val modes = findViewById<ViewGroup>(R.id.modeGroup)
+                for ((index, mode) in GameMode.entries.withIndex()) {
+                    assertTrue(modes.getChildAt(index).performClick())
+                    assertTrue(modes.getChildAt(index).isSelected)
+                    assertEquals(mode == GameMode.VS_AI, findViewById<View>(R.id.diffRow).visibility == View.VISIBLE)
+                }
+                back()
+                checkTab(R.id.navExplore)
+                val child = supportFragmentManager.findFragmentById(R.id.container)!!.childFragmentManager
+                val lessons = findViewById<ViewGroup>(R.id.lessons)
+                assertEquals(3, lessons.childCount)
+                repeat(6) { index ->
+                    val row = lessons.getChildAt(index / 2) as ViewGroup
+                    assertTrue(row.getChildAt(index % 2).performClick())
+                    child.executePendingTransactions()
+                    val dialog = child.findFragmentByTag("lesson") as LessonDialog
+                    assertTrue(dialog.requireDialog().isShowing)
+                    dialog.dismissNow()
+                    assertNull(child.findFragmentByTag("lesson"))
+                }
+            }
+        }
+    }
+
+    @Test fun exploreReadsCurrentAssetsAndBadgesOnReturn() {
+        val app = LiangApp.instance
+        launch().use { scenario ->
+            val stats = runBlocking { app.gameScores.statsOnce() }
+            scenario.onMain {
+                tap(R.id.navExplore)
+                tap(R.id.shop)
+                back()
+            }
+            scenario.await { it.findViewById<TextView>(R.id.stars).text.isNotEmpty() }
+            scenario.onMain {
+                fun checkStat(id: Int, value: Int) =
+                    assertEquals(getString(R.string.game_stat_value, value), findViewById<TextView>(id).text.toString())
+                checkStat(R.id.stars, stats.stars)
+                checkStat(R.id.balance, app.profile.balance.value)
+                checkStat(R.id.skinCount, BallSkins.all.count { app.profile.ownsSkin(it.id) })
+                val badges = findViewById<ViewGroup>(R.id.badges)
+                Achievements.featured(stats).forEachIndexed { index, badge ->
+                    val card = badges.getChildAt(index)
+                    assertEquals(badge.title, card.findViewById<TextView>(R.id.title).text.toString())
+                    val label = if (badge.isUnlocked(stats)) R.string.badge_earned else R.string.badge_pending
+                    assertEquals(getString(label), card.findViewById<TextView>(R.id.status).text.toString())
+                }
+                assertTrue(badges.getChildAt(0).performClick())
+                supportFragmentManager.executePendingTransactions()
+                checkPage(AchievementsFragment::class.java, 1)
+            }
+        }
+    }
+
+    @Test fun favoritesCancelSaveRelaunchAndReset() {
+        val prefs = LiangApp.instance.prefs
+        val before = runBlocking { prefs.favoriteTools.first() }
+        fun ActivityScenario<MainActivity>.openEditor() {
+            await { it.findViewById<View>(R.id.editFavorites).isEnabled }
+            onMain { tap(R.id.editFavorites) }
+            await { it.findViewById<RecyclerView>(R.id.editorList).findViewHolderForAdapterPosition(2) != null }
+        }
+        try {
+            runBlocking { prefs.setFavoriteTools("level") }
+            launch().use { scenario ->
+                scenario.openEditor()
+                scenario.onMain {
+                    tap(R.id.reset)
+                    tap(R.id.cancel)
+                }
+                assertEquals("level", runBlocking { prefs.favoriteTools.first() })
+                scenario.openEditor()
+                scenario.onMain {
+                    val list = findViewById<RecyclerView>(R.id.editorList)
+                    list.findViewHolderForAdapterPosition(1)!!.itemView.performClick()
+                    tap(R.id.save)
+                }
+                scenario.await { it.findViewById<View>(R.id.favorites) != null }
+                assertEquals("", runBlocking { prefs.favoriteTools.first() })
+            }
+            launch().use { scenario ->
+                scenario.openEditor()
+                scenario.onMain {
+                    findViewById<RecyclerView>(R.id.editorList).findViewHolderForAdapterPosition(2)!!.itemView.performClick()
+                    tap(R.id.save)
+                }
+                scenario.await { it.findViewById<View>(R.id.favorites) != null }
+                assertEquals("decibel", runBlocking { prefs.favoriteTools.first() })
+            }
+            launch().use { scenario ->
+                scenario.await {
+                    val box = it.findViewById<ViewGroup>(R.id.favorites)
+                    it.findViewById<View>(R.id.editFavorites).isEnabled && box.height > 0
+                }
+                scenario.onMain {
+                    val row = findViewById<ViewGroup>(R.id.favorites).getChildAt(0) as ViewGroup
+                    assertTrue(row.height >= resources.getDimensionPixelSize(R.dimen.touch_target))
+                    assertEquals(getString(R.string.module_decibel),
+                        row.getChildAt(0).findViewById<TextView>(R.id.title).text.toString())
+                }
+                scenario.openEditor()
+                scenario.onMain {
+                    tap(R.id.reset)
+                    tap(R.id.save)
+                }
+                scenario.await { it.findViewById<View>(R.id.favorites) != null }
+                assertEquals(FavoriteTools.encode(FavoriteTools.defaults), runBlocking { prefs.favoriteTools.first() })
+            }
+        } finally {
+            runBlocking { prefs.setFavoriteTools(before) }
         }
     }
 
