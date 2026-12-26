@@ -1,30 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/cardRoot"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
     style="@style/ToolCard"
-    android:layout_margin="@dimen/space_4"
-    android:minHeight="124dp"
-    android:orientation="vertical">
+    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:orientation="vertical" android:gravity="center" android:padding="@dimen/space_8">
 
-    <com.example.liangyiliang.ui.home.ModuleIconView
-        android:id="@+id/icon"
-        android:layout_width="36dp"
-        android:layout_height="36dp" />
+    <TextView android:id="@+id/title" style="@style/Text.Card"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_4" />
 
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        style="@style/Text.Card"
-        android:layout_marginTop="@dimen/space_12" />
+    <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
+        android:layout_width="match_parent" android:layout_height="44dp"
+        android:layout_marginTop="@dimen/space_4" />
 
-    <TextView
-        android:id="@+id/desc"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        style="@style/Text.Tag" />
-
+    <TextView android:id="@+id/desc" style="@style/Text.Tag.Warning"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="center" android:visibility="gone" />
 </LinearLayout>

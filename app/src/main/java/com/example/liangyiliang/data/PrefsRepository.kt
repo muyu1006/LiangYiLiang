@@ -21,11 +21,20 @@ class PrefsRepository(private val context: Context) {
 
     private object Keys {
         val DB_OFFSET = intPreferencesKey("db_offset")
+        val FAVORITES = stringPreferencesKey("favorite_tools")
         val THEME = stringPreferencesKey("theme")
         val DECLINATION = floatPreferencesKey("declination")
     }
 
     val dbOffset: Flow<Int> = context.settingsStore.data.map { it[Keys.DB_OFFSET] ?: DEFAULT_DB_OFFSET }
+
+    val favoriteTools: Flow<String?> = context.settingsStore.data.map { it[Keys.FAVORITES] }
+
+    suspend fun setFavoriteTools(value: String?) {
+        context.settingsStore.edit { prefs ->
+            if (value == null) prefs.remove(Keys.FAVORITES) else prefs[Keys.FAVORITES] = value
+        }
+    }
 
     val theme: Flow<String> = context.settingsStore.data.map { it[Keys.THEME] ?: THEME_DARK }
 

@@ -234,14 +234,7 @@ class EnvCheckViewModel(app: Application) : AndroidViewModel(app) {
         }
     )
 
-    private fun gradeLabel(score: Int): String = appString(
-        when {
-            score >= 85 -> R.string.env_grade_excellent
-            score >= 70 -> R.string.env_grade_good
-            score >= 55 -> R.string.env_grade_fair
-            else -> R.string.env_grade_poor
-        }
-    )
+    private fun gradeLabel(score: Int): String = appString(EnvironmentGrade.forScore(score).label)
 
     fun buildEntity(place: String): RecordEntity? {
         val report = _state.value.report ?: return null

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/ToolCard"
+    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:orientation="vertical" android:gravity="center"
+    android:paddingStart="2dp" android:paddingEnd="2dp"
+    android:paddingTop="@dimen/space_8" android:paddingBottom="@dimen/space_8">
+
+    <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
+        android:layout_width="match_parent" android:layout_height="32dp" />
+    <TextView android:id="@+id/title" style="@style/Text.Tag"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:gravity="center" android:layout_marginTop="@dimen/space_4"
+        android:textColor="@color/text_primary" />
+</LinearLayout>

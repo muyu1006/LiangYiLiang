@@ -111,7 +111,11 @@ class NavigationTest {
     @Test fun shortcutsAndSystemBackNeverStackRoots() {
         launch().use { scenario ->
             scenario.onMain {
-                for ((shortcut, tab) in listOf(R.id.btnRecords to R.id.navRecords,
+                openRecords()
+                checkTab(R.id.navRecords)
+                back()
+                checkTab(R.id.navMeasure)
+                for ((shortcut, tab) in listOf(R.id.navRecords to R.id.navRecords,
                     R.id.btnSettings to R.id.navProfile, R.id.navExplore to R.id.navExplore)) {
                     tap(shortcut)
                     checkTab(tab)

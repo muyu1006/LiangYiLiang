@@ -24,6 +24,8 @@ class RecordRepository(private val dao: RecordDao) {
 
     val all: Flow<List<RecordEntity>> = dao.observeAll()
 
+    val latestEnvironment = dao.observeLatest(RecordType.ENV.key)
+
     fun byType(type: RecordType): Flow<List<RecordEntity>> =
         if (type == RecordType.UNKNOWN) all.map { rows -> rows.filter { RecordType.of(it.type) == type } }
         else dao.observeByType(type.key)

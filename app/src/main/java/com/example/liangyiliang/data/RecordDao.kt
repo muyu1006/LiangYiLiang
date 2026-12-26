@@ -18,6 +18,9 @@ interface RecordDao {
     @Query("SELECT * FROM records WHERE type = :type ORDER BY createdAt DESC")
     fun observeByType(type: String): Flow<List<RecordEntity>>
 
+    @Query("SELECT * FROM records WHERE type = :type ORDER BY createdAt DESC, id DESC LIMIT 1")
+    fun observeLatest(type: String): Flow<RecordEntity?>
+
     @Insert
     suspend fun insert(record: RecordEntity): Long
 

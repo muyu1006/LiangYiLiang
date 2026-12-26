@@ -4,10 +4,7 @@
 
     <!-- 首页 -->
     <string name="home_kicker">手机测量工具箱</string>
-    <string name="home_lead">把手机里闲置的传感器，变成一组随时可用的随身仪表。</string>
-    <string name="home_sensors">设备传感器</string>
-    <string name="home_records">测量记录</string>
-    <string name="home_records_summary">共 %1$d 条 · 最近 %2$s</string>
+    <string name="home_lead">用手机传感器测量声音、空间与周围环境。</string>
 
     <string name="module_decibel">分贝仪</string>
     <string name="module_decibel_desc">声压级 · 波形</string>
@@ -300,4 +297,36 @@
     <string name="game_stat_value">%1$d</string>
     <string name="game_record_title">%1$s　%2$s</string>
     <string name="game_record_detail">%1$s　%2$s　碰撞 %3$d　+%4$d 金币</string>
+
+    <string name="home_favorites">常用工具</string>
+    <string name="edit_favorites">编辑常用工具</string>
+    <string name="save_favorites">保存</string>
+    <string name="cancel_edit">取消</string>
+    <string name="restore_favorites">恢复默认</string>
+    <string name="favorites_count">已添加 %1$d / %2$d</string>
+    <string name="favorites_guide">长按拖动调整顺序，点加号或减号增减工具。</string>
+    <string name="favorites_add">添加工具</string>
+    <string name="favorites_empty">还没有常用工具，点击添加</string>
+    <string name="favorites_remove">移除%1$s</string>
+    <string name="favorites_include">添加%1$s</string>
+    <string name="favorites_limit">最多添加 %1$d 个工具</string>
+    <string name="favorites_failed">保存失败，请重试</string>
+    <string name="favorite_up">上移</string>
+    <string name="favorite_down">下移</string>
+    <string name="home_env">综合环境检测</string>
+    <string name="home_env_desc">环境噪声 · 光照强度 · 波动情况</string>
+    <string name="home_env_none">尚未进行检测</string>
+    <string name="home_env_result">上次 %1$d 分 · %2$s</string>
+    <string name="home_env_time">最近检测  %1$s</string>
+    <string name="home_env_empty_ring">—</string>
+    <string name="home_sound">声音测量</string>
+    <string name="home_space">空间测量</string>
+    <string name="home_assist">环境与辅助</string>
+    <string name="home_spectrum">频谱分析</string>
+    <string name="home_altitude">海拔仪</string>
+    <string name="sensor_mic">麦克风</string>
+    <string name="sensor_flash">闪光灯</string>
+    <string name="hardware_present">%1$s，硬件支持</string>
+    <string name="hardware_absent">%1$s，硬件不支持</string>
+    <string name="hardware_hint">仅表示硬件支持情况，使用工具时再申请权限。</string>
 </resources>

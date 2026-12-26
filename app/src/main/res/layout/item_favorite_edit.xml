@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/bg_card" android:layout_marginBottom="@dimen/space_8"
+    android:paddingStart="@dimen/space_12" android:minHeight="58dp">
+
+    <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
+        android:layout_width="32dp" android:layout_height="32dp" />
+
+    <TextView android:id="@+id/name" style="@style/Text.Card"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="@dimen/space_12" />
+
+    <ImageView android:id="@+id/drag" android:layout_width="28dp" android:layout_height="24dp"
+        android:src="@drawable/ic_drag_tool" android:contentDescription="@null"
+        app:tint="@color/text_tertiary" />
+
+    <ImageButton android:id="@+id/change" style="@style/ActionIcon"
+        android:contentDescription="@string/favorites_add" />
+</LinearLayout>

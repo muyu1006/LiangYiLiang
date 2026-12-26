@@ -51,18 +51,11 @@
         </LinearLayout>
 
         <TextView
-            style="@style/Text.Body"
+            style="@style/Text.Tag"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="@dimen/space_4"
             android:text="@string/home_lead" />
-
-        <TextView
-            style="@style/Text.Section"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_20"
-            android:text="@string/home_sensors" />
 
         <HorizontalScrollView
             android:id="@+id/sensorScroll"
@@ -78,58 +71,66 @@
                 android:orientation="horizontal" />
         </HorizontalScrollView>
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/moduleList"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_12"
-            android:layout_marginStart="-4dp"
-            android:layout_marginEnd="-4dp"
-            android:clipToPadding="false"
-            android:nestedScrollingEnabled="false"
-            android:overScrollMode="never" />
+        <LinearLayout style="@style/Header" android:paddingStart="0dp" android:paddingEnd="0dp"
+            android:layout_marginTop="@dimen/space_4" android:minHeight="@dimen/touch_target">
 
-        <LinearLayout
-            android:id="@+id/btnRecords"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            style="@style/ToolCard"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="18dp"
-            android:paddingTop="18dp"
-            android:paddingEnd="16dp"
-            android:paddingBottom="18dp">
+            <TextView style="@style/Text.Section" android:layout_width="0dp"
+                android:layout_height="wrap_content" android:layout_weight="1"
+                android:text="@string/home_favorites" />
 
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp"
+                android:contentDescription="@null" android:src="@drawable/ic_star" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    style="@style/Text.Card"
-                    android:text="@string/home_records" />
-
-                <TextView
-                    android:id="@+id/recordsCount"
-                    style="@style/Text.Body"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="@string/empty_records" />
-            </LinearLayout>
-
-            <ImageView
-                android:layout_width="@dimen/space_16"
-                android:layout_height="@dimen/space_16"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_chevron"
-                app:tint="@color/text_tertiary" />
+            <ImageButton android:id="@+id/editFavorites" style="@style/ActionIcon"
+                android:src="@drawable/ic_edit_favorites" android:contentDescription="@string/edit_favorites"
+                app:tint="@color/text_secondary" />
         </LinearLayout>
 
+        <LinearLayout android:id="@+id/favorites"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" />
+
+        <TextView style="@style/SectionHeading" android:text="@string/home_env" />
+
+        <LinearLayout android:id="@+id/environmentCard" style="@style/ToolCard"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="center_vertical" android:orientation="horizontal">
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginEnd="@dimen/space_8"
+                android:orientation="vertical">
+
+                <TextView style="@style/Text.Card" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="@string/env_scene_study" />
+                <TextView style="@style/Text.Tag" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4"
+                    android:text="@string/home_env_desc" />
+                <TextView android:id="@+id/envResult" style="@style/Text.Tag"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_8" android:textColor="@color/accent"
+                    android:text="@string/home_env_none" />
+                <TextView android:id="@+id/envTime" style="@style/Text.Label"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4" android:visibility="gone" />
+            </LinearLayout>
+
+            <FrameLayout android:layout_width="72dp" android:layout_height="72dp"
+                android:importantForAccessibility="noHideDescendants">
+                <com.example.liangyiliang.ui.home.EnvironmentRingView
+                    android:id="@+id/envRing" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView android:id="@+id/envScore" style="@style/Text.Title"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:gravity="center" android:text="@string/home_env_empty_ring" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <TextView style="@style/SectionHeading" android:text="@string/home_sound" />
+        <LinearLayout android:id="@+id/soundRow" style="@style/CardRow" />
+
+        <TextView style="@style/SectionHeading" android:text="@string/home_space" />
+        <LinearLayout android:id="@+id/spaceRow" style="@style/CardRow" />
+
+        <TextView style="@style/SectionHeading" android:text="@string/home_assist" />
+        <LinearLayout android:id="@+id/assistRow" style="@style/CardRow" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

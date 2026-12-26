@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/bg">
+
+    <LinearLayout style="@style/Header">
+        <Button android:id="@+id/cancel" style="@style/Action.More"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/cancel_edit" />
+        <TextView style="@style/Text.Section" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:gravity="center" android:text="@string/edit_favorites" />
+        <Button android:id="@+id/save" style="@style/Action.More"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/save_favorites" />
+    </LinearLayout>
+
+    <TextView style="@style/Text.Body"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_16" android:layout_marginEnd="@dimen/space_16"
+        android:text="@string/favorites_guide" />
+
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/editorList"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16"
+        android:paddingBottom="@dimen/space_12" android:clipToPadding="false" />
+
+    <com.google.android.material.button.MaterialButton android:id="@+id/reset"
+        style="@style/Action.Secondary" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_margin="@dimen/space_16"
+        android:text="@string/restore_favorites" />
+</LinearLayout>

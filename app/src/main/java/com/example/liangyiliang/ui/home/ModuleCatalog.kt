@@ -5,7 +5,23 @@ import android.hardware.Sensor
 import com.example.liangyiliang.R
 import com.example.liangyiliang.sensor.DeviceSensors
 
-enum class ModuleType { DECIBEL, ENV_CHECK, LEVEL, COMPASS, SPECTRUM, LIGHT, TORCH, ALTITUDE, SENSOR_LAB }
+enum class ModuleType(val key: String) {
+    DECIBEL("decibel"), ENV_CHECK("environment"), LEVEL("level"), COMPASS("compass"),
+    SPECTRUM("spectrum"), LIGHT("light"), TORCH("torch"), ALTITUDE("altitude"), SENSOR_LAB("lab")
+}
+
+object FavoriteTools {
+    const val LIMIT = 8
+    val defaults = listOf(ModuleType.DECIBEL, ModuleType.LEVEL, ModuleType.COMPASS, ModuleType.LIGHT)
+    private val byKey = ModuleType.entries.filterNot { it == ModuleType.SENSOR_LAB }.associateBy { it.key }
+
+    // 未配置和主动清空是两种不同的状态。
+    fun decode(raw: String?): List<ModuleType> = raw?.split(',')
+        ?.mapNotNull(byKey::get)?.distinct()?.take(LIMIT) ?: defaults
+
+    fun encode(tools: List<ModuleType>): String = tools.filter { it.key in byKey }
+        .distinct().take(LIMIT).joinToString(",") { it.key }
+}
 
 data class ModuleItem(
     val type: ModuleType,
@@ -35,8 +51,7 @@ object ModuleCatalog {
             item(context, ModuleType.SPECTRUM, R.string.module_spectrum, R.string.module_spectrum_desc, mic, R.string.unavailable_mic),
             item(context, ModuleType.LIGHT, R.string.module_light, R.string.module_light_desc, light, R.string.unavailable_light),
             item(context, ModuleType.TORCH, R.string.module_torch, R.string.module_torch_desc, flash, R.string.unavailable_torch),
-            item(context, ModuleType.ALTITUDE, R.string.module_altitude, R.string.module_altitude_desc, pressure, R.string.unavailable_pressure),
-            item(context, ModuleType.SENSOR_LAB, R.string.module_sensor_lab, R.string.module_sensor_lab_desc, true, 0)
+            item(context, ModuleType.ALTITUDE, R.string.module_altitude, R.string.module_altitude_desc, pressure, R.string.unavailable_pressure)
         )
     }
 
