@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">量一量</string>
+    <string name="app_subtitle">手机测量工具箱</string>
+
+    <!-- 首页 -->
+    <string name="home_title">量一量</string>
+    <string name="home_kicker">手机测量工具箱</string>
+    <string name="home_lead">把手机里闲置的传感器，变成一组随时可用的随身仪表。</string>
+    <string name="home_sensors">设备传感器</string>
+    <string name="home_sensor_ok">可用</string>
+    <string name="home_sensor_missing">缺失</string>
+    <string name="home_records">测量记录</string>
+    <string name="home_settings">设置</string>
+    <string name="home_records_summary">共 %1$d 条 · 最近 %2$s</string>
+
+    <string name="module_decibel">分贝仪</string>
+    <string name="module_decibel_desc">声压级 · 波形</string>
+    <string name="module_level">水平仪</string>
+    <string name="module_level_desc">双轴倾角 · 气泡</string>
+    <string name="module_compass">指南针</string>
+    <string name="module_compass_desc">方位角</string>
+    <string name="module_spectrum">频谱</string>
+    <string name="module_spectrum_desc">FFT · 频段</string>
+    <string name="module_light">光照计</string>
+    <string name="module_light_desc">照度 · 适宜度</string>
+    <string name="module_torch">手电筒</string>
+    <string name="module_torch_desc">常亮 · SOS</string>
+
+    <string name="unavailable_mic">本机无可用麦克风</string>
+    <string name="unavailable_accel">本机无加速度计</string>
+    <string name="unavailable_mag">本机无磁力计</string>
+    <string name="unavailable_light">本机无光线传感器</string>
+    <string name="unavailable_torch">本机无闪光灯</string>
+
+    <!-- 通用 -->
+    <string name="action_back">返回</string>
+    <string name="action_save">保存记录</string>
+    <string name="action_start">开始</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_resume">继续</string>
+    <string name="action_reset">归零</string>
+    <string name="action_export">导出 CSV</string>
+    <string name="action_delete">删除</string>
+    <string name="action_undo">撤销</string>
+    <string name="saved">已保存到测量记录</string>
+    <string name="deleted">已删除 %1$d 条记录</string>
+    <string name="empty_records">还没有测量记录</string>
+    <string name="empty_records_hint">在任意模块点右上角保存，读数会留在这里</string>
+    <string name="permission_needed">需要录音权限</string>
+    <string name="permission_needed_hint">分贝与频谱需要采集环境声音。音频只在设备内实时计算，不会保存也不会离开手机。</string>
+    <string name="permission_grant">授予权限</string>
+    <string name="permission_go_settings">前往设置</string>
+    <string name="audio_start_failed">麦克风启动失败，可能被其他应用占用</string>
+    <string name="sensor_missing_title">传感器不可用</string>
+    <string name="sensor_missing_hint">这台设备没有提供该模块所需的传感器，其他模块不受影响。</string>
+
+    <!-- 分贝仪 -->
+    <string name="decibel_unit">相对声级 (dB)</string>
+    <string name="decibel_hint">相对声压级 · 可校准</string>
+    <string name="decibel_stat_max">最大</string>
+    <string name="decibel_stat_min">最小</string>
+    <string name="decibel_stat_avg">平均</string>
+    <string name="decibel_peak">峰值 %1$s</string>
+    <string name="decibel_wave">最近 8 秒</string>
+    <string name="decibel_note">手机麦克风无绝对声压校准，读数为相对值，适合环境间比较。</string>
+
+    <!-- 水平仪 -->
+    <string name="level_x">横滚</string>
+    <string name="level_y">俯仰</string>
+    <string name="level_hint">放在平面上，气泡进入中心环即水平</string>
+    <string name="level_leveled">已水平</string>
+    <string name="level_tilt">倾斜 %1$s°</string>
+    <string name="level_diagonal">对角差 %1$s°</string>
+
+    <!-- 指南针 -->
+    <string name="compass_n">北</string>
+    <string name="compass_ne">东北</string>
+    <string name="compass_e">东</string>
+    <string name="compass_se">东南</string>
+    <string name="compass_s">南</string>
+    <string name="compass_sw">西南</string>
+    <string name="compass_w">西</string>
+    <string name="compass_nw">西北</string>
+    <string name="compass_hint">画 8 字可校正磁力计。远离金属与电子设备读数更稳。</string>
+    <string name="compass_warn">磁场异常，请远离金属物体或画 8 字校准</string>
+    <string name="compass_field">磁场 %1$s μT</string>
+
+    <!-- 频谱 -->
+    <string name="spectrum_title">频谱分析</string>
+    <string name="spectrum_dominant">主频</string>
+    <string name="spectrum_axis_linear">线性轴</string>
+    <string name="spectrum_axis_log">对数轴</string>
+    <string name="spectrum_resolution">1024 点 · 汉宁窗 · 分辨率 %1$s Hz</string>
+    <string name="spectrum_peaks">峰值频点</string>
+
+    <!-- 光照 -->
+    <string name="light_unit">lx</string>
+    <string name="light_hint">读数为环境照度，参考值因环境而异</string>
+    <string name="light_scale">1 · 10 · 100 · 1000 · 10000 lx</string>
+    <string name="compass_field_label">磁场强度</string>
+    <string name="light_rating_dark">昏暗</string>
+    <string name="light_rating_dim">较暗</string>
+    <string name="light_rating_normal">一般</string>
+    <string name="light_rating_reading">适合阅读</string>
+    <string name="light_rating_bright">明亮</string>
+    <string name="light_rating_harsh">很强</string>
+    <string name="light_hint_dark">需要开灯，长时间在此环境用眼易疲劳</string>
+    <string name="light_hint_dim">可作为夜间照明，不适合阅读</string>
+    <string name="light_hint_normal">日常活动够用，阅读略显不足</string>
+    <string name="light_hint_reading">照度适宜，适合阅读与书写</string>
+    <string name="light_hint_bright">明亮，适合精细作业</string>
+    <string name="light_hint_harsh">过强，注意屏幕与环境亮度对比</string>
+
+    <!-- 手电筒 -->
+    <string name="torch_mode_off">关闭</string>
+    <string name="torch_mode_steady">常亮</string>
+    <string name="torch_mode_slow">慢闪</string>
+    <string name="torch_mode_sos">SOS</string>
+    <string name="torch_state_off">闪光灯未开启</string>
+    <string name="torch_state_steady">补光灯常亮中</string>
+    <string name="torch_state_slow">慢闪 · 每 1.1 秒一次</string>
+    <string name="torch_state_sos">SOS 摩尔斯码循环中</string>
+    <string name="torch_hint">SOS 按摩尔斯码三短三长三短循环，不同机型响应速度略有差异。</string>
+
+    <!-- 记录 -->
+    <string name="records_title">测量记录</string>
+    <string name="records_filter_all">全部</string>
+    <string name="records_detail">记录详情</string>
+    <string name="records_note_hint">备注（可选）</string>
+    <string name="records_extra">附加信息</string>
+    <string name="records_time">时间</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="settings_calibration">分贝校准</string>
+    <string name="settings_calibration_desc">当前偏移 %1$s dB</string>
+    <string name="settings_theme">主题</string>
+    <string name="settings_theme_dark">仪器深色</string>
+    <string name="settings_theme_light">纸面浅色</string>
+    <string name="settings_theme_system">跟随系统</string>
+    <string name="settings_units">单位</string>
+    <string name="settings_units_desc">分贝 dB · 角度 ° · 照度 lx</string>
+    <string name="settings_declination">磁偏角校正</string>
+    <string name="settings_declination_desc">当前 %1$s°</string>
+    <string name="settings_export">导出记录为 CSV</string>
+    <string name="settings_about">关于</string>
+    <string name="settings_about_desc">量一量 1.0 · 单 Activity + MVVM · 全部离线</string>
+    <string name="settings_tech">技术栈</string>
+    <string name="settings_tech_desc">Kotlin · 自定义 View · AudioRecord · FFT · 传感器融合 · Room</string>
+
+    <!-- 校准 -->
+    <string name="calibration_title">分贝校准</string>
+    <string name="calibration_lead">用一台可信的声级计同时测量，把差值填入下方即可。偏移量为正表示本机读数偏低。</string>
+    <string name="calibration_offset">偏移量</string>
+    <string name="calibration_reference">参考读数</string>
+    <string name="calibration_preview">校准后读数</string>
+    <string name="calibration_save">保存偏移</string>
+    <string name="calibration_reset">恢复默认</string>
+    <string name="calibration_saved">偏移已保存</string>
+    <string name="declination_lead">地理北与磁北存在夹角。国内大部分地区磁偏角在 -10° 至 +10° 之间，可按所在城市查表填入。</string>
+
+    <string name="export_done">已导出到 Download 目录</string>
+    <string name="export_empty">没有可导出的记录</string>
+    <string name="export_failed">导出失败：%1$s</string>
+    <string name="action_save_reading">保存读数</string>
+    <string name="reading_waiting">等待测量数据</string>
+    <string name="decibel_below_range">低于显示范围</string>
+    <string name="decibel_above_range">高于显示范围</string>
+    <string name="compass_magnetic_north">以磁北为基准</string>
+    <string name="compass_true_north">以真北为基准（手动校正）</string>
+    <string name="module_altitude">海拔计</string>
+    <string name="module_altitude_desc">气压 · 高度变化</string>
+    <string name="sensor_pressure">气压计</string>
+    <string name="unavailable_pressure">此设备没有气压计</string>
+    <string name="altitude_sensor_error">暂时无法读取气压计，请退出后重试</string>
+    <string name="altitude_estimate">估算海拔</string>
+    <string name="altitude_unit">米 (m)</string>
+    <string name="altitude_pressure_value">气压 %1$s hPa</string>
+    <string name="altitude_relative_value">相对起点 %1$s</string>
+    <string name="altitude_relative_empty">设为起点后可查看高度变化</string>
+    <string name="altitude_set_reference">将当前位置设为起点</string>
+    <string name="altitude_hint">按标准海平面气压 1013.25 hPa 估算。天气变化会影响海拔读数，短时间内更适合比较高度变化。</string>
+    <string name="light_compare_title">对比光照记录</string>
+    <string name="light_compare_select">选择两条光照记录</string>
+    <string name="light_compare_reading">%1$s · %2$s lx</string>
+    <string name="light_compare_item">记录 %1$d · %2$s\n%3$s lx</string>
+    <string name="light_compare_show">查看对比</string>
+    <string name="light_compare_delta">记录 2 − 记录 1：%1$s</string>
+
+    <!-- 新增：环境检测与传感器实验室 -->
+    <string name="module_env_check">环境检测</string>
+    <string name="module_env_check_desc">噪声照度 · 综合报告</string>
+    <string name="module_sensor_lab">传感器实验室</string>
+    <string name="module_sensor_lab_desc">全部传感器 · 实时数据</string>
+
+    <!-- 体感游戏乐园 -->
+    <string name="nav_game">体感乐园</string>
+    <string name="game_title">体感迷宫</string>
+    <string name="unavailable_env">本机缺少麦克风与光线传感器，无法进行环境检测</string>
+
+    <!-- 传感器实验室 -->
+    <string name="lab_title">传感器实验室</string>
+    <string name="lab_available">正常</string>
+    <string name="lab_absent">不支持</string>
+    <string name="lab_section_builtin">常用传感器</string>
+    <string name="lab_section_all">设备上的其他传感器（%1$d）</string>
+    <string name="lab_detail_title">传感器信息</string>
+    <string name="lab_vendor">厂商</string>
+    <string name="lab_type">类型编号</string>
+    <string name="lab_resolution">分辨率</string>
+    <string name="lab_max_range">最大量程</string>
+    <string name="lab_power">功耗</string>
+    <string name="lab_sampling">采样模式</string>
+    <string name="lab_dynamic">动态传感器</string>
+    <string name="lab_unit_accel">m/s²</string>
+    <string name="lab_unit_gyro">rad/s</string>
+    <string name="lab_unit_mag">μT</string>
+    <string name="lab_unit_light">lx</string>
+    <string name="lab_unit_proximity">cm</string>
+    <string name="lab_unit_pressure">hPa</string>
+    <string name="lab_unit_humidity">%</string>
+    <string name="lab_unit_temperature">℃</string>
+    <string name="lab_unit_step">步</string>
+    <string name="lab_name_accel">加速度计</string>
+    <string name="lab_name_gyro">陀螺仪</string>
+    <string name="lab_name_mag">磁力计</string>
+    <string name="lab_name_light">光线传感器</string>
+    <string name="lab_name_proximity">距离传感器</string>
+    <string name="lab_name_pressure">气压传感器</string>
+
+    <!-- 环境检测 -->
+    <string name="env_title">环境检测</string>
+    <string name="env_lead">用约 30 秒同时采集环境噪声与照度，统计平均水平和波动，生成一份自习环境评价报告。</string>
+    <string name="env_scene_study">自习环境检测</string>
+    <string name="env_duration_hint">采集时长 30 秒 · 请保持平常使用状态</string>
+    <string name="env_start">开始 30 秒检测</string>
+    <string name="env_restart">重新检测</string>
+    <string name="env_save">保存报告</string>
+    <string name="env_saved">环境报告已保存到测量记录</string>
+    <string name="env_running">正在采集环境数据…</string>
+    <string name="env_countdown">剩余 %1$d 秒</string>
+    <string name="env_current_noise">噪声</string>
+    <string name="env_current_light">照度</string>
+    <string name="env_report_title">自习环境检测报告</string>
+    <string name="env_place_hint">地点（选填，如：图书馆三楼）</string>
+    <string name="env_item_noise">环境噪声</string>
+    <string name="env_item_light">环境照度</string>
+    <string name="env_item_noise_spread">噪声波动</string>
+    <string name="env_item_light_spread">光照波动</string>
+    <string name="env_score_label">综合评分</string>
+    <string name="env_score_unit">分</string>
+    <string name="env_grade_excellent">非常适合自习</string>
+    <string name="env_grade_good">总体适合</string>
+    <string name="env_grade_fair">一般，可再优化</string>
+    <string name="env_grade_poor">建议改善环境</string>
+    <string name="env_noise_quiet">安静</string>
+    <string name="env_noise_moderate">适中</string>
+    <string name="env_noise_noisy">偏吵</string>
+    <string name="env_noise_loud">嘈杂</string>
+    <string name="env_light_dark">偏暗</string>
+    <string name="env_light_dim">略暗</string>
+    <string name="env_light_good">适宜</string>
+    <string name="env_light_strong">偏强</string>
+    <string name="env_stable">较稳定</string>
+    <string name="env_unstable">波动明显</string>
+    <string name="env_only_light">本机无麦克风，仅完成照度检测</string>
+    <string name="env_only_noise">未获得照度数据，仅完成噪声检测</string>
+    <string name="env_no_data">没有采集到有效数据，请检查权限或传感器后重试</string>
+    <string name="env_value_none">—</string>
+    <string name="env_db_spread_unit">dB</string>
+    <string name="env_lux_spread_unit">lx</string>
+</resources>

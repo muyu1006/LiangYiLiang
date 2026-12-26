@@ -1,0 +1,62 @@
+package com.example.liangyiliang.sensor
+
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+
+/**
+ * 传感器统一入口：集中注册与注销，避免生命周期泄漏。
+ */
+class SensorHub(context: Context) : SensorEventListener {
+
+    interface Listener {
+        fun onSensor(type: Int, values: FloatArray, timestampNanos: Long)
+        fun onAccuracy(type: Int, accuracy: Int) {}
+    }
+
+    private val manager = context.applicationContext
+        .getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+
+    private var listener: Listener? = null
+    private val registered = ArrayList<Sensor>()
+
+    fun sensorOf(type: Int): Sensor? = manager?.getDefaultSensor(type)
+
+    fun has(type: Int): Boolean = sensorOf(type) != null
+
+    fun isRegistered(): Boolean = registered.isNotEmpty()
+
+    /**
+     * 注册指定类型的传感器。缺失的类型直接跳过，不会抛异常。
+     */
+    fun start(listener: Listener, types: IntArray, delayMicros: Int = SensorManager.SENSOR_DELAY_GAME) {
+        val mgr = manager ?: return
+        stop()
+        this.listener = listener
+        for (type in types) {
+            val sensor = mgr.getDefaultSensor(type) ?: continue
+            if (mgr.registerListener(this, sensor, delayMicros)) {
+                registered.add(sensor)
+            }
+        }
+    }
+
+    fun stop() {
+        val mgr = manager
+        if (mgr != null) {
+            registered.forEach { mgr.unregisterListener(this, it) }
+        }
+        registered.clear()
+        listener = null
+    }
+
+    override fun onSensorChanged(event: SensorEvent) {
+        listener?.onSensor(event.sensor.type, event.values, event.timestamp)
+    }
+
+    override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {
+        sensor?.let { listener?.onAccuracy(it.type, accuracy) }
+    }
+}

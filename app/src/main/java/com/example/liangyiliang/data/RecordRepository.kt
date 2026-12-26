@@ -1,0 +1,36 @@
+package com.example.liangyiliang.data
+
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * 记录类型：单表 + 类型字段，各测量模块共用一张表。
+ */
+enum class RecordType(val key: String, val label: String, val unit: String) {
+    DECIBEL("DECIBEL", "分贝", "dB"),
+    TILT("TILT", "倾角", "°"),
+    AZIMUTH("AZIMUTH", "方位", "°"),
+    LUX("LUX", "照度", "lx"),
+    ALTITUDE("ALTITUDE", "估算海拔", "m"),
+    ENV("ENV", "环境报告", "分");
+
+    companion object {
+        fun of(key: String?): RecordType = entries.firstOrNull { it.key == key } ?: DECIBEL
+    }
+}
+
+class RecordRepository(private val dao: RecordDao) {
+
+    val all: Flow<List<RecordEntity>> = dao.observeAll()
+
+    fun byType(type: RecordType): Flow<List<RecordEntity>> = dao.observeByType(type.key)
+
+    suspend fun insert(record: RecordEntity): Long = dao.insert(record)
+
+    suspend fun restore(records: List<RecordEntity>) = dao.insertAll(records)
+
+    suspend fun delete(record: RecordEntity) = dao.delete(record)
+
+    suspend fun deleteById(id: Long) = dao.deleteById(id)
+
+    suspend fun loadAll(): List<RecordEntity> = dao.loadAll()
+}
