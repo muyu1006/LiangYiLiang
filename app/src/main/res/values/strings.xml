@@ -63,7 +63,7 @@
     <string name="decibel_stat_avg">平均</string>
     <string name="decibel_peak">峰值 %1$s</string>
     <string name="decibel_wave">最近 8 秒</string>
-    <string name="decibel_note">手机麦克风无绝对声压校准，读数为相对值，适合环境间比较。</string>
+    <string name="decibel_note">读数为相对值，平均为各采样块分贝的算术平均，不代表等效连续声级。</string>
 
     <!-- 水平仪 -->
     <string name="level_x">横滚</string>
@@ -267,7 +267,7 @@
     <string name="env_light_strong">偏强</string>
     <string name="env_stable">较稳定</string>
     <string name="env_unstable">波动明显</string>
-    <string name="env_only_light">本机无麦克风，仅完成照度检测</string>
+    <string name="env_only_light">未获得噪声数据，仅完成照度检测</string>
     <string name="env_only_noise">未获得照度数据，仅完成噪声检测</string>
     <string name="env_no_data">没有采集到有效数据，请检查权限或传感器后重试</string>
     <string name="env_value_none">—</string>

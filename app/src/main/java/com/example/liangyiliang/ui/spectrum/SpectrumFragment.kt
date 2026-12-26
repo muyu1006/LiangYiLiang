@@ -29,10 +29,14 @@ class SpectrumFragment : BaseScreenFragment() {
     private val binding get() = _binding!!
 
     private val viewModel: SpectrumViewModel by viewModels()
+    private var renderedScale: Boolean? = null
     private var askedPermission = false
+    private var pausedByUser = false
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) startMeasuring() else showPermissionPanel(permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO))
+        if (_binding != null && isResumed) {
+            if (granted) startMeasuring() else showPermissionPanel()
+        }
     }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -46,7 +50,8 @@ class SpectrumFragment : BaseScreenFragment() {
         setTitle(getString(R.string.module_spectrum))
 
         binding.btnToggle.setOnClickListener {
-            if (viewModel.state.value.running) viewModel.pause() else startMeasuring()
+            pausedByUser = viewModel.state.value.running
+            if (pausedByUser) viewModel.pause() else startMeasuring()
         }
         binding.chipLog.setOnClickListener { setScale(true) }
         binding.chipLinear.setOnClickListener { setScale(false) }
@@ -64,7 +69,7 @@ class SpectrumFragment : BaseScreenFragment() {
         if (hasPermission()) {
             startMeasuring()
         } else {
-            showPermissionPanel(false)
+            showPermissionPanel()
             if (!askedPermission) {
                 askedPermission = true
                 permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -84,12 +89,12 @@ class SpectrumFragment : BaseScreenFragment() {
         askedPermission = true
         binding.statePanel.isVisible = false
         binding.contentGroup.isVisible = true
-        if (!viewModel.start()) {
-            android.widget.Toast.makeText(requireContext(), getString(R.string.audio_start_failed), android.widget.Toast.LENGTH_SHORT).show()
-        }
+        if (!pausedByUser) viewModel.start()
     }
 
-    private fun showPermissionPanel(permanentlyDenied: Boolean) {
+    private fun showPermissionPanel() {
+        val permanentlyDenied = askedPermission && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        binding.contentGroup.isVisible = false
         binding.statePanel.isVisible = true
         binding.stateTitle.text = getString(R.string.permission_needed)
         binding.stateHint.text = getString(R.string.permission_needed_hint)
@@ -120,7 +125,9 @@ class SpectrumFragment : BaseScreenFragment() {
         binding.spectrum.submit(state.bands, state.dominantHz)
 
         binding.tvDominant.text = if (state.dominantHz > 0f) hzLabel(state.dominantHz) else "-- Hz"
-        binding.tvPeaks.text = if (state.peaks.isEmpty()) {
+        binding.tvPeaks.text = if (state.failed) {
+            getString(R.string.audio_start_failed)
+        } else if (state.peaks.isEmpty()) {
             ""
         } else {
             getString(R.string.spectrum_peaks) + "  " + state.peaks.joinToString(" · ") { hzShort(it) }
@@ -128,6 +135,8 @@ class SpectrumFragment : BaseScreenFragment() {
         binding.tvResolution.text = getString(R.string.spectrum_resolution, Format.zero(state.resolutionHz))
         binding.btnToggle.setText(if (state.running) R.string.action_pause else R.string.action_resume)
 
+        if (renderedScale == state.logScale) return
+        renderedScale = state.logScale
         val selected = android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = 99f * resources.displayMetrics.density
             setColor(ContextCompat.getColor(requireContext(), R.color.surface_alt))
@@ -150,6 +159,7 @@ class SpectrumFragment : BaseScreenFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        renderedScale = null
         _binding = null
     }
 }

@@ -13,6 +13,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.withResumed
 import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentEnvCheckBinding
@@ -29,7 +30,11 @@ class EnvCheckFragment : BaseScreenFragment() {
 
     private val micPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            viewModel.start(granted)
+            if (_binding != null) {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    viewLifecycleOwner.lifecycle.withResumed { viewModel.start(granted) }
+                }
+            }
         }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

@@ -8,6 +8,7 @@ import com.example.liangyiliang.domain.SpectrumAnalyzer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * 频谱：与分贝仪共用音频采集链路，但把 PCM 送入 1024 点 FFT。
@@ -16,6 +17,7 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
 
     data class UiState(
         val running: Boolean = false,
+        val failed: Boolean = false,
         val bands: FloatArray = FloatArray(BAND_COUNT),
         val dominantHz: Float = 0f,
         val peaks: List<Float> = emptyList(),
@@ -27,7 +29,6 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
     val state: StateFlow<UiState> = _state.asStateFlow()
 
     private val analyzer = SpectrumAnalyzer(sampleRate = AudioEngine.SAMPLE_RATE)
-    private var logScale = true
     private var lastAnalyze = 0L
 
     @Volatile
@@ -40,8 +41,9 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
             val now = SystemClock.elapsedRealtime()
             if (now - lastAnalyze < 33L) return
             lastAnalyze = now
+            val logScale = _state.value.logScale
             val frame = analyzer.analyze(logScale)
-            _state.value = UiState(
+            val next = UiState(
                 running = true,
                 bands = frame.bands.copyOf(),
                 dominantHz = frame.dominantHz,
@@ -49,16 +51,23 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
                 logScale = logScale,
                 resolutionHz = analyzer.resolutionHz
             )
+            _state.update { if (it.logScale == logScale) next else it }
+        }
+
+        override fun onFailure() {
+            pause()
+            _state.value = _state.value.copy(failed = true)
         }
     })
 
     fun start(): Boolean {
         if (running) return true
         return if (engine.start()) {
+            _state.value = _state.value.copy(running = true, failed = false)
             running = true
-            _state.value = _state.value.copy(running = true)
             true
         } else {
+            _state.value = _state.value.copy(failed = true)
             false
         }
     }
@@ -71,8 +80,7 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun toggleScale() {
-        logScale = !logScale
-        _state.value = _state.value.copy(logScale = logScale)
+        _state.update { it.copy(logScale = !it.logScale) }
     }
 
     override fun onCleared() {

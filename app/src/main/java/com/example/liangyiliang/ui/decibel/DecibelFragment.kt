@@ -33,12 +33,11 @@ class DecibelFragment : BaseScreenFragment() {
 
     private val viewModel: DecibelViewModel by viewModels()
     private var askedPermission = false
+    private var pausedByUser = false
 
     private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) {
-            startMeasuring()
-        } else {
-            showPermissionPanel(permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO))
+        if (_binding != null && isResumed) {
+            if (granted) startMeasuring() else showPermissionPanel()
         }
     }
 
@@ -62,7 +61,8 @@ class DecibelFragment : BaseScreenFragment() {
         )
 
         binding.btnToggle.setOnClickListener {
-            if (viewModel.state.value.running) viewModel.pause() else startMeasuring()
+            pausedByUser = viewModel.state.value.running
+            if (pausedByUser) viewModel.pause() else startMeasuring()
         }
         binding.stateButton.setOnClickListener { onStateButton() }
 
@@ -78,7 +78,7 @@ class DecibelFragment : BaseScreenFragment() {
         if (hasPermission()) {
             startMeasuring()
         } else {
-            showPermissionPanel(false)
+            showPermissionPanel()
             if (!askedPermission) {
                 askedPermission = true
                 permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
@@ -98,12 +98,12 @@ class DecibelFragment : BaseScreenFragment() {
         askedPermission = true
         binding.statePanel.isVisible = false
         binding.contentGroup.isVisible = true
-        if (!viewModel.start()) {
-            Toast.makeText(requireContext(), getString(R.string.audio_start_failed), Toast.LENGTH_SHORT).show()
-        }
+        if (!pausedByUser) viewModel.start()
     }
 
-    private fun showPermissionPanel(permanentlyDenied: Boolean) {
+    private fun showPermissionPanel() {
+        val permanentlyDenied = askedPermission && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        binding.contentGroup.isVisible = false
         binding.statePanel.isVisible = true
         binding.stateTitle.text = getString(R.string.permission_needed)
         binding.stateHint.text = getString(R.string.permission_needed_hint)
@@ -141,6 +141,7 @@ class DecibelFragment : BaseScreenFragment() {
             if (state.hasSample) gaugeReading(state.peak) else "—"
         )
         binding.tvGrade.text = when {
+            state.failed -> getString(R.string.audio_start_failed)
             !state.hasSample -> getString(R.string.reading_waiting)
             state.db < SoundLevel.DISPLAY_MIN -> getString(R.string.decibel_below_range)
             state.db > SoundLevel.DISPLAY_MAX -> getString(R.string.decibel_above_range)
@@ -163,11 +164,7 @@ class DecibelFragment : BaseScreenFragment() {
     }
 
     private fun saveRecord() {
-        if (!viewModel.state.value.hasSample) {
-            Toast.makeText(requireContext(), getString(R.string.empty_records_hint), Toast.LENGTH_SHORT).show()
-            return
-        }
-        val record = viewModel.snapshot()
+        val record = viewModel.snapshot() ?: return
         viewLifecycleOwner.lifecycleScope.launch {
             LiangApp.instance.records.insert(record)
             Toast.makeText(requireContext(), getString(R.string.saved), Toast.LENGTH_SHORT).show()
