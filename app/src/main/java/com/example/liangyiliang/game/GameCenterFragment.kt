@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.isNotEmpty
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -59,8 +60,6 @@ class GameCenterFragment : Fragment() {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LiangApp.instance.gameScores.observeBest().collect { list ->
                     bestMap = list.associateBy { it.levelIndex }
-                    val totalStars = list.sumOf { it.bestStars }
-                    binding.tvStars.text = getString(R.string.game_stat_value, totalStars)
                     renderLevels()
                 }
             }
@@ -74,8 +73,9 @@ class GameCenterFragment : Fragment() {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                LiangApp.instance.gameScores.observeWins().collect {
-                    binding.tvWins.text = getString(R.string.game_stat_value, it)
+                LiangApp.instance.gameScores.observeStats().collect { stats ->
+                    binding.tvStars.text = getString(R.string.game_stat_value, stats.stars)
+                    binding.tvWins.text = getString(R.string.game_stat_value, stats.wins)
                 }
             }
         }
@@ -109,9 +109,8 @@ class GameCenterFragment : Fragment() {
                     if (mode == GameMode.VS_AI) View.VISIBLE else View.GONE
             }
             val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = (10 * dp).toInt() }
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ).apply { if (binding.modeGroup.isNotEmpty()) marginStart = (6 * dp).toInt() }
             binding.modeGroup.addView(chip, params)
         }
         binding.diffRow.visibility =
@@ -127,9 +126,8 @@ class GameCenterFragment : Fragment() {
                 buildDiffChips()
             }
             val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = (8 * dp).toInt() }
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+            ).apply { if (binding.diffGroup.isNotEmpty()) marginStart = (6 * dp).toInt() }
             binding.diffGroup.addView(chip, params)
         }
     }
@@ -138,7 +136,10 @@ class GameCenterFragment : Fragment() {
         return TextView(requireContext()).apply {
             this.text = text
             textSize = 13f
-            setPadding((16 * dp).toInt(), (9 * dp).toInt(), (16 * dp).toInt(), (9 * dp).toInt())
+            gravity = Gravity.CENTER
+            isSelected = selected
+            minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+            setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
             setBackgroundResource(
                 if (selected) R.drawable.bg_chip_selected else R.drawable.bg_pill
             )

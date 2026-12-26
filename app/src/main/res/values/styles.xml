@@ -172,4 +172,42 @@
         <item name="android:baselineAligned">false</item>
         <item name="android:orientation">horizontal</item>
     </style>
+
+    <style name="GameStat" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/bg_game_stat</item>
+        <item name="android:padding">@dimen/space_4</item>
+    </style>
+
+    <style name="GameStatLabel" parent="Text.Tag">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">@dimen/space_4</item>
+    </style>
+
+    <style name="GameStatValue" parent="Text.Title">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/amber</item>
+    </style>
+
+    <style name="GameLink" parent="Text.Tag">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">@dimen/space_4</item>
+        <item name="android:drawablePadding">@dimen/space_4</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:focusable">true</item>
+    </style>
 </resources>

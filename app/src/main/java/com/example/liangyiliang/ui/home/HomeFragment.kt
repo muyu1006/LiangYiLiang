@@ -24,6 +24,7 @@ import com.example.liangyiliang.databinding.ItemFavoriteBinding
 import com.example.liangyiliang.databinding.ItemModuleCardBinding
 import com.example.liangyiliang.sensor.DeviceSensors
 import com.example.liangyiliang.ui.env.EnvironmentGrade
+import com.example.liangyiliang.ui.records.extraJson
 import com.example.liangyiliang.util.Format
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -135,6 +136,13 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val score = record?.value?.takeIf { it in 0.0..100.0 }?.roundToInt()
         val grade = score?.let(EnvironmentGrade::forScore)
         val color = requireContext().getColor(grade?.color ?: R.color.accent)
+        val details = record?.extraJson()
+        b.envDescription.setText(when {
+            details == null || score == null -> R.string.home_env_desc
+            details.optBoolean("hasLight") && !details.optBoolean("hasAudio", true) -> R.string.env_only_light
+            details.optBoolean("hasAudio") && !details.optBoolean("hasLight", true) -> R.string.env_only_noise
+            else -> R.string.home_env_desc
+        })
         b.envTime.isVisible = score != null
         b.envScore.text = score?.toString() ?: getString(R.string.home_env_empty_ring)
         b.envRing.show(score, color, record?.id != lastReportId)
@@ -159,6 +167,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             R.string.sensor_pressure to DeviceSensors.hasSensor(context, Sensor.TYPE_PRESSURE),
             R.string.sensor_flash to DeviceSensors.hasFlash(context)
         )
+        val accents = mapOf(
+            R.string.sensor_mic to R.color.accent, R.string.lab_name_accel to R.color.success,
+            R.string.lab_name_mag to R.color.secondary, R.string.lab_name_light to R.color.amber,
+            R.string.sensor_pressure to R.color.violet, R.string.sensor_flash to R.color.amber
+        )
         val small = resources.getDimensionPixelSize(R.dimen.space_4)
         chips.forEach { (label, ok) ->
             val chip = TextView(context).apply {
@@ -167,10 +180,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 setBackgroundResource(R.drawable.bg_pill)
                 if (!ok) setTextColor(context.getColor(R.color.text_tertiary))
                 setCompoundDrawablesRelativeWithIntrinsicBounds(if (ok) R.drawable.dot_ok else R.drawable.dot_off, 0, 0, 0)
+                if (ok) compoundDrawablesRelative[0].mutate().setTint(context.getColor(accents.getValue(label)))
                 compoundDrawablePadding = small
                 setPadding(gap, small, gap, small)
                 contentDescription = getString(if (ok) R.string.hardware_present else R.string.hardware_absent, text)
-                setOnClickListener { Toast.makeText(context, R.string.hardware_hint, Toast.LENGTH_SHORT).show() }
+                setOnClickListener {
+                    Toast.makeText(context, getString(R.string.hardware_detail, contentDescription,
+                        getString(R.string.hardware_hint)), Toast.LENGTH_SHORT).show()
+                }
             }
             addCard(row, chip)
         }

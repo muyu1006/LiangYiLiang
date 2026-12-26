@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/ToolCard"
+    android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+    android:padding="@dimen/space_8" android:minHeight="76dp"
+    android:gravity="center_vertical" android:orientation="horizontal">
+    <com.example.liangyiliang.ui.home.ModuleIconView android:id="@+id/icon"
+        android:layout_width="32dp" android:layout_height="34dp" />
+    <TextView android:id="@+id/question" style="@style/Text.Body"
+        android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_8"
+        android:textColor="@color/text_primary" />
+</LinearLayout>

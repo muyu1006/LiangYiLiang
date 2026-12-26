@@ -1,44 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/openLab"
     style="@style/ToolCard"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/space_16"
-    android:gravity="center_vertical"
-    android:orientation="horizontal">
+    android:id="@+id/openLab"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@drawable/bg_lab"
+    android:gravity="center_vertical" android:orientation="horizontal">
 
-    <com.example.liangyiliang.ui.home.ModuleIconView
-        android:id="@+id/labIcon"
-        android:layout_width="40dp"
-        android:layout_height="40dp" />
+    <ImageView android:layout_width="52dp" android:layout_height="52dp"
+        android:src="@drawable/ic_flask" android:contentDescription="@null" />
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_12"
-        android:layout_weight="1"
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="@dimen/space_8"
         android:orientation="vertical">
 
-        <TextView
-            style="@style/Text.Card"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/module_sensor_lab" />
-
-        <TextView
-            style="@style/Text.Tag"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_4"
+        <TextView style="@style/Text.Section" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/module_sensor_lab" />
+        <TextView style="@style/Text.Tag" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4"
             android:text="@string/module_sensor_lab_desc" />
+        <TextView android:id="@+id/sensorCount" style="@style/Text.Tag"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="@color/accent" />
     </LinearLayout>
 
-    <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_chevron"
-        app:tint="@color/secondary" />
+    <ImageView android:id="@+id/wave" android:layout_width="82dp" android:layout_height="54dp"
+        android:scaleType="fitXY" android:src="@drawable/ic_lab_wave" android:contentDescription="@null" />
 </LinearLayout>

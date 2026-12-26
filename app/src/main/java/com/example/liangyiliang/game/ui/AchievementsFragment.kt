@@ -90,7 +90,7 @@ class AchievementsFragment : Fragment() {
         val totalReward = Achievements.all
             .filter { it.isUnlocked(stats) }
             .sumOf { it.reward }
-        summaryValue?.text = "$unlockedCount/${Achievements.all.size}"
+        summaryValue?.text = getString(R.string.achievement_total, unlockedCount, Achievements.all.size)
 
         Achievements.all.forEach { ach ->
             val unlocked = ach.isUnlocked(stats)
@@ -116,13 +116,10 @@ class AchievementsFragment : Fragment() {
                 gravity = Gravity.CENTER_VERTICAL
             }
 
-            val emoji = TextView(context).apply {
-                text = ach.emoji
-                textSize = 26f
-                layoutParams = LinearLayout.LayoutParams(
-                    GameUi.dp(context, 42),
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
+            val medal = AchievementBadgeView(context).apply {
+                bind(ach.id, unlocked)
+                val size = GameUi.dp(context, 38)
+                layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = GameUi.dp(context, 8) }
             }
 
             val textCol = LinearLayout(context).apply {
@@ -145,7 +142,7 @@ class AchievementsFragment : Fragment() {
                 gravity = Gravity.END
             }
             rewardCol.addView(TextView(context).apply {
-                text = "+${ach.reward}"
+                text = getString(R.string.achievement_reward, ach.reward)
                 textSize = 14f
                 setTextColor(ContextCompat.getColor(context, R.color.amber))
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
@@ -162,7 +159,7 @@ class AchievementsFragment : Fragment() {
                 setPadding(0, GameUi.dp(context, 3), 0, 0)
             })
 
-            topRow.addView(emoji)
+            topRow.addView(medal)
             topRow.addView(textCol)
             topRow.addView(rewardCol)
             card.addView(topRow)
@@ -186,7 +183,7 @@ class AchievementsFragment : Fragment() {
             card.addView(bar)
 
             val progressText = TextView(context).apply {
-                text = "$current / ${ach.target}"
+                text = getString(R.string.achievement_progress, current, ach.target)
                 textSize = 10f
                 gravity = Gravity.END
                 setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))

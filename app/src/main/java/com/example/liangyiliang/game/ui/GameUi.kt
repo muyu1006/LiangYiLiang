@@ -19,14 +19,13 @@ object GameUi {
 
     fun page(
         fragment: Fragment,
-        title: String,
-        showBack: Boolean = true
+        title: String
     ): Pair<View, LinearLayout> {
         val context = fragment.requireContext()
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            if (showBack) setBackgroundColor(ContextCompat.getColor(context, R.color.bg))
+            setBackgroundColor(ContextCompat.getColor(context, R.color.bg))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
@@ -39,29 +38,27 @@ object GameUi {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
             )
-            minimumHeight = dp(context, if (showBack) 56 else 64)
+            minimumHeight = dp(context, 56)
             setPadding(dp(context, 4), 0, dp(context, 12), 0)
         }
 
         val titleView = TextView(context).apply {
             text = title
-            setTextAppearance(if (showBack) R.style.Text_Title else R.style.Text_Page)
+            setTextAppearance(R.style.Text_Title)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { marginStart = dp(context, if (showBack) 6 else 12) }
+            ).apply { marginStart = dp(context, 6) }
         }
 
-        if (showBack) {
-            val back = ImageButton(context, null, 0, R.style.ActionIcon_Back).apply {
-                layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48))
-                setImageResource(R.drawable.ic_back)
-                setColorFilter(ContextCompat.getColor(context, R.color.text_primary))
-                contentDescription = context.getString(R.string.action_back)
-                setOnClickListener { fragment.parentFragmentManager.popBackStack() }
-            }
-            bar.addView(back)
+        val back = ImageButton(context, null, 0, R.style.ActionIcon_Back).apply {
+            layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48))
+            setImageResource(R.drawable.ic_back)
+            setColorFilter(ContextCompat.getColor(context, R.color.text_primary))
+            contentDescription = context.getString(R.string.action_back)
+            setOnClickListener { fragment.parentFragmentManager.popBackStack() }
         }
+        bar.addView(back)
         bar.addView(titleView)
 
         val scroll = ScrollView(context).apply {

@@ -36,6 +36,13 @@ object Achievements {
         Achievement("coins_1000", "💰", "金币大亨", "累计获得 1000 金币", 1000, 200) { it.earnedCoins }
     )
 
+    // 旧数据没有达成时间。稳定排序使相同状态下的展示顺序不随刷新变化。
+    private val featuredOrder = listOf("first_play", "clear_all", "three_star")
+    fun featured(stats: GameStats): List<Achievement> = all.sortedWith(
+        compareByDescending<Achievement> { it.isUnlocked(stats) }
+            .thenBy { featuredOrder.indexOf(it.id).takeIf { rank -> rank >= 0 } ?: Int.MAX_VALUE }
+    ).take(3)
+
     fun byId(id: String): Achievement? = all.firstOrNull { it.id == id }
 }
 

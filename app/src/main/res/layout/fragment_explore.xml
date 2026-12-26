@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/exploreScroll"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:scrollbars="none">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="@dimen/space_16" android:orientation="vertical">
+
+        <TextView style="@style/Text.Page" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/nav_explore" />
+        <TextView style="@style/Text.Tag" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4"
+            android:layout_marginBottom="@dimen/space_16" android:text="@string/explore_subtitle" />
+
+        <include android:id="@+id/openLab" layout="@layout/item_lab_entry" />
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_12" android:background="@drawable/bg_explore">
+
+            <ImageView android:id="@+id/maze" android:layout_width="86dp" android:layout_height="48dp"
+                android:layout_marginEnd="@dimen/space_4" android:layout_gravity="end|top"
+                android:src="@drawable/ic_maze" android:contentDescription="@null" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical" android:padding="@dimen/space_12">
+
+                <TextView style="@style/Text.Section" android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" android:text="@string/explore_game_title"
+                    android:textSize="18sp" />
+                <TextView android:id="@+id/gameDescription" style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_4" />
+
+                <LinearLayout style="@style/CardRow" android:layout_marginTop="@dimen/space_12">
+
+                    <LinearLayout style="@style/GameStat">
+                        <TextView android:id="@+id/starsLabel" style="@style/GameStatLabel" app:drawableStartCompat="@drawable/ic_star"
+                            android:text="@string/game_stars" />
+                        <TextView android:id="@+id/stars" style="@style/GameStatValue" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/GameStat" android:layout_marginStart="@dimen/space_8">
+                        <TextView android:id="@+id/balanceLabel" style="@style/GameStatLabel" app:drawableStartCompat="@drawable/ic_coin"
+                            android:text="@string/game_coins" />
+                        <TextView android:id="@+id/balance" style="@style/GameStatValue" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/GameStat" android:layout_marginStart="@dimen/space_8">
+                        <TextView android:id="@+id/skinLabel" style="@style/GameStatLabel" app:drawableStartCompat="@drawable/ic_skin"
+                            android:text="@string/game_skins" />
+                        <TextView android:id="@+id/skinCount" style="@style/GameStatValue" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@id/startGame" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:minHeight="@dimen/touch_target"
+                    android:layout_marginTop="@dimen/space_12" android:background="@drawable/bg_game_start"
+                    android:stateListAnimator="@null" android:text="@string/explore_start"
+                    android:textColor="@color/game_cta_text" android:textSize="16sp" android:textStyle="bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <LinearLayout style="@style/CardRow" android:layout_marginTop="@dimen/space_12">
+
+            <TextView android:id="@+id/shop" style="@style/GameLink"
+                app:drawableStartCompat="@drawable/ic_skin" android:text="@string/game_shop" />
+
+            <TextView android:id="@+id/achievements" style="@style/GameLink" android:layout_marginStart="@dimen/space_8"
+                app:drawableStartCompat="@drawable/ic_trophy" android:text="@string/game_achievements" />
+
+            <TextView android:id="@+id/history" style="@style/GameLink" android:layout_marginStart="@dimen/space_8"
+                app:drawableStartCompat="@drawable/ic_history" android:text="@string/game_records" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Header" android:paddingStart="0dp" android:paddingEnd="0dp"
+            android:minHeight="@dimen/touch_target" android:layout_marginTop="@dimen/space_4">
+            <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:text="@string/game_badges" />
+            <Button android:id="@+id/allBadges" style="@style/Action.More"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/all_badges" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/badges" style="@style/CardRow" />
+
+        <TextView style="@style/SectionHeading" android:text="@string/learn_section" />
+        <LinearLayout android:id="@+id/lessons" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

@@ -23,7 +23,7 @@
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/editorList"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:paddingStart="@dimen/space_16" android:paddingEnd="@dimen/space_16"
-        android:paddingBottom="@dimen/space_12" android:clipToPadding="false" />
+        android:paddingBottom="@dimen/space_20" android:clipToPadding="false" />
 
     <com.google.android.material.button.MaterialButton android:id="@+id/reset"
         style="@style/Action.Secondary" android:layout_width="match_parent"

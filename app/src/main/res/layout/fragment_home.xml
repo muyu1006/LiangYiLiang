@@ -102,7 +102,7 @@
 
                 <TextView style="@style/Text.Card" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:text="@string/env_scene_study" />
-                <TextView style="@style/Text.Tag" android:layout_width="wrap_content"
+                <TextView android:id="@+id/envDescription" style="@style/Text.Tag" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4"
                     android:text="@string/home_env_desc" />
                 <TextView android:id="@+id/envResult" style="@style/Text.Tag"
@@ -118,7 +118,8 @@
                 android:importantForAccessibility="noHideDescendants">
                 <com.example.liangyiliang.ui.home.EnvironmentRingView
                     android:id="@+id/envRing" android:layout_width="match_parent" android:layout_height="match_parent" />
-                <TextView android:id="@+id/envScore" style="@style/Text.Title"
+                <TextView android:id="@+id/envScore" style="@style/Text.Title" android:padding="8dp"
+                    app:autoSizeTextType="uniform" app:autoSizeMinTextSize="14sp" app:autoSizeMaxTextSize="22sp" android:maxLines="1"
                     android:layout_width="match_parent" android:layout_height="match_parent"
                     android:gravity="center" android:text="@string/home_env_empty_ring" />
             </FrameLayout>

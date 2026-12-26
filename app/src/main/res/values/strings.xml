@@ -4,7 +4,7 @@
 
     <!-- 首页 -->
     <string name="home_kicker">手机测量工具箱</string>
-    <string name="home_lead">用手机传感器测量声音、空间与周围环境。</string>
+    <string name="home_lead">用手机测量声音、空间与周围环境。</string>
 
     <string name="module_decibel">分贝仪</string>
     <string name="module_decibel_desc">声压级 · 波形</string>
@@ -41,7 +41,6 @@
     <string name="permission_grant">授予权限</string>
     <string name="permission_go_settings">前往设置</string>
     <string name="audio_start_failed">麦克风启动失败，可能被其他应用占用</string>
-    <string name="sensor_missing_title">传感器不可用</string>
 
     <!-- 分贝仪 -->
     <string name="decibel_unit">相对声级 (dB)</string>
@@ -116,11 +115,9 @@
     <string name="nav_records">记录</string>
     <string name="nav_profile">我的</string>
     <string name="record_meta">%1$s · %2$s</string>
-    <string name="explore_game_title">平衡球迷宫大冒险</string>
-    <string name="explore_game_desc">六大关卡 · 黑洞 / 烈焰 / 传送门 / 隐藏金星</string>
-    <string name="explore_start">开始闯关</string>
-    <string name="explore_tips">玩法提示</string>
-    <string name="explore_guide">· 倾斜手机或按住方向键控制小球，把球送进发光终点洞\n· 紫黑黑洞与周期火焰碰到即失败，注意吸附与喷火节奏\n· 金色星星是隐藏奖励，通关时折算额外金币\n· 成对的彩色传送门可以瞬移，落点保持速度\n· 选关页可切换单人 / 人机 / 双人轮流模式</string>
+    <string name="explore_game_title">体感乐园 · 重力迷宫</string>
+    <string name="explore_game_desc">%1$d 大关卡 · %2$s</string>
+    <string name="explore_start">开始游戏</string>
     <string name="records_filter_all">全部</string>
     <string name="records_detail">记录详情</string>
     <string name="records_extra">附加信息</string>
@@ -183,7 +180,7 @@
     <string name="module_env_check">环境检测</string>
     <string name="module_env_check_desc">噪声照度 · 综合报告</string>
     <string name="module_sensor_lab">传感器实验室</string>
-    <string name="module_sensor_lab_desc">全部传感器 · 实时数据</string>
+    <string name="module_sensor_lab_desc">查看参数与实时读数</string>
 
     <!-- 体感游戏乐园 -->
     <string name="nav_game">体感乐园</string>
@@ -314,7 +311,7 @@
     <string name="favorite_up">上移</string>
     <string name="favorite_down">下移</string>
     <string name="home_env">综合环境检测</string>
-    <string name="home_env_desc">环境噪声 · 光照强度 · 波动情况</string>
+    <string name="home_env_desc">噪声 · 光照 · 环境波动</string>
     <string name="home_env_none">尚未进行检测</string>
     <string name="home_env_result">上次 %1$d 分 · %2$s</string>
     <string name="home_env_time">最近检测  %1$s</string>
@@ -329,4 +326,33 @@
     <string name="hardware_present">%1$s，硬件支持</string>
     <string name="hardware_absent">%1$s，硬件不支持</string>
     <string name="hardware_hint">仅表示硬件支持情况，使用工具时再申请权限。</string>
+
+    <string name="explore_subtitle">传感器实验室 &amp; 体感乐园</string>
+    <string name="lab_count">检测到 %1$d 个传感器</string>
+    <string name="game_skins">已解锁皮肤</string>
+    <string name="game_badges">游戏成就</string>
+    <string name="all_badges">全部</string>
+    <string name="badge_earned">已解锁</string>
+    <string name="badge_pending">未解锁</string>
+    <string name="learn_section">传感器科普知识</string>
+
+    <string name="lesson_accel">加速度计是如何工作的？</string>
+    <string name="lesson_accel_body"><b>工作原理</b>\n芯片里有一块微小的悬挂质量块。手机加速时，质量块相对外壳偏移，电路将偏移量转换为三个方向的加速度。\n\n<b>手机应用</b>\n手机静止时也能感知重力方向，用它判断横竖屏。\n\n<b>在量一量中</b>\n水平仪根据重力在各轴上的分量计算倾角。\n\n<b>影响因素</b>\n晃动也会产生加速度。把手机放稳，避开凸起的摄像头，再读数。</string>
+    <string name="lesson_north">手机是如何判断方向的？</string>
+    <string name="lesson_north_body"><b>工作原理</b>\n磁力计感知地磁场，加速度计帮助确定水平面。结合两者就能估计手机顶端相对磁北的方向。\n\n<b>手机应用</b>\n地图会根据手机朝向转动方向箭头。\n\n<b>在量一量中</b>\n指南针展示方位角，磁北和地理北极的方向可能有偏差。\n\n<b>影响因素</b>\n磁吸手机壳、音箱和金属桌面会干扰读数。移开干扰源后再观察。</string>
+    <string name="lesson_lux">为什么光照计能测量亮度？</string>
+    <string name="lesson_lux_body"><b>工作原理</b>\n光线传感器把入射光转换成电信号，经过校准后给出照度，单位是勒克斯（lx）。\n\n<b>手机应用</b>\n自动亮度功能根据周围光线调整屏幕。\n\n<b>在量一量中</b>\n光照计显示传感器所在位置接收到的光，综合环境检测也会用到它。\n\n<b>影响因素</b>\n手指遮挡、屏幕贴膜和入射角都会改变读数。对比两处光照时要保持相同朝向。</string>
+    <string name="lesson_mic">麦克风是如何测量声音的？</string>
+    <string name="lesson_mic_body"><b>工作原理</b>\n声压变化使麦克风振膜振动，产生电信号。手机采样后可以估算声音强度，也能分析各频率的成分。\n\n<b>手机应用</b>\n录音、语音通话都需要麦克风。\n\n<b>在量一量中</b>\n分贝仪估算声级，频谱分析展示声音的频率分布。\n\n<b>影响因素</b>\n风噪、距离和系统自动增益会影响读数。不同机型未经校准的分贝值只适合参考。</string>
+    <string name="lesson_pressure">气压计为什么可以估算海拔？</string>
+    <string name="lesson_pressure_body"><b>工作原理</b>\n通常越往高处，头顶的空气越少，气压越低。用当前气压和参考气压就能估算高度。\n\n<b>手机应用</b>\n手机可以跟踪爬楼或登山时的高度变化。\n\n<b>在量一量中</b>\n海拔仪用气压估算所在位置的海拔。\n\n<b>影响因素</b>\n天气变化也会改变气压。参考气压不准时，短时间内的相对高度变化更有参考价值。</string>
+    <string name="lesson_play">手机是如何实现体感游戏的？</string>
+    <string name="lesson_play_body"><b>工作原理</b>\n手机连续读取倾斜方向，把它换算成屏幕内的加速度，再逐步更新小球的速度和位置。\n\n<b>手机应用</b>\n转动或倾斜手机就能控制游戏中的方向。\n\n<b>在量一量中</b>\n重力迷宫通过倾斜控制小球。还可以在传感器实验室观察各轴的数值。\n\n<b>影响因素</b>\n起始姿势、手部抖动和传感器延迟都会改变操控感。保持稳定，小幅倾斜更容易控制。</string>
+
+    <string name="game_owned">已有皮肤</string>
+    <string name="achievement_total">%1$d/%2$d</string>
+    <string name="achievement_progress">%1$d / %2$d</string>
+    <string name="achievement_reward">+%1$d</string>
+
+    <string name="hardware_detail">%1$s。%2$s</string>
 </resources>

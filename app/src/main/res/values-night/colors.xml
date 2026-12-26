@@ -25,4 +25,16 @@
     <color name="explore_start">#153B3C</color>
     <color name="explore_end">#292940</color>
     <color name="navigation_selected">@color/accent</color>
+    <color name="lab_start">#16363D</color>
+    <color name="lab_end">#19293C</color>
+    <color name="game_edge_start">#56D1B6</color>
+    <color name="game_edge_end">#9775E4</color>
+    <color name="game_well">#19FFFFFF</color>
+    <color name="game_cta_start">#54E0B9</color>
+    <color name="game_cta_end">#55C7F1</color>
+    <color name="game_cta_text">#07373D</color>
+    <color name="game_middle">#1B3045</color>
+    <color name="badge_steel">#889BB2</color>
+    <color name="badge_face">#344457</color>
+    <color name="badge_engraving">#C2D1DF</color>
 </resources>

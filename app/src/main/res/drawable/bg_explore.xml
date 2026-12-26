@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <gradient
-        android:angle="315"
-        android:startColor="@color/explore_start"
-        android:endColor="@color/explore_end" />
-    <corners android:radius="@dimen/radius_panel" />
-    <stroke android:width="1dp" android:color="@color/outline" />
-</shape>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <corners android:radius="@dimen/radius_panel" />
+            <gradient android:startColor="@color/game_edge_start" android:endColor="@color/game_edge_end" />
+        </shape>
+    </item>
+    <item android:top="1dp" android:bottom="1dp" android:left="1dp" android:right="1dp">
+        <shape>
+            <corners android:radius="15dp" />
+            <gradient android:startColor="@color/explore_start" android:centerColor="@color/game_middle"
+                android:endColor="@color/explore_end" />
+        </shape>
+    </item>
+</layer-list>
