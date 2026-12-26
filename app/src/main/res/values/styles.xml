@@ -4,21 +4,25 @@
     <style name="Theme.LiangYiLiang" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent</item>
-        <item name="colorSecondary">@color/amber</item>
+        <item name="colorSecondary">@color/secondary</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="android:colorBackground">@color/bg</item>
-        <item name="colorOutline">@color/divider</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorError">@color/danger</item>
+        <item name="colorTertiary">@color/violet</item>
+        <item name="colorControlHighlight">@color/ripple</item>
         <item name="android:textColorPrimary">@color/text_primary</item>
         <item name="android:textColorSecondary">@color/text_secondary</item>
         <item name="android:windowBackground">@color/bg</item>
-        <item name="android:statusBarColor">@color/bg</item>
-        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
     <!-- 数字：等宽，避免跳动 -->
     <style name="Text.Value" parent="">
+        <item name="android:textSize">36sp</item>
         <item name="android:fontFamily">monospace</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:includeFontPadding">false</item>
@@ -26,17 +30,109 @@
     </style>
 
     <style name="Text.Label" parent="">
-        <item name="android:textSize">11sp</item>
-        <item name="android:letterSpacing">0.18</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.04</item>
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:includeFontPadding">false</item>
     </style>
 
     <style name="Text.Body" parent="">
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
+
+    <style name="Text.Card" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="Text.Section" parent="Text.Card">
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="Text.Title" parent="Text.Section">
+        <item name="android:textSize">20sp</item>
+    </style>
+
+    <style name="Text.Page" parent="Text.Title">
+        <item name="android:textSize">25sp</item>
+    </style>
+
+    <style name="Header" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">@dimen/header_height</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">@dimen/space_4</item>
+        <item name="android:paddingEnd">@dimen/space_8</item>
+    </style>
+
+    <style name="Header.Root">
+        <item name="android:paddingStart">@dimen/space_16</item>
+        <item name="android:minHeight">@dimen/nav_height</item>
+    </style>
+
+    <style name="ActionIcon" parent="">
+        <item name="android:layout_width">@dimen/touch_target</item>
+        <item name="android:layout_height">@dimen/touch_target</item>
+        <item name="android:padding">@dimen/space_12</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="tint">@color/save_reading_text</item>
+    </style>
+
+    <style name="ActionIcon.Back">
+        <item name="android:src">@drawable/ic_back</item>
+        <item name="android:contentDescription">@string/action_back</item>
+        <item name="tint">@color/text_primary</item>
+    </style>
+
+    <style name="Action" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/action_text</item>
+        <item name="backgroundTint">@color/action_fill</item>
+        <item name="cornerRadius">@dimen/radius_small</item>
+        <item name="rippleColor">@color/ripple</item>
+    </style>
+
+    <style name="Action.Secondary">
+        <item name="android:textColor">@color/label_tint</item>
+        <item name="backgroundTint">@color/action_secondary</item>
+    </style>
+
+    <style name="Action.Danger" parent="Action.Secondary">
+        <item name="android:textColor">@color/danger_text</item>
+    </style>
+
+    <style name="Action.More" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/save_reading_text</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="cornerRadius">@dimen/radius_small</item>
+    </style>
+
+    <style name="Text.Tag" parent="Text.Body">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">@color/label_tint</item>
+        <item name="android:lineSpacingExtra">0dp</item>
+    </style>
+
+    <style name="Text.Tag.Warning">
+        <item name="android:textColor">@color/amber</item>
+    </style>
+
+    <style name="ToolCard" parent="">
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:focusable">true</item>
+        <item name="android:padding">@dimen/space_12</item>
+    </style>
 </resources>

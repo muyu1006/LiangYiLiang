@@ -1,17 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 深色：仪器面板 -->
-    <color name="bg">#0E1116</color>
-    <color name="surface">#171B22</color>
-    <color name="surface_alt">#1E232B</color>
-    <color name="divider">#232A33</color>
-    <color name="text_primary">#E8EEF5</color>
-    <color name="text_secondary">#8A97A6</color>
-    <color name="text_tertiary">#5F6B7A</color>
-    <color name="accent">#35E0C8</color>
+    <color name="bg">#0B121B</color>
+    <color name="bg_secondary">#101923</color>
+    <color name="surface">#1A2430</color>
+    <color name="surface_alt">#202C39</color>
+    <color name="surface_pressed">#304554</color>
+    <color name="outline">#2B3948</color>
+    <color name="divider">#293541</color>
+    <color name="text_primary">#F1F5F9</color>
+    <color name="text_secondary">#A3B0BF</color>
+    <color name="text_tertiary">#91A0B2</color>
+    <color name="accent">#51D8C3</color>
     <color name="on_accent">#06231F</color>
-    <color name="amber">#FFB020</color>
-    <color name="danger">#FF5C5C</color>
-    <color name="track">#232A33</color>
+    <color name="secondary">#47BCEB</color>
+    <color name="success">#51D6A2</color>
+    <color name="amber">#F2BA59</color>
+    <color name="danger">#F07878</color>
+    <color name="violet">#A48BEA</color>
+    <color name="track">#293541</color>
     <color name="scrim">#99000000</color>
+    <color name="navigation_background">#151F2B</color>
+    <color name="navigation_unselected">#91A0B2</color>
+    <color name="ripple">#2751D8C3</color>
+    <color name="explore_start">#153B3C</color>
+    <color name="explore_end">#292940</color>
+    <color name="navigation_selected">@color/accent</color>
 </resources>

@@ -51,6 +51,23 @@ class WaveformView @JvmOverloads constructor(
         invalidate()
     }
 
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val paddingTop = 10f * resources.displayMetrics.density
+        if (h <= paddingTop) return
+        val accent = ContextCompat.getColor(context, R.color.accent)
+        linePaint.color = accent
+        fillPaint.shader = LinearGradient(
+            0f, paddingTop, 0f, h.toFloat(),
+            intArrayOf(
+                (accent and 0x00FFFFFF) or 0x66000000,
+                (accent and 0x00FFFFFF) or 0x0A000000
+            ),
+            null,
+            Shader.TileMode.CLAMP
+        )
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
@@ -90,17 +107,6 @@ class WaveformView @JvmOverloads constructor(
         fillPath.lineTo(w, h)
         fillPath.close()
 
-        val accent = ContextCompat.getColor(context, R.color.accent)
-        linePaint.color = accent
-        fillPaint.shader = LinearGradient(
-            0f, paddingTop, 0f, h,
-            intArrayOf(
-                (accent and 0x00FFFFFF) or 0x66000000,
-                (accent and 0x00FFFFFF) or 0x0A000000
-            ),
-            null,
-            Shader.TileMode.CLAMP
-        )
         canvas.drawPath(fillPath, fillPaint)
         canvas.drawPath(path, linePaint)
 

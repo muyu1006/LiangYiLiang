@@ -65,13 +65,8 @@ class CalibrationFragment : BaseScreenFragment() {
     }
 
     private fun render() {
-        binding.tvOffset.text = "$offset dB"
-        binding.tvFormula.text = buildString {
-            append("显示分贝 = 相对电平 + 偏移\n")
-            append("当前          + $offset dB\n")
-            append("满量程 0 dB 对应 $offset dB\n")
-            append("调节偏移可使本机读数与其他声级计对齐")
-        }
+        binding.tvOffset.text = getString(R.string.calibration_value, offset)
+        binding.tvFormula.text = getString(R.string.calibration_formula, offset)
     }
 
     private fun save() {

@@ -35,6 +35,7 @@ class ArcGaugeView @JvmOverloads constructor(
             invalidate()
         }
 
+    private val zoneRect = RectF()
     private var current = 20f
     private var zones: List<Zone> = emptyList()
 
@@ -91,7 +92,7 @@ class ArcGaugeView @JvmOverloads constructor(
         canvas.drawArc(rect, START_ANGLE, SWEEP_ANGLE, false, trackPaint)
 
         // 区间提示：细弧线画在刻度外侧
-        val zoneRect = RectF(
+        zoneRect.set(
             cx - radius - 14f * density, cy - radius - 14f * density,
             cx + radius + 14f * density, cy + radius + 14f * density
         )

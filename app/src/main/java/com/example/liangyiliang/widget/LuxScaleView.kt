@@ -37,6 +37,25 @@ class LuxScaleView @JvmOverloads constructor(
         invalidate()
     }
 
+    private val marks = floatArrayOf(1f, 10f, 100f, 1000f, 10000f, 100000f)
+    private val marker = android.graphics.Path()
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        val padH = 14f * resources.displayMetrics.density
+        if (w <= padH * 2) return
+        val accent = ContextCompat.getColor(context, R.color.accent)
+        val amber = ContextCompat.getColor(context, R.color.amber)
+        val danger = ContextCompat.getColor(context, R.color.danger)
+        fillPaint.shader = LinearGradient(
+            padH, 0f, w.toFloat() - padH, 0f,
+            intArrayOf(danger, amber, accent, accent, amber),
+            floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f),
+            Shader.TileMode.CLAMP
+        )
+        fillPaint.alpha = 70
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
@@ -52,20 +71,9 @@ class LuxScaleView @JvmOverloads constructor(
         canvas.drawRoundRect(rect, trackHeight / 2f, trackHeight / 2f, trackPaint)
 
         val accent = ContextCompat.getColor(context, R.color.accent)
-        val amber = ContextCompat.getColor(context, R.color.amber)
-        val danger = ContextCompat.getColor(context, R.color.danger)
-        fillPaint.shader = LinearGradient(
-            padH, 0f, w - padH, 0f,
-            intArrayOf(danger, amber, accent, accent, amber),
-            floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f),
-            Shader.TileMode.CLAMP
-        )
-        fillPaint.alpha = 70
         canvas.drawRoundRect(rect, trackHeight / 2f, trackHeight / 2f, fillPaint)
-        fillPaint.shader = null
 
         // 刻度
-        val marks = listOf(1f, 10f, 100f, 1000f, 10000f, 100000f)
         tickPaint.color = ContextCompat.getColor(context, R.color.divider)
         tickPaint.strokeWidth = 1.2f * density
         textPaint.color = ContextCompat.getColor(context, R.color.text_tertiary)
@@ -84,7 +92,7 @@ class LuxScaleView @JvmOverloads constructor(
             markerPaint.color = ContextCompat.getColor(context, R.color.surface)
             canvas.drawCircle(x, trackTop + trackHeight / 2f, 3.4f * density, markerPaint)
 
-            val marker = android.graphics.Path()
+            marker.reset()
             markerPaint.color = accent
             marker.moveTo(x, trackTop - 4f * density)
             marker.lineTo(x + 5f * density, trackTop - 12f * density)

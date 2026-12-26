@@ -41,6 +41,8 @@ class CompassDialView @JvmOverloads constructor(
         invalidate()
     }
 
+    private val directions = arrayOf("N", "E", "S", "W")
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
@@ -85,16 +87,10 @@ class CompassDialView @JvmOverloads constructor(
 
         // 方位文字
         textPaint.textSize = 15f * density
-        val labels = listOf(
-            Triple(0.0, "N", textPrimary),
-            Triple(90.0, "E", textSecondary),
-            Triple(180.0, "S", textSecondary),
-            Triple(270.0, "W", textSecondary)
-        )
-        labels.forEach { (deg, label, color) ->
-            val rad = Math.toRadians(deg)
+        directions.forEachIndexed { index, label ->
+            val rad = Math.toRadians(index * 90.0)
             val r = radius - 34f * density
-            textPaint.color = color
+            textPaint.color = if (index == 0) textPrimary else textSecondary
             canvas.drawText(
                 label,
                 cx + (sin(rad) * r).toFloat(),

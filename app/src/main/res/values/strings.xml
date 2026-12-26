@@ -261,4 +261,10 @@
     <string name="game_hint">倾斜手机控制小球，也可按住方向键；把球送进发光的洞</string>
     <string name="placeholder_dash">--</string>
     <string name="placeholder_empty">—</string>
+
+    <string name="calibration_value">%1$d dB</string>
+    <string name="calibration_min">70 dB</string>
+    <string name="calibration_max">115 dB</string>
+    <string name="calibration_formula">显示分贝 = 相对电平 + 偏移\n当前偏移 +%1$d dB\n满量程 0 dB 对应 %1$d dB\n调节偏移可使本机读数与其他声级计对齐</string>
+    <string name="lab_lead">列出本机全部传感器与实时读数，点击任意一项可查看分辨率、量程、功耗等参数。</string>
 </resources>
