@@ -186,7 +186,7 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         button.isEnabled = false
         viewLifecycleOwner.lifecycleScope.launch {
             val labels = withContext(Dispatchers.Default) {
-                val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA)
+                val time = java.text.SimpleDateFormat("yyyy-MM-dd\nHH:mm:ss", java.util.Locale.CHINA)
                 Array(records.size) { index ->
                     val row = records[index]
                     res.getString(R.string.light_compare_reading, time.format(java.util.Date(row.createdAt)),
