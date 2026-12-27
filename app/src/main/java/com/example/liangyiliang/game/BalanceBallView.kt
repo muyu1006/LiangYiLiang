@@ -241,6 +241,12 @@ class BalanceBallView @JvmOverloads constructor(
         by = lv.start.y * height.toFloat()
     }
 
+    private val toneAccent = intColor(R.color.accent)
+    private val toneAmber = intColor(R.color.amber)
+    private val toneSurface = intColor(R.color.surface)
+    private val toneSurfaceAlt = intColor(R.color.surface_alt)
+    private val toneDivider = intColor(R.color.divider)
+    private val toneTextPrimary = intColor(R.color.text_primary)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
@@ -248,15 +254,15 @@ class BalanceBallView @JvmOverloads constructor(
         if (w <= 0f || h <= 0f) return
 
         val lv = level
-        val accent = intColor(R.color.accent)
-        val amber = intColor(R.color.amber)
-        val surface = intColor(R.color.surface)
-        val surfaceAlt = intColor(R.color.surface_alt)
-        val divider = intColor(R.color.divider)
-        val textPrimary = intColor(R.color.text_primary)
+        val accent = toneAccent
+        val amber = toneAmber
+        val surface = toneSurface
+        val surfaceAlt = toneSurfaceAlt
+        val divider = toneDivider
+        val textPrimary = toneTextPrimary
 
         bgPaint.color = surfaceAlt
-        canvas.drawRoundRect(RectF(0f, 0f, w, h), 18f * density, 18f * density, bgPaint)
+        canvas.drawRoundRect(0f, 0f, w, h, 18f * density, 18f * density, bgPaint)
 
         gridPaint.color = divider
         val gap = 28f * density
@@ -576,23 +582,21 @@ class BalanceBallView @JvmOverloads constructor(
                 fxPaint.color = 0xFFFF4D2E.toInt()
                 fxPaint.alpha = 235
                 canvas.drawRoundRect(
-                    RectF(r.left, r.top + fh * 0.12f * flick, r.right, r.bottom),
+                    r.left, r.top + fh * 0.12f * flick, r.right, r.bottom,
                     8f * density, 8f * density, fxPaint
                 )
                 // 中焰
                 fxPaint.color = 0xFFFF7A18.toInt()
-                val mid = RectF(
+                canvas.drawRoundRect(
                     r.left + fw * 0.14f, r.top + fh * 0.28f * flick,
-                    r.right - fw * 0.14f, r.bottom
-                )
-                canvas.drawRoundRect(mid, 7f * density, 7f * density, fxPaint)
+                    r.right - fw * 0.14f, r.bottom,
+                    7f * density, 7f * density, fxPaint)
                 // 内焰
                 fxPaint.color = 0xFFFFE08A.toInt()
-                val inner = RectF(
+                canvas.drawRoundRect(
                     r.left + fw * 0.30f, r.top + fh * 0.48f,
-                    r.right - fw * 0.30f, r.bottom
-                )
-                canvas.drawRoundRect(inner, 6f * density, 6f * density, fxPaint)
+                    r.right - fw * 0.30f, r.bottom,
+                    6f * density, 6f * density, fxPaint)
                 // 顶部火苗
                 fxPaint.color = 0xFFFFB347.toInt()
                 repeat(3) { k ->

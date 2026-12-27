@@ -20,17 +20,20 @@ class SkinPreviewView @JvmOverloads constructor(
             invalidate()
         }
 
+    private val visibleRect = android.graphics.Rect()
     private val ticker = object : Runnable {
         override fun run() {
-            invalidate()
-            postOnAnimation(this)
+            if (getLocalVisibleRect(visibleRect)) invalidate()
+            postOnAnimationDelayed(this, 32L)
         }
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
         removeCallbacks(ticker)
-        if (isVisible) postOnAnimation(ticker)
+        if (isVisible && android.provider.Settings.Global.getFloat(
+                context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+            ) > 0f) postOnAnimation(ticker)
     }
 
     override fun onDetachedFromWindow() {
