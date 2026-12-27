@@ -44,7 +44,6 @@
 
     <!-- 分贝仪 -->
     <string name="decibel_unit">相对声级 (dB)</string>
-    <string name="decibel_hint">相对声压级 · 可校准</string>
     <string name="decibel_stat_max">最大</string>
     <string name="decibel_stat_min">最小</string>
     <string name="decibel_stat_avg">平均</string>
@@ -53,8 +52,6 @@
     <string name="decibel_note">读数为相对值，平均为各采样块分贝的算术平均，不代表等效连续声级。</string>
 
     <!-- 水平仪 -->
-    <string name="level_x">横滚</string>
-    <string name="level_y">俯仰</string>
     <string name="level_hint">放在平面上，气泡进入中心环即水平</string>
     <string name="level_leveled">已水平</string>
     <string name="level_tilt">倾斜 %1$s°</string>
@@ -81,7 +78,6 @@
     <!-- 光照 -->
     <string name="light_unit">lx</string>
     <string name="light_hint">读数为环境照度，参考值因环境而异</string>
-    <string name="light_scale">1 · 10 · 100 · 1000 · 10000 lx</string>
     <string name="compass_field_label">磁场强度</string>
     <string name="light_rating_dark">昏暗</string>
     <string name="light_rating_dim">较暗</string>
@@ -191,7 +187,6 @@
     <string name="lab_resolution">分辨率</string>
     <string name="lab_max_range">最大量程</string>
     <string name="lab_power">功耗</string>
-    <string name="lab_sampling">采样模式</string>
     <string name="lab_dynamic">动态传感器</string>
     <string name="lab_unit_accel">m/s²</string>
     <string name="lab_unit_gyro">rad/s</string>
@@ -228,7 +223,6 @@
     <string name="env_item_noise_spread">噪声波动</string>
     <string name="env_item_light_spread">光照波动</string>
     <string name="env_score_label">综合评分</string>
-    <string name="env_score_unit">分</string>
     <string name="env_grade_excellent">非常适合自习</string>
     <string name="env_grade_good">总体适合</string>
     <string name="env_grade_fair">一般，可再优化</string>
@@ -253,7 +247,6 @@
     <string name="game_records">对局记录</string>
     <string name="game_achievements">成就墙</string>
     <string name="game_hint">倾斜手机控制小球，也可按住方向键；把球送进发光的洞</string>
-    <string name="placeholder_dash">--</string>
     <string name="placeholder_empty">—</string>
 
     <string name="calibration_value">%1$d dB</string>
@@ -264,9 +257,7 @@
 
     <string name="reading_zero">0</string>
     <string name="reading_angle">%1$s°</string>
-    <string name="reading_angle_zero">0.0°</string>
     <string name="reading_angle_empty">--°</string>
-    <string name="reading_field_empty">-- μT</string>
     <string name="reading_frequency_empty">-- Hz</string>
     <string name="game_elapsed">用时</string>
     <string name="game_initial_time">0:00.00</string>
@@ -429,15 +420,29 @@
     <string name="save_error">保存失败，请检查可用空间后重试</string>
     <string name="env_available">可检测</string>
     <string name="env_offline">未启用</string>
-    <string name="env_authorize">允许录音后可用</string>
     <string name="env_collecting">采集中</string>
     <string name="env_cancel">取消检测</string>
     <string name="env_full">已检测噪声与照度</string>
     <string name="env_settings">管理录音权限</string>
     <string name="env_retry">检测未完成</string>
-    <string name="env_result_title">检测结果</string>
     <string name="lab_wait">等待读数</string>
     <string name="lab_intervals">采样间隔范围</string>
     <string name="lab_version">硬件版本</string>
     <string name="lab_axis">%1$s  %2$s</string>
+    <string name="game_go">GO</string>
+    <string name="game_move_left">向左移动</string>
+    <string name="game_move_right">向右移动</string>
+    <string name="game_move_up">向上移动</string>
+    <string name="game_move_down">向下移动</string>
+    <string name="game_level_no">%1$02d</string>
+    <string name="game_filter_empty">该模式下暂无记录</string>
+    <string name="game_play_empty">还没有对局记录</string>
+    <string name="game_play_hint">完成一局挑战后，可以在这里查看用时和奖励。</string>
+    <string name="game_filter_hint">清除筛选以查看其他模式的对局。</string>
+    <string name="game_change_filter">清除筛选</string>
+    <string name="game_back">返回上级</string>
+    <string name="skin_ready">已拥有 · %1$s</string>
+    <string name="skin_buy">未解锁 · %1$s</string>
+    <string name="game_continue">继续游戏</string>
+    <string name="mode_pause">%1$s，暂停游戏</string>
 </resources>

@@ -37,7 +37,7 @@ class AchievementsFragment : Fragment() {
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundResource(R.drawable.bg_panel)
+            setBackgroundResource(R.drawable.bg_explore)
             setPadding(
                 GameUi.dp(context, 18), GameUi.dp(context, 16),
                 GameUi.dp(context, 18), GameUi.dp(context, 16)
@@ -48,7 +48,7 @@ class AchievementsFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             addView(GameUi.label(context, "已解锁成就", 13f))
             addView(
-                GameUi.label(context, "达成后金币自动到账", 11f, R.color.text_tertiary).apply {
+                GameUi.label(context, "达成后金币自动到账", 12f, R.color.text_tertiary).apply {
                     setPadding(0, GameUi.dp(context, 4), 0, 0)
                 }
             )
@@ -86,6 +86,7 @@ class AchievementsFragment : Fragment() {
         val context = requireContext()
         box.removeAllViews()
 
+        val claimed = LiangApp.instance.profile.claimedAchievements()
         val unlockedCount = Achievements.all.count { it.isUnlocked(stats) }
         val totalReward = Achievements.all
             .filter { it.isUnlocked(stats) }
@@ -133,7 +134,7 @@ class AchievementsFragment : Fragment() {
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             })
-            textCol.addView(GameUi.label(context, ach.description, 11f, R.color.text_tertiary).apply {
+            textCol.addView(GameUi.label(context, ach.description, 12f, R.color.text_tertiary).apply {
                 setPadding(0, GameUi.dp(context, 3), 0, 0)
             })
 
@@ -148,8 +149,8 @@ class AchievementsFragment : Fragment() {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             })
             rewardCol.addView(TextView(context).apply {
-                text = if (unlocked) "已达成" else "进行中"
-                textSize = 10f
+                text = if (ach.id in claimed) "已到账" else if (unlocked) "已达成" else "进行中"
+                textSize = 12f
                 setTextColor(
                     ContextCompat.getColor(
                         context,
@@ -184,7 +185,7 @@ class AchievementsFragment : Fragment() {
 
             val progressText = TextView(context).apply {
                 text = getString(R.string.achievement_progress, current, ach.target)
-                textSize = 10f
+                textSize = 12f
                 gravity = Gravity.END
                 setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
                 setPadding(0, GameUi.dp(context, 4), 0, 0)
@@ -198,7 +199,7 @@ class AchievementsFragment : Fragment() {
         box.addView(GameUi.label(
             context,
             "已达成成就累计奖励 $totalReward 金币",
-            11f,
+            12f,
             R.color.text_tertiary
         ).apply {
             gravity = Gravity.CENTER

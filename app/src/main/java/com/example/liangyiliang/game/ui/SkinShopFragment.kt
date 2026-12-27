@@ -37,7 +37,7 @@ class SkinShopFragment : Fragment() {
         val balancePanel = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundResource(R.drawable.bg_panel)
+            setBackgroundResource(R.drawable.bg_explore)
             setPadding(
                 GameUi.dp(context, 18), GameUi.dp(context, 16),
                 GameUi.dp(context, 18), GameUi.dp(context, 16)
@@ -48,7 +48,7 @@ class SkinShopFragment : Fragment() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             addView(GameUi.label(context, "我的金币", 13f))
             addView(
-                GameUi.label(context, "对局与成就均可获得金币", 11f, R.color.text_tertiary).apply {
+                GameUi.label(context, "对局与成就均可获得金币", 12f, R.color.text_tertiary).apply {
                     setPadding(0, GameUi.dp(context, 4), 0, 0)
                 }
             )
@@ -79,7 +79,7 @@ class SkinShopFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 LiangApp.instance.profile.balance.collect { coins ->
-                    balanceValue?.text = coins.toString()
+                    balanceValue?.text = getString(R.string.game_stat_value, coins)
                     renderSkins()
                 }
             }
@@ -115,7 +115,7 @@ class SkinShopFragment : Fragment() {
             val preview = SkinPreviewView(context).apply {
                 this.skin = skin
                 layoutParams = LinearLayout.LayoutParams(
-                    GameUi.dp(context, 64), GameUi.dp(context, 64)
+                    GameUi.dp(context, 50), GameUi.dp(context, 50)
                 )
             }
 
@@ -134,8 +134,8 @@ class SkinShopFragment : Fragment() {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
             }
             val desc = TextView(context).apply {
-                text = skin.description
-                textSize = 11f
+                text = getString(if (owned) R.string.skin_ready else R.string.skin_buy, skin.description)
+                textSize = 12f
                 setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
                 setPadding(0, GameUi.dp(context, 5), 0, 0)
             }
@@ -150,7 +150,7 @@ class SkinShopFragment : Fragment() {
                 owned -> GameUi.button(context, "装备", false)
                 else -> GameUi.button(context, "${skin.price} 金币", true)
             }
-            action.setOnClickListener { onAction(skin) }
+            if (!selected) action.setOnClickListener { onAction(skin) }
 
             card.addView(preview)
             card.addView(textCol)

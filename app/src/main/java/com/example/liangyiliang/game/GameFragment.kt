@@ -6,10 +6,8 @@ import android.os.Bundle
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -68,7 +66,7 @@ class GameFragment : BaseScreenFragment() {
         binding.ballView.listener = object : BalanceBallView.Listener {
             override fun onTick(timeMs: Long, collisions: Int) {
                 binding.tvTime.text = GameScoring.formatTime(timeMs)
-                binding.tvCollisions.text = collisions.toString()
+                binding.tvCollisions.text = getString(R.string.game_stat_value, collisions)
             }
 
             override fun onWin(timeMs: Long, collisions: Int) {
@@ -81,7 +79,7 @@ class GameFragment : BaseScreenFragment() {
 
             override fun onPickup(amount: Int) {
                 bonusCoins += amount
-                _binding?.tvBonus?.text = bonusCoins.toString()
+                _binding?.tvBonus?.text = getString(R.string.game_stat_value, bonusCoins)
                 vibrate()
             }
 
@@ -98,6 +96,7 @@ class GameFragment : BaseScreenFragment() {
                     binding.tvCountdown.visibility = View.GONE
                     viewModel.startSensors()
                     binding.ballView.resumePlay()
+                    updateHud()
                 }
                 BalanceBallView.Phase.READY -> if (!roundActive && countdownJob?.isActive != true) startRound()
                 else -> Unit
@@ -105,6 +104,19 @@ class GameFragment : BaseScreenFragment() {
         }
         binding.ballView.setOnClickListener(resumeClick)
         binding.tvCountdown.setOnClickListener(resumeClick)
+        binding.tvMode.apply {
+            isFocusable = true
+            minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+            gravity = android.view.Gravity.CENTER
+            foreground = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.feedback)
+            setOnClickListener {
+                when (binding.ballView.currentPhase()) {
+                    BalanceBallView.Phase.PLAYING -> pauseRound()
+                    BalanceBallView.Phase.PAUSED, BalanceBallView.Phase.READY -> resumeClick.onClick(this)
+                    else -> Unit
+                }
+            }
+        }
 
         setupDirectionPad()
 
@@ -129,7 +141,11 @@ class GameFragment : BaseScreenFragment() {
     }
 
     override fun onPause() {
+        pauseRound()
         super.onPause()
+    }
+
+    private fun pauseRound() {
         virtualX = 0f
         virtualY = 0f
         viewModel.stopSensors()
@@ -137,6 +153,9 @@ class GameFragment : BaseScreenFragment() {
         _binding?.let { b ->
             if (b.ballView.currentPhase() != BalanceBallView.Phase.FINISHED) {
                 b.ballView.pausePlay()
+                b.tvMode.setCompoundDrawables(null, null, null, null)
+                b.tvMode.setText(R.string.game_continue)
+                b.tvMode.contentDescription = getString(R.string.game_continue)
                 b.tvCountdown.apply {
                     visibility = View.VISIBLE
                     setText(R.string.game_paused)
@@ -147,21 +166,13 @@ class GameFragment : BaseScreenFragment() {
 
     private fun setupDirectionPad() {
         fun bind(buttonId: Int, axis: Char, value: Float) {
-            val button = binding.root.findViewById<TextView>(buttonId)
-            button.setOnTouchListener { _, event ->
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        if (axis == 'X') virtualX = value else virtualY = value
-                        button.alpha = 0.6f
-                    }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                        if (axis == 'X') virtualX = 0f else virtualY = 0f
-                        button.alpha = 1f
-                    }
-                }
-                updateTilt()
-                true
+            val button = binding.root.findViewById<DirectionKey>(buttonId)
+            button.move = { down ->
+                val amount = if (down) value else 0f
+                if (axis == 'X') virtualX = amount else virtualY = amount
+                if (_binding != null && isResumed) updateTilt()
             }
+
         }
         bind(R.id.btnLeft, 'X', -28f)
         bind(R.id.btnRight, 'X', 28f)
@@ -181,9 +192,9 @@ class GameFragment : BaseScreenFragment() {
         binding.ballView.loadLevel(level)
         updateTilt()
         binding.tvTime.text = GameScoring.formatTime(0L)
-        binding.tvCollisions.text = "0"
+        binding.tvCollisions.setText(R.string.reading_zero)
         bonusCoins = 0
-        binding.tvBonus.text = "0"
+        binding.tvBonus.setText(R.string.reading_zero)
         binding.tvHint.text = level.tip.ifBlank {
             getString(R.string.game_hint)
         }
@@ -200,7 +211,7 @@ class GameFragment : BaseScreenFragment() {
                 delay(650L)
             }
             binding.tvCountdown.apply {
-                text = "GO"
+                setText(R.string.game_go)
             }
             delay(320L)
             binding.tvCountdown.visibility = View.GONE
@@ -216,6 +227,8 @@ class GameFragment : BaseScreenFragment() {
             GameMode.VS_AI -> "${mode.label} · ${difficulty.label}"
             GameMode.HOTSEAT -> "玩家 $currentSlot · ${mode.label}"
         }
+        binding.tvMode.contentDescription = getString(R.string.mode_pause, binding.tvMode.text)
+        binding.tvMode.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_pause, 0)
         binding.tvTarget.text = when (mode) {
             GameMode.SOLO -> "标准 ${level.parSec}s"
             GameMode.VS_AI -> "AI ${GameScoring.formatTime(GameScoring.aiTargetMs(level, difficulty))}"
@@ -428,6 +441,8 @@ class GameFragment : BaseScreenFragment() {
         secondary: String?,
         secondaryAction: (() -> Unit)?
     ) {
+        binding.tvMode.setCompoundDrawables(null, null, null, null)
+        binding.tvMode.contentDescription = binding.tvMode.text
         binding.tvResultTitle.text = title
         binding.tvResultBody.text = body
         binding.btnPrimary.text = primary
@@ -439,6 +454,7 @@ class GameFragment : BaseScreenFragment() {
             binding.btnSecondary.text = secondary
             binding.btnSecondary.setOnClickListener { secondaryAction?.invoke() }
         }
+        binding.resultOverlay.scrollTo(0, 0)
         binding.resultOverlay.visibility = View.VISIBLE
     }
 

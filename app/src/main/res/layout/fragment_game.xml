@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
@@ -20,7 +20,7 @@
             android:text="@string/game_title" />
 
         <TextView
-            android:id="@+id/tvMode"
+            android:id="@+id/tvMode" android:maxWidth="140dp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill"
@@ -29,7 +29,7 @@
             android:paddingEnd="12dp"
             android:paddingBottom="5dp"
             android:textColor="@color/accent"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -39,13 +39,13 @@
         android:layout_marginEnd="16dp"
         android:background="@drawable/bg_card"
         android:orientation="horizontal"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp">
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="1.5"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -57,9 +57,11 @@
 
             <TextView
                 android:id="@+id/tvTime"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="17sp"
+                app:autoSizeStepGranularity="1sp" android:maxLines="1" android:gravity="center"
                 style="@style/Text.Value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
                 android:layout_marginTop="4dp"
                 android:text="@string/game_initial_time"
                 android:textSize="20sp" />
@@ -73,7 +75,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="1.35"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -85,12 +87,14 @@
 
             <TextView
                 android:id="@+id/tvTarget"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="17sp"
+                app:autoSizeStepGranularity="1sp" android:maxLines="1" android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
                 android:layout_marginTop="4dp"
                 android:textColor="@color/text_primary"
                 android:textSize="13sp"
-                android:fontFamily="monospace" />
+                android:fontFamily="sans-serif-medium" />
         </LinearLayout>
 
         <View
@@ -101,7 +105,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="0.85"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -113,9 +117,11 @@
 
             <TextView
                 android:id="@+id/tvCollisions"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="17sp"
+                app:autoSizeStepGranularity="1sp" android:maxLines="1" android:gravity="center"
                 style="@style/Text.Value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
                 android:layout_marginTop="4dp"
                 android:text="@string/reading_zero"
                 android:textSize="20sp" />
@@ -129,7 +135,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_weight="0.80"
             android:gravity="center"
             android:orientation="vertical">
 
@@ -141,8 +147,10 @@
 
             <TextView
                 android:id="@+id/tvBonus"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="12sp" app:autoSizeMaxTextSize="17sp"
+                app:autoSizeStepGranularity="1sp" android:maxLines="1" android:gravity="center"
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
                 android:layout_marginTop="4dp"
                 android:text="@string/reading_zero"
                 android:textColor="@color/amber"
@@ -170,27 +178,27 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:textColor="@color/accent"
-            android:textSize="72sp"
+            android:textSize="28sp" android:background="@drawable/bg_card" android:padding="16dp" android:gravity="center"
             android:textStyle="bold"
             android:visibility="gone" />
 
-        <LinearLayout
+        <ScrollView
             android:id="@+id/resultOverlay"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@color/scrim"
             android:clickable="true"
             android:focusable="true"
-            android:gravity="center"
+            android:fillViewport="true"
             android:visibility="gone">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_margin="28dp"
+                android:layout_margin="10dp"
                 android:background="@drawable/bg_card"
                 android:orientation="vertical"
-                android:padding="24dp">
+                android:padding="14dp">
 
                 <TextView
                     android:id="@+id/tvResultTitle"
@@ -215,7 +223,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="22dp"
                     android:background="@drawable/bg_game_primary"
-                    android:gravity="center"
+                    android:foreground="?attr/selectableItemBackground" android:gravity="center"
                     android:textColor="@color/on_accent"
                     android:textSize="15sp"
                     android:fontFamily="sans-serif-medium" />
@@ -223,14 +231,14 @@
                 <TextView
                     android:id="@+id/btnSecondary"
                     android:layout_width="match_parent"
-                    android:layout_height="46dp"
+                    android:layout_height="48dp"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_chip_selected"
-                    android:gravity="center"
+                    android:foreground="?attr/selectableItemBackground" android:gravity="center"
                     android:textColor="@color/accent"
                     android:textSize="14sp" />
             </LinearLayout>
-        </LinearLayout>
+        </ScrollView>
     </FrameLayout>
 
     <LinearLayout
@@ -242,52 +250,22 @@
         android:gravity="center"
         android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/btnLeft"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_chip_selected"
-            android:gravity="center"
-            android:text="@string/game_left"
-            android:textColor="@color/accent"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/btnUp"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_chip_selected"
-            android:gravity="center"
-            android:text="@string/game_up"
-            android:textColor="@color/accent"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/btnDown"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_chip_selected"
-            android:gravity="center"
-            android:text="@string/game_down"
-            android:textColor="@color/accent"
-            android:textSize="16sp" />
-
-        <TextView
-            android:id="@+id/btnRight"
-            android:layout_width="56dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_chip_selected"
-            android:gravity="center"
-            android:text="@string/game_right"
-            android:textColor="@color/accent"
-            android:textSize="16sp" />
+        <com.example.liangyiliang.game.DirectionKey style="@style/GameKey"
+            android:id="@+id/btnLeft" android:text="@string/game_left"
+            android:contentDescription="@string/game_move_left" android:layout_marginStart="0dp"/>
+        <com.example.liangyiliang.game.DirectionKey style="@style/GameKey"
+            android:id="@+id/btnUp" android:text="@string/game_up"
+            android:contentDescription="@string/game_move_up" android:layout_marginStart="8dp"/>
+        <com.example.liangyiliang.game.DirectionKey style="@style/GameKey"
+            android:id="@+id/btnDown" android:text="@string/game_down"
+            android:contentDescription="@string/game_move_down" android:layout_marginStart="8dp"/>
+        <com.example.liangyiliang.game.DirectionKey style="@style/GameKey"
+            android:id="@+id/btnRight" android:text="@string/game_right"
+            android:contentDescription="@string/game_move_right" android:layout_marginStart="8dp"/>
     </LinearLayout>
 
     <TextView
-        android:id="@+id/tvHint"
+        android:id="@+id/tvHint" android:maxLines="2" android:ellipsize="end"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="20dp"
@@ -297,6 +275,6 @@
         android:gravity="center"
         android:text="@string/game_hint"
         android:textColor="@color/text_tertiary"
-        android:textSize="11sp" />
+        android:textSize="12sp" />
 
 </LinearLayout>

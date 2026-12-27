@@ -25,7 +25,6 @@ object GameUi {
 
         val root = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(ContextCompat.getColor(context, R.color.bg))
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
@@ -43,6 +42,7 @@ object GameUi {
         }
 
         val titleView = TextView(context).apply {
+            id = R.id.tvTitle
             text = title
             setTextAppearance(R.style.Text_Title)
             layoutParams = LinearLayout.LayoutParams(
@@ -53,6 +53,7 @@ object GameUi {
 
         val back = ImageButton(context, null, 0, R.style.ActionIcon_Back).apply {
             layoutParams = LinearLayout.LayoutParams(dp(context, 48), dp(context, 48))
+            id = R.id.btnBack
             setImageResource(R.drawable.ic_back)
             setColorFilter(ContextCompat.getColor(context, R.color.text_primary))
             contentDescription = context.getString(R.string.action_back)
@@ -102,8 +103,10 @@ object GameUi {
             gravity = Gravity.CENTER
             textSize = 13f
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
-            minWidth = dp(context, 84)
-            setPadding(dp(context, 16), dp(context, 9), dp(context, 16), dp(context, 9))
+            minHeight = dp(context, 48)
+            foreground = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.feedback)
+            minWidth = dp(context, 74)
+            setPadding(dp(context, 10), dp(context, 9), dp(context, 10), dp(context, 9))
             if (filled) {
                 setBackgroundResource(R.drawable.bg_game_primary)
                 setTextColor(ContextCompat.getColor(context, R.color.on_accent))

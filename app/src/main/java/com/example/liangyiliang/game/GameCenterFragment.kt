@@ -53,6 +53,10 @@ class GameCenterFragment : Fragment() {
             (activity as? MainActivity)?.open(AchievementsFragment())
         }
 
+        if (savedInstanceState != null) {
+            selectedMode = GameMode.of(savedInstanceState.getString("mode"))
+            selectedDiff = AiDifficulty.of(savedInstanceState.getString("difficulty"))
+        }
         buildModeChips()
         buildDiffChips()
 
@@ -98,6 +102,12 @@ class GameCenterFragment : Fragment() {
         renderLevels()
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("mode", selectedMode.key)
+        outState.putString("difficulty", selectedDiff.key)
+        super.onSaveInstanceState(outState)
+    }
+
     private fun buildModeChips() {
         binding.modeGroup.removeAllViews()
         GameMode.values().forEach { mode ->
@@ -133,22 +143,10 @@ class GameCenterFragment : Fragment() {
     }
 
     private fun makeChip(text: String, selected: Boolean): TextView {
-        return TextView(requireContext()).apply {
+        return TextView(requireContext(), null, 0, R.style.Segment).apply {
             this.text = text
-            textSize = 13f
-            gravity = Gravity.CENTER
             isSelected = selected
-            minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
-            setPadding(0, (6 * dp).toInt(), 0, (6 * dp).toInt())
-            setBackgroundResource(
-                if (selected) R.drawable.bg_chip_selected else R.drawable.bg_pill
-            )
-            setTextColor(
-                ContextCompat.getColor(
-                    context,
-                    if (selected) R.color.accent else R.color.text_secondary
-                )
-            )
+            textSize = 14f
         }
     }
 
@@ -165,7 +163,8 @@ class GameCenterFragment : Fragment() {
                 setBackgroundResource(R.drawable.bg_card)
                 setPadding((16 * dp).toInt(), (14 * dp).toInt(), (16 * dp).toInt(), (14 * dp).toInt())
                 isClickable = true
-                alpha = if (unlocked) 1f else 0.55f
+                foreground = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.feedback)
+                isFocusable = true
             }
 
             val textCol = LinearLayout(requireContext()).apply {
@@ -185,7 +184,7 @@ class GameCenterFragment : Fragment() {
                     else -> "最佳 ${GameScoring.formatTime(best.bestTimeMs ?: 0L)}"
                 }
                 setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
-                textSize = 11f
+                textSize = 12f
                 setPadding(0, (5 * dp).toInt(), 0, 0)
             }
             textCol.addView(name)
@@ -197,6 +196,17 @@ class GameCenterFragment : Fragment() {
                 textSize = 16f
             }
 
+            val number = TextView(requireContext()).apply {
+                setTextAppearance(R.style.Text_Section)
+                gravity = Gravity.CENTER
+                setBackgroundResource(R.drawable.bg_profile_icon)
+                setTextColor(context.getColor(if (unlocked) R.color.accent else R.color.text_secondary))
+                if (unlocked) text = getString(R.string.game_level_no, level.index + 1)
+                else setCompoundDrawablesWithIntrinsicBounds(0, R.drawable.ic_lock, 0, 0)
+            }
+            card.addView(number, LinearLayout.LayoutParams((40 * dp).toInt(), (40 * dp).toInt()).apply {
+                marginEnd = (10 * dp).toInt()
+            })
             card.addView(textCol)
             card.addView(stars)
 

@@ -41,6 +41,7 @@ class GameRecordsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.btnBack.setOnClickListener { parentFragmentManager.popBackStack() }
 
+        filterMode = savedInstanceState?.getString("filter")?.let { GameMode.of(it) } ?: filterMode
         buildFilters()
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -51,6 +52,11 @@ class GameRecordsFragment : Fragment() {
                 }
             }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("filter", filterMode?.key)
+        super.onSaveInstanceState(outState)
     }
 
     private fun buildFilters() {
@@ -68,15 +74,12 @@ class GameRecordsFragment : Fragment() {
                 text = label
                 textSize = 13f
                 setPadding((16 * dp).toInt(), (8 * dp).toInt(), (16 * dp).toInt(), (8 * dp).toInt())
-                setBackgroundResource(
-                    if (selected) R.drawable.bg_chip_selected else R.drawable.bg_pill
-                )
-                setTextColor(
-                    ContextCompat.getColor(
-                        context,
-                        if (selected) R.color.accent else R.color.text_secondary
-                    )
-                )
+                isSelected = selected
+                gravity = Gravity.CENTER
+                minHeight = resources.getDimensionPixelSize(R.dimen.touch_target)
+                setBackgroundResource(R.drawable.bg_filter)
+                setTextColor(context.getColorStateList(R.color.label_tint))
+                foreground = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.drawable.feedback)
                 setOnClickListener {
                     filterMode = mode
                     buildFilters()
@@ -98,19 +101,20 @@ class GameRecordsFragment : Fragment() {
         val scores = allScores.filter { filterMode == null || it.mode == filterMode?.key }
 
         if (scores.isEmpty()) {
-            val emptyText = if (allScores.isEmpty()) {
-                "还没有对局记录，去玩一局吧"
-            } else {
-                "该模式下暂无记录"
+            val empty = com.example.liangyiliang.databinding.PanelStatusBinding.inflate(layoutInflater, container, false)
+            val none = allScores.isEmpty()
+            empty.stateTitle.setText(if (none) R.string.game_play_empty else R.string.game_filter_empty)
+            empty.stateIcon.setImageResource(R.drawable.ic_history)
+            empty.stateHint.setText(if (none) R.string.game_play_hint else R.string.game_filter_hint)
+            empty.stateButton.setText(if (none) R.string.game_back else R.string.game_change_filter)
+            empty.stateButton.setOnClickListener {
+                if (none) parentFragmentManager.popBackStack() else {
+                    filterMode = null
+                    buildFilters()
+                    render()
+                }
             }
-            val empty = TextView(requireContext()).apply {
-                text = emptyText
-                gravity = Gravity.CENTER
-                setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
-                textSize = 13f
-                setPadding(0, (80 * dp).toInt(), 0, 0)
-            }
-            container.addView(empty)
+            container.addView(empty.root, LinearLayout.LayoutParams(-1, -2))
             return
         }
 
@@ -157,7 +161,7 @@ class GameRecordsFragment : Fragment() {
             val time = TextView(requireContext()).apply {
                 text = dateFormat.format(Date(score.createdAt))
                 setTextColor(ContextCompat.getColor(context, R.color.text_tertiary))
-                textSize = 10f
+                textSize = 12f
                 setPadding(0, (7 * dp).toInt(), 0, 0)
             }
 
