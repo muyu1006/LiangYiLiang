@@ -477,6 +477,65 @@ class NavigationTest {
         }
     }
 
+    @Test fun lightHistoryShortcutSelectsLightWithoutStackingRoots() {
+        launch().use { scenario ->
+            scenario.onMain {
+                openModule(ModuleType.LIGHT)
+                supportFragmentManager.executePendingTransactions()
+                tap(R.id.btnHistory)
+                checkTab(R.id.navRecords)
+                assertTrue(findViewById<ViewGroup>(R.id.categories).getChildAt(Category.ENVIRONMENT.ordinal).isSelected)
+                assertTrue(findViewById<ViewGroup>(R.id.filterRow).getChildAt(1).isSelected)
+                back()
+                checkTab(R.id.navMeasure)
+            }
+        }
+    }
+
+    @Test fun gameModeAndDifficultySurviveRecreation() {
+        launch().use { scenario ->
+            scenario.onMain {
+                tap(R.id.navExplore)
+                tap(R.id.startGame)
+                findViewById<ViewGroup>(R.id.modeGroup).getChildAt(1).performClick()
+                findViewById<ViewGroup>(R.id.diffGroup).getChildAt(2).performClick()
+            }
+            scenario.recreate()
+            scenario.onMain {
+                checkPage(GameCenterFragment::class.java, 1)
+                assertTrue(findViewById<ViewGroup>(R.id.modeGroup).getChildAt(1).isSelected)
+                assertTrue(findViewById<ViewGroup>(R.id.diffGroup).getChildAt(2).isSelected)
+                back()
+                checkTab(R.id.navExplore)
+            }
+        }
+    }
+
+    @Test fun directionKeysAndPauseAreAccessibleInEveryMode() {
+        launch().use { scenario ->
+            scenario.onMain {
+                for (mode in GameMode.entries) {
+                    open(GameFragment.newInstance(0, mode, com.example.liangyiliang.game.AiDifficulty.NORMAL))
+                    supportFragmentManager.executePendingTransactions()
+                    val board = findViewById<com.example.liangyiliang.game.BalanceBallView>(R.id.ballView)
+                    board.startPlay()
+                    for (key in listOf(R.id.btnUp, R.id.btnDown, R.id.btnLeft, R.id.btnRight)) {
+                        val button = findViewById<View>(key)
+                        assertFalse(button.contentDescription.isNullOrEmpty())
+                        assertTrue(button.performClick())
+                        assertTrue(button.isSelected)
+                    }
+                    tap(R.id.tvMode)
+                    assertEquals(com.example.liangyiliang.game.BalanceBallView.Phase.PAUSED, board.currentPhase())
+                    tap(R.id.tvMode)
+                    assertEquals(com.example.liangyiliang.game.BalanceBallView.Phase.PLAYING, board.currentPhase())
+                    back()
+                    checkTab(R.id.navMeasure)
+                }
+            }
+        }
+    }
+
     // Room 异步加载，不能在 UI 线程等待。
     private fun ActivityScenario<MainActivity>.await(ready: (MainActivity) -> Boolean) {
         val end = SystemClock.elapsedRealtime() + 10000
