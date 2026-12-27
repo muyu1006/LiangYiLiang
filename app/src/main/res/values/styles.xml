@@ -2,6 +2,7 @@
 <resources>
 
     <style name="Theme.LiangYiLiang" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="materialAlertDialogTheme">@style/ToolDialog</item>
         <item name="colorPrimary">@color/accent</item>
         <item name="colorOnPrimary">@color/on_accent</item>
         <item name="colorSecondary">@color/secondary</item>
@@ -133,7 +134,19 @@
         <item name="android:textColor">@color/amber</item>
     </style>
 
+    <style name="ToolDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="shapeAppearanceOverlay">@style/DialogCorners</item>
+    </style>
+
+    <style name="DialogCorners" parent="">
+        <item name="cornerSize">@dimen/radius_panel</item>
+    </style>
+
     <style name="ToolCard" parent="">
+        <item name="android:stateListAnimator">@animator/tool_press</item>
         <item name="android:background">@drawable/bg_card</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:focusable">true</item>

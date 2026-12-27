@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout style="@style/Header">
         <ImageButton android:id="@+id/btnBack" style="@style/ActionIcon.Back" android:contentDescription="@string/action_back"/>
@@ -18,7 +18,7 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
                 android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card" android:paddingTop="30dp" android:paddingBottom="26dp">
                 <ImageView
-                    android:layout_width="62dp" android:layout_height="62dp" android:layout_gravity="center_horizontal" android:src="@drawable/ic_sun" android:tint="@color/amber" android:contentDescription="@null"/>
+                    android:layout_width="62dp" android:layout_height="62dp" android:layout_gravity="center_horizontal" android:src="@drawable/ic_sun" app:tint="@color/amber" android:contentDescription="@null"/>
                 <TextView android:id="@+id/tvLux" style="@style/Readout"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/placeholder_empty"/>

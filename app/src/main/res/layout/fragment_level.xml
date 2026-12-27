@@ -23,7 +23,7 @@
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/reading_waiting"/>
             </LinearLayout>
-            <LinearLayout style="@style/CardRow"
+            <LinearLayout style="@style/CardRow" android:baselineAligned="false"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
                 android:layout_marginTop="12dp">
                 <LinearLayout

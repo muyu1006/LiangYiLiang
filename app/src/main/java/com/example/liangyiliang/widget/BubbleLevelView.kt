@@ -6,7 +6,6 @@ import android.graphics.Paint
 import android.graphics.DashPathEffect
 import android.util.AttributeSet
 import android.view.View
-import androidx.core.content.ContextCompat
 import com.example.liangyiliang.R
 import kotlin.math.min
 import kotlin.math.sqrt

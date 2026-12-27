@@ -20,6 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -102,7 +103,11 @@ class MainActivity : AppCompatActivity() {
         val next = fm.findFragmentByTag(tab.name)
         fm.commitNow {
             setReorderingAllowed(true)
-            if (motionEnabled()) setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
+            // 同一帧内连续切换时，中间页尚未绘制，无需为其延迟销毁视图。
+            if (motionEnabled()) {
+                val exit = if (previous.view?.isLaidOut == true) R.anim.fade_out else 0
+                setCustomAnimations(R.anim.fade_in, exit)
+            }
             detach(previous)
             if (next == null) add(R.id.container, tab.create(), tab.name) else attach(next)
         }
@@ -179,7 +184,7 @@ class MainActivity : AppCompatActivity() {
                     WindowInsetsCompat.Type.ime()
             )
             // 底部只分配一次，根页的导航背景延伸到手势区。
-            root.setPadding(safe.left, safe.top, safe.right, if (binding.bottomNav.visibility == View.GONE) safe.bottom else 0)
+            root.setPadding(safe.left, safe.top, safe.right, if (binding.bottomNav.isGone) safe.bottom else 0)
             binding.bottomNav.updatePadding(bottom = safe.bottom)
             insets
         }

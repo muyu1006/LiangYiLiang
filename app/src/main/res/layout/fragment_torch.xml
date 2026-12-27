@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout style="@style/Header">
         <ImageButton android:id="@+id/btnBack" style="@style/ActionIcon.Back" android:contentDescription="@string/action_back"/>
@@ -16,7 +16,7 @@
                 android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card">
                 <ImageButton android:id="@+id/indicator"
                     android:layout_width="164dp" android:layout_height="164dp" android:layout_gravity="center"
-                    android:layout_marginTop="28dp" android:layout_marginBottom="28dp" android:background="@drawable/bg_power" android:foreground="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_power" android:tint="@color/power_icon" android:contentDescription="@string/torch_switch"/>
+                    android:layout_marginTop="28dp" android:layout_marginBottom="28dp" android:background="@drawable/bg_power" android:foreground="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_power" app:tint="@color/power_icon" android:contentDescription="@string/torch_switch"/>
                 <TextView android:id="@+id/tvState" style="@style/Text.Section"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/torch_state_off" android:gravity="center" android:layout_marginBottom="16dp"/>

@@ -1,23 +1,15 @@
 package com.example.liangyiliang.ui.decibel
 
-import android.Manifest
-import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
-import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentDecibelBinding
 import com.example.liangyiliang.domain.SoundLevel

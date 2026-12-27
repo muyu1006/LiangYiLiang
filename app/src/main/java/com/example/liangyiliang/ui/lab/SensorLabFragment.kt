@@ -11,7 +11,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
-import androidx.core.content.ContextCompat
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentSensorLabBinding
 import com.example.liangyiliang.databinding.ItemSensorRowBinding

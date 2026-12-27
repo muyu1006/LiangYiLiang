@@ -11,7 +11,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.ui.settings.editDeclination
 import com.example.liangyiliang.R
 import com.example.liangyiliang.data.RecordEntity

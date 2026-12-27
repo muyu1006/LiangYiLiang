@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.viewModels
@@ -14,7 +13,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.withResumed
-import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentEnvCheckBinding
 import com.example.liangyiliang.ui.BaseScreenFragment
@@ -108,7 +106,7 @@ class EnvCheckFragment : BaseScreenFragment() {
 
     private fun beginDetection() {
         val context = requireContext()
-        val hasMic = context.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
+        val hasMic = com.example.liangyiliang.sensor.DeviceSensors.hasMicrophone(context)
         val granted = ContextCompat.checkSelfPermission(
             context, Manifest.permission.RECORD_AUDIO
         ) == PackageManager.PERMISSION_GRANTED
@@ -181,7 +179,7 @@ class EnvCheckFragment : BaseScreenFragment() {
         val tint = requireContext().getColor(EnvironmentGrade.forScore(report.score).color)
         binding.scoreRing.show(report.score, tint, true)
         binding.tvScore.setTextColor(tint)
-        binding.tvScore.text = report.score.toString()
+        binding.tvScore.text = getString(R.string.game_stat_value, report.score)
         binding.tvGrade.text = report.gradeLabel
 
         binding.tvNoiseValue.text = report.avgDb?.let { "${Format.one(it)} dB" } ?: none

@@ -31,8 +31,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="20dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
             <TextView
                 android:layout_width="match_parent"
@@ -50,9 +50,9 @@
                 android:background="@drawable/bg_card"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:paddingStart="20dp"
+                android:paddingStart="16dp"
                 android:paddingTop="26dp"
-                android:paddingEnd="20dp"
+                android:paddingEnd="16dp"
                 android:paddingBottom="22dp">
 
                 <TextView
@@ -70,7 +70,7 @@
                     android:textSize="36sp" />
 
                 <SeekBar
-                    android:id="@+id/seek"
+                    android:id="@+id/seek" android:minHeight="48dp"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="22dp"

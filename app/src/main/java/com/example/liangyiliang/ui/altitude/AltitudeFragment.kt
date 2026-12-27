@@ -3,12 +3,10 @@ package com.example.liangyiliang.ui.altitude
 import android.hardware.SensorManager
 import android.os.Bundle
 import android.view.View
-import android.widget.Toast
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
