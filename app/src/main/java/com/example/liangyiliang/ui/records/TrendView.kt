@@ -28,6 +28,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private var values = emptyList<Double>()
     private var daily = false
     private var lastY = 0f
+    private val samples = Path()
     private val end get() = width - 7 * dp
 
     fun bind(summary: Summary) {
@@ -47,6 +48,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private fun rebuild() {
         stroke.rewind()
         shade.rewind()
+        samples.rewind()
         if (values.size < 2 || width == 0) return
         val low = if (daily) 0.0 else values.min()
         val high = values.max()
@@ -58,6 +60,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             // 水平切线保证相邻读数之间不产生额外峰值。
             if (index == 0) stroke.moveTo(x, y)
             else stroke.cubicTo(x - step / 2, lastY, x - step / 2, y, x, y)
+            if (index < values.lastIndex) samples.addCircle(x, y, 2.25f * dp, Path.Direction.CW)
             lastY = y
         }
         shade.set(stroke)
@@ -74,6 +77,8 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         }
         canvas.drawPath(shade, area)
         canvas.drawPath(stroke, line)
+        dot.color = mint
+        canvas.drawPath(samples, dot)
         dot.color = ColorUtils.setAlphaComponent(blue, 58)
         canvas.drawCircle(end, lastY, 7 * dp, dot)
         dot.color = blue

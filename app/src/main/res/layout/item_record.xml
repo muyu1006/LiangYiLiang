@@ -1,50 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    style="@style/ToolCard"
-    android:layout_marginBottom="@dimen/space_8"
-    android:gravity="center_vertical"
-    android:orientation="horizontal"
-    android:paddingStart="16dp"
-    android:paddingTop="14dp"
-    android:paddingEnd="12dp"
-    android:paddingBottom="14dp">
-
-    <View
-        android:id="@+id/dot"
-        android:layout_width="8dp"
-        android:layout_height="8dp" />
-
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="14dp"
-        android:layout_weight="1"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tvValue"
-            style="@style/Text.Value"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/tvMeta"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/text_tertiary"
-            android:textSize="12sp" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:foreground="?attr/selectableItemBackground"
+    android:paddingStart="10dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="10dp"
+    android:minHeight="64dp" android:focusable="true" android:baselineAligned="false">
+    <include android:id="@+id/icon" layout="@layout/record_icon"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1.22" android:layout_marginStart="10dp" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/Text.Card" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/time" style="@style/Text.Tag" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
     </LinearLayout>
-
-    <ImageView
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:contentDescription="@null"
-        android:src="@drawable/ic_chevron"
-        app:tint="@color/text_tertiary" />
-
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="6dp" android:gravity="end" android:orientation="vertical">
+        <TextView android:id="@+id/tvValue" style="@style/Text.Card" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:gravity="end" android:textStyle="bold"/>
+        <TextView android:id="@+id/status" style="@style/Text.Tag" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="2dp" android:gravity="end"
+            android:maxLines="2" android:ellipsize="end"/>
+    </LinearLayout>
 </LinearLayout>

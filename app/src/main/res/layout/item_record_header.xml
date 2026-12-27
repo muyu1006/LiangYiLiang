@@ -1,10 +1,44 @@
 <?xml version="1.0" encoding="utf-8"?>
-<TextView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/tvHeader"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:paddingStart="6dp"
-    android:paddingTop="18dp"
-    android:paddingEnd="6dp"
-    android:paddingBottom="8dp"
-    style="@style/Text.Label" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical">
+    <LinearLayout android:id="@+id/overview" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@drawable/bg_card" android:padding="14dp" android:orientation="vertical">
+        <LinearLayout style="@style/CardRow" android:gravity="center_vertical">
+            <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="@string/overview"/>
+            <TextView android:id="@+id/trendLabel" style="@style/Text.Tag" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:textColor="@color/accent" android:maxWidth="158dp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/summary" style="@style/Text.Card" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="6dp"/>
+        <TextView android:id="@+id/latest" style="@style/Text.Tag" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="2dp"/>
+        <com.example.liangyiliang.ui.records.TrendView android:id="@+id/trend"
+            android:layout_width="match_parent" android:layout_height="78dp" android:layout_marginTop="6dp"/>
+        <TextView android:id="@+id/insufficient" style="@style/Text.Tag" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:paddingTop="16dp" android:paddingBottom="8dp"
+            android:gravity="center"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/btnCompareLight" style="@style/ToolCard"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+        android:gravity="center_vertical" android:baselineAligned="false" android:orientation="horizontal">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView style="@style/Text.Card" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="@string/compare"/>
+            <TextView android:id="@+id/compareHint" style="@style/Text.Tag"
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageView android:layout_width="86dp" android:layout_height="32dp" android:layout_marginStart="8dp"
+            android:contentDescription="@null" android:src="@drawable/ic_compare_bars"/>
+        <ImageView android:layout_width="18dp" android:layout_height="18dp"
+            android:contentDescription="@null" android:src="@drawable/ic_chevron"/>
+    </LinearLayout>
+    <LinearLayout style="@style/CardRow" android:gravity="center_vertical" android:layout_marginTop="16dp"
+        android:layout_marginBottom="8dp">
+        <TextView style="@style/Text.Section" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:text="@string/history_title"/>
+        <TextView android:id="@+id/count" style="@style/Text.Tag" android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+</LinearLayout>

@@ -35,7 +35,7 @@
     <string name="saved">已保存到测量记录</string>
     <string name="deleted">已删除 %1$d 条记录</string>
     <string name="empty_records">还没有测量记录</string>
-    <string name="empty_records_hint">在任意模块点右上角保存，读数会留在这里</string>
+    <string name="empty_records_hint">在测量工具中保存读数或环境报告，回来查看变化。</string>
     <string name="permission_needed">需要录音权限</string>
     <string name="permission_needed_hint">分贝与频谱需要采集环境声音。音频只在设备内实时计算，不会保存也不会离开手机。</string>
     <string name="permission_grant">授予权限</string>
@@ -114,13 +114,10 @@
     <string name="nav_explore">探索</string>
     <string name="nav_records">记录</string>
     <string name="nav_profile">我的</string>
-    <string name="record_meta">%1$s · %2$s</string>
     <string name="explore_game_title">体感乐园 · 重力迷宫</string>
     <string name="explore_game_desc">%1$d 大关卡 · %2$s</string>
     <string name="explore_start">开始游戏</string>
-    <string name="records_filter_all">全部</string>
-    <string name="records_detail">记录详情</string>
-    <string name="records_extra">附加信息</string>
+    <string name="records_filter_all">不限类型</string>
 
     <!-- 设置 -->
     <string name="settings_title">设置</string>
@@ -355,4 +352,33 @@
     <string name="achievement_reward">+%1$d</string>
 
     <string name="hardware_detail">%1$s。%2$s</string>
+
+    <string name="history_lead">测量历史、数据对比与导出</string>
+    <string name="history_title">测量历史</string>
+    <string name="overview">数据概览</string>
+    <string name="compare">数据对比</string>
+    <string name="compare_ready">选择两条光照记录，查看照度差异</string>
+    <string name="compare_need">至少保存两条有效光照记录后可对比</string>
+    <string name="history_reset">清除筛选</string>
+    <string name="history_measure">去测量</string>
+    <string name="history_none">当前筛选下暂无记录</string>
+    <string name="history_no_match">试试其他分类，或清除筛选查看全部记录。</string>
+    <string name="history_export">数据导出（CSV）</string>
+    <string name="history_raw">查看原始信息</string>
+    <string name="trend_empty">有效记录不足两条，暂不绘制趋势</string>
+    <string name="daily_empty">近 7 天记录不足两条，暂不绘制趋势</string>
+
+    <string name="history_count">%1$d 条</string>
+    <string name="overview_total">共 %1$d 条　·　今日新增 %2$d 条</string>
+    <string name="overview_metric">%1$s  %2$d 条　·　最近 %3$s</string>
+    <string name="overview_last">最近测量　%1$s</string>
+    <string name="overview_week">近 7 天记录数</string>
+    <string name="overview_recent">近 %1$d 次 · %2$s</string>
+    <string name="overview_no_value">暂无有效读数</string>
+    <string name="overview_azimuth">方位角 · 最短转角</string>
+    <string name="history_raw_title">原始记录</string>
+
+    <string name="csv_all">全部记录（%1$d 条）</string>
+    <string name="csv_current">当前筛选 · %1$s（%2$d 条）</string>
+    <string name="csv_busy">正在导出，请稍候</string>
 </resources>

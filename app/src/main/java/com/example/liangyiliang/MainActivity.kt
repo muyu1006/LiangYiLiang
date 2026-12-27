@@ -213,6 +213,8 @@ class MainActivity : AppCompatActivity() {
         open(fragment)
     }
 
+    fun openMeasure() = selectTab(Tab.MEASURE)
+
     fun openRecords() = selectTab(Tab.RECORDS)
 
     fun openSettings() = selectTab(Tab.PROFILE)

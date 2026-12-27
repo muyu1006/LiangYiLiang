@@ -43,7 +43,7 @@ class SettingsFragment : BaseScreenFragment() {
         binding.rowCalibration.setOnClickListener { (requireActivity() as MainActivity).openCalibration() }
         binding.rowTheme.setOnClickListener { cycleTheme() }
         binding.rowDeclination.setOnClickListener { editDeclination() }
-        binding.rowExport.setOnClickListener { exportRecords { LiangApp.instance.records.loadAll() } }
+        binding.rowExport.setOnClickListener { requestCsv() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
