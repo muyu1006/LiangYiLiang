@@ -1,6 +1,5 @@
 package com.example.liangyiliang.ui.home
 
-import android.hardware.Sensor
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -22,7 +21,6 @@ import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.databinding.FragmentHomeBinding
 import com.example.liangyiliang.databinding.ItemFavoriteBinding
 import com.example.liangyiliang.databinding.ItemModuleCardBinding
-import com.example.liangyiliang.sensor.DeviceSensors
 import com.example.liangyiliang.ui.env.EnvironmentGrade
 import com.example.liangyiliang.ui.records.extraJson
 import com.example.liangyiliang.util.Format
@@ -39,13 +37,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         val b = FragmentHomeBinding.bind(view)
         val activity = requireActivity() as MainActivity
-        val items = ModuleCatalog.build(requireContext()).associateBy { it.type }
+        val hardware = ModuleCatalog.hardware(requireContext())
+        val items = ModuleCatalog.build(requireContext(), hardware).associateBy { it.type }
         b.btnSettings.setOnClickListener { activity.openSettings() }
         b.editFavorites.isEnabled = favorites != null
         b.editFavorites.setOnClickListener {
             favorites?.let { activity.open(FavoritesFragment.newInstance(it)) }
         }
-        buildSensorChips(b.sensorRow)
+        buildSensorChips(b.sensorRow, hardware)
         val env = items.getValue(ModuleType.ENV_CHECK)
         b.environmentCard.setOnClickListener { open(env) }
         fun populate(row: LinearLayout, vararg types: ModuleType) {
@@ -157,30 +156,17 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         if (!item.available) b.environmentCard.alpha = 0.65f
     }
 
-    private fun buildSensorChips(row: LinearLayout) {
+    private fun buildSensorChips(row: LinearLayout, chips: List<Hardware>) {
         val context = requireContext()
-        val chips = listOf(
-            R.string.sensor_mic to DeviceSensors.hasMicrophone(context),
-            R.string.lab_name_accel to DeviceSensors.hasAccelerometer(context),
-            R.string.lab_name_mag to DeviceSensors.hasMagnetometer(context),
-            R.string.lab_name_light to DeviceSensors.hasLight(context),
-            R.string.sensor_pressure to DeviceSensors.hasSensor(context, Sensor.TYPE_PRESSURE),
-            R.string.sensor_flash to DeviceSensors.hasFlash(context)
-        )
-        val accents = mapOf(
-            R.string.sensor_mic to R.color.accent, R.string.lab_name_accel to R.color.success,
-            R.string.lab_name_mag to R.color.secondary, R.string.lab_name_light to R.color.amber,
-            R.string.sensor_pressure to R.color.violet, R.string.sensor_flash to R.color.amber
-        )
         val small = resources.getDimensionPixelSize(R.dimen.space_4)
-        chips.forEach { (label, ok) ->
+        chips.forEach { (label, ok, color) ->
             val chip = TextView(context).apply {
                 setText(label)
                 setTextAppearance(R.style.Text_Tag)
                 setBackgroundResource(R.drawable.bg_pill)
                 if (!ok) setTextColor(context.getColor(R.color.text_tertiary))
                 setCompoundDrawablesRelativeWithIntrinsicBounds(if (ok) R.drawable.dot_ok else R.drawable.dot_off, 0, 0, 0)
-                if (ok) compoundDrawablesRelative[0].mutate().setTint(context.getColor(accents.getValue(label)))
+                if (ok) compoundDrawablesRelative[0].mutate().setTint(context.getColor(color))
                 compoundDrawablePadding = small
                 setPadding(gap, small, gap, small)
                 contentDescription = getString(if (ok) R.string.hardware_present else R.string.hardware_absent, text)

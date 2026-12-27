@@ -31,16 +31,34 @@ data class ModuleItem(
     val reason: String?
 )
 
+data class Hardware(val label: Int, val supported: Boolean, val color: Int, val icon: Int,
+    val tools: String, val permission: String? = null)
+
 object ModuleCatalog {
 
-    fun build(context: Context): List<ModuleItem> {
-        val mic = DeviceSensors.hasMicrophone(context)
-        val accel = DeviceSensors.hasSensor(context, Sensor.TYPE_ACCELEROMETER)
-        val mag = DeviceSensors.hasSensor(context, Sensor.TYPE_MAGNETIC_FIELD)
-        val light = DeviceSensors.hasSensor(context, Sensor.TYPE_LIGHT)
-        val pressure = DeviceSensors.hasSensor(context, Sensor.TYPE_PRESSURE)
-        val flash = DeviceSensors.hasFlash(context)
+    fun hardware(context: Context): List<Hardware> = listOf(
+        Hardware(R.string.sensor_mic, DeviceSensors.hasMicrophone(context), R.color.accent, R.drawable.ic_mic,
+            "分贝仪、频谱分析、环境检测", android.Manifest.permission.RECORD_AUDIO),
+        Hardware(R.string.lab_name_accel, DeviceSensors.hasAccelerometer(context), R.color.success, R.drawable.ic_motion,
+            "水平仪、指南针、体感游戏"),
+        Hardware(R.string.lab_name_mag, DeviceSensors.hasMagnetometer(context), R.color.secondary, R.drawable.ic_declination,
+            "指南针"),
+        Hardware(R.string.lab_name_light, DeviceSensors.hasLight(context), R.color.amber, R.drawable.ic_sun,
+            "光照计、环境检测"),
+        Hardware(R.string.sensor_pressure, DeviceSensors.hasSensor(context, Sensor.TYPE_PRESSURE), R.color.violet,
+            R.drawable.ic_pressure, "海拔仪"),
+        Hardware(R.string.sensor_flash, DeviceSensors.hasFlash(context), R.color.amber, R.drawable.ic_flash,
+            "手电筒", android.Manifest.permission.CAMERA)
+    )
 
+    fun build(context: Context, hardware: List<Hardware> = hardware(context)): List<ModuleItem> {
+        fun supports(label: Int) = hardware.any { it.label == label && it.supported }
+        val mic = supports(R.string.sensor_mic)
+        val accel = supports(R.string.lab_name_accel)
+        val mag = supports(R.string.lab_name_mag)
+        val light = supports(R.string.lab_name_light)
+        val pressure = supports(R.string.sensor_pressure)
+        val flash = supports(R.string.sensor_flash)
         val envAvailable = mic || light
 
         return listOf(

@@ -55,6 +55,10 @@ class PrefsRepository(private val context: Context) {
         context.settingsStore.edit { it[Keys.THEME] = value }
     }
 
+    suspend fun clearDeclination() {
+        context.settingsStore.edit { it.remove(Keys.DECLINATION) }
+    }
+
     suspend fun setDeclination(value: Float) {
         context.settingsStore.edit { it[Keys.DECLINATION] = value.coerceIn(-30f, 30f) }
     }
