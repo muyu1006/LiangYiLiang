@@ -47,8 +47,9 @@ class LevelViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun start() {
+    fun start(): Boolean {
         hub.start(listener, intArrayOf(Sensor.TYPE_ACCELEROMETER), SensorManager.SENSOR_DELAY_GAME)
+        return hub.registeredCount == 1
     }
 
     fun stop() {

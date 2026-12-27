@@ -3,6 +3,7 @@ package com.example.liangyiliang.ui.level
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.os.Bundle
+import com.example.liangyiliang.sensor.DeviceSensors
 import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
@@ -55,7 +56,7 @@ class LevelFragment : BaseScreenFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.start()
+        startSensor(if (DeviceSensors.hasAccelerometer(requireContext())) null else R.string.unavailable_accel, viewModel::start)
     }
 
     override fun onPause() {
@@ -65,6 +66,13 @@ class LevelFragment : BaseScreenFragment() {
 
     private fun render(state: LevelViewModel.UiState) {
         binding.btnSaveReading.isEnabled = state.ready
+        binding.bubble.visibility = if (state.ready) View.VISIBLE else View.INVISIBLE
+        if (!state.ready) {
+            binding.tvX.setText(R.string.placeholder_empty)
+            binding.tvY.setText(R.string.placeholder_empty)
+            binding.tvStatus.setText(R.string.reading_waiting)
+            return
+        }
         binding.bubble.setTilt(state.tiltX, state.tiltY, state.leveled)
         binding.tvX.text = getString(R.string.reading_angle, Format.one(state.tiltX))
         binding.tvY.text = getString(R.string.reading_angle, Format.one(state.tiltY))
@@ -111,10 +119,7 @@ class LevelFragment : BaseScreenFragment() {
             unit = RecordType.TILT.unit,
             extra = extra
         )
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(record)
-            Toast.makeText(requireContext(), getString(R.string.saved), Toast.LENGTH_SHORT).show()
-        }
+        saveReading(record)
     }
 
     override fun onDestroyView() {

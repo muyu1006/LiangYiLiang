@@ -33,12 +33,19 @@ class BubbleLevelView @JvmOverloads constructor(
     private val dashed = DashPathEffect(floatArrayOf(6f, 8f), 0f)
 
     fun setTilt(x: Float, y: Float, isLeveled: Boolean) {
+        if (x == tiltX && y == tiltY && leveled == isLeveled) return
         tiltX = x
         tiltY = y
         leveled = isLeveled
         invalidate()
     }
 
+    private val toneSurface = context.getColor(R.color.surface)
+    private val toneDivider = context.getColor(R.color.divider)
+    private val toneAccent = context.getColor(R.color.accent)
+    private val toneAmber = context.getColor(R.color.amber)
+    private val toneSurfaceAlt = context.getColor(R.color.surface_alt)
+    private val toneTextTertiary = context.getColor(R.color.text_tertiary)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
@@ -47,12 +54,12 @@ class BubbleLevelView @JvmOverloads constructor(
         val radius = min(width, height) / 2f - 22f * density
         if (radius <= 0f) return
 
-        val surface = ContextCompat.getColor(context, R.color.surface)
-        val divider = ContextCompat.getColor(context, R.color.divider)
-        val accent = ContextCompat.getColor(context, R.color.accent)
-        val amber = ContextCompat.getColor(context, R.color.amber)
+        val surface = toneSurface
+        val divider = toneDivider
+        val accent = toneAccent
+        val amber = toneAmber
 
-        fillPaint.color = surface
+        fillPaint.color = toneSurfaceAlt
         canvas.drawCircle(cx, cy, radius, fillPaint)
 
         circlePaint.color = divider
@@ -65,6 +72,16 @@ class BubbleLevelView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, radius * 0.33f, circlePaint)
         circlePaint.pathEffect = null
 
+        for (i in 0 until 60) {
+            val rad = Math.toRadians(i * 6.0)
+            val vx = kotlin.math.cos(rad).toFloat()
+            val vy = kotlin.math.sin(rad).toFloat()
+            val inset = (if (i % 5 == 0) 10 else 5) * density
+            crossPaint.color = if (i % 5 == 0) accent else toneTextTertiary
+            crossPaint.strokeWidth = density
+            canvas.drawLine(cx + vx * (radius - inset), cy + vy * (radius - inset),
+                cx + vx * radius, cy + vy * radius, crossPaint)
+        }
         // 四向刻度
         crossPaint.color = divider
         crossPaint.strokeWidth = 1.6f * density
@@ -94,6 +111,9 @@ class BubbleLevelView @JvmOverloads constructor(
         val bubbleColor = if (leveled) amber else accent
         fillPaint.color = (bubbleColor and 0x00FFFFFF) or 0x33000000
         canvas.drawCircle(bx, by, 20f * density, fillPaint)
+        circlePaint.color = bubbleColor
+        circlePaint.strokeWidth = 1.4f * density
+        canvas.drawCircle(bx, by, 19f * density, circlePaint)
         bubblePaint.color = bubbleColor
         canvas.drawCircle(bx, by, 13f * density, bubblePaint)
         fillPaint.color = (surface and 0x00FFFFFF) or 0xCC000000.toInt()

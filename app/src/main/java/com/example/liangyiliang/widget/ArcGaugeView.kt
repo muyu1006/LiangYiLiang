@@ -35,6 +35,11 @@ class ArcGaugeView @JvmOverloads constructor(
             invalidate()
         }
 
+    private val label = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = resources.displayMetrics.density * 12f
+        color = context.getColor(R.color.text_secondary)
+        textAlign = Paint.Align.CENTER
+    }
     private val zoneRect = RectF()
     private var current = 20f
     private var zones: List<Zone> = emptyList()
@@ -67,7 +72,9 @@ class ArcGaugeView @JvmOverloads constructor(
     }
 
     fun setValue(value: Float) {
-        current = value.coerceIn(minValue, maxValue)
+        val next = value.coerceIn(minValue, maxValue)
+        if (current == next) return
+        current = next
         invalidate()
     }
 
@@ -76,18 +83,22 @@ class ArcGaugeView @JvmOverloads constructor(
         invalidate()
     }
 
+    private val toneTrack = context.getColor(R.color.track)
+    private val toneAccent = context.getColor(R.color.accent)
+    private val toneTextTertiary = context.getColor(R.color.text_tertiary)
+    private val toneSurface = context.getColor(R.color.surface)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
         val cx = width / 2f
         val cy = height * 0.54f
-        val radius = min(width / 2f - 26f * density, height * 0.46f)
+        val radius = min(width / 2f - 26f * density, height * 0.45f)
         if (radius <= 0f) return
 
         rect.set(cx - radius, cy - radius, cx + radius, cy + radius)
-        trackPaint.color = ContextCompat.getColor(context, R.color.track)
-        progressPaint.color = ContextCompat.getColor(context, R.color.accent)
-        tickPaint.color = ContextCompat.getColor(context, R.color.text_tertiary)
+        trackPaint.color = toneTrack
+        progressPaint.color = toneAccent
+        tickPaint.color = toneTextTertiary
 
         canvas.drawArc(rect, START_ANGLE, SWEEP_ANGLE, false, trackPaint)
 
@@ -96,8 +107,11 @@ class ArcGaugeView @JvmOverloads constructor(
             cx - radius - 14f * density, cy - radius - 14f * density,
             cx + radius + 14f * density, cy + radius + 14f * density
         )
+        canvas.drawText("20", cx - radius * .86f, cy + radius * .75f, label)
+        canvas.drawText("110", cx + radius * .86f, cy + radius * .75f, label)
         val range = maxValue - minValue
         zones.forEach { zone ->
+            if (current >= zone.from) progressPaint.color = zone.color
             val from = ((zone.from - minValue) / range).coerceIn(0f, 1f)
             val to = ((zone.to - minValue) / range).coerceIn(0f, 1f)
             if (to > from) {
@@ -134,10 +148,14 @@ class ArcGaugeView @JvmOverloads constructor(
             val angle = Math.toRadians((START_ANGLE + SWEEP_ANGLE * fraction).toDouble())
             val kx = cx + radius * cos(angle).toFloat()
             val ky = cy + radius * sin(angle).toFloat()
-            knobPaint.color = ContextCompat.getColor(context, R.color.surface)
+            knobPaint.color = toneSurface
             canvas.drawCircle(kx, ky, 7f * density, knobPaint)
-            knobPaint.color = ContextCompat.getColor(context, R.color.accent)
+            knobPaint.color = progressPaint.color
             canvas.drawCircle(kx, ky, 4.2f * density, knobPaint)
+            tickPaint.color = progressPaint.color
+            tickPaint.strokeWidth = 2.5f * density
+            canvas.drawLine(cx + (kx - cx) * .72f, cy + (ky - cy) * .72f,
+                cx + (kx - cx) * .89f, cy + (ky - cy) * .89f, tickPaint)
         }
     }
 

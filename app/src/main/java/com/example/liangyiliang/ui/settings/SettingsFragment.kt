@@ -49,7 +49,7 @@ class SettingsFragment : BaseScreenFragment(R.layout.fragment_settings) {
         b.device.setOnClickListener { info(R.string.profile_device, device.describe(host)) }
 
         b.rowCalibration.setup(R.string.profile_calibrate, R.drawable.ic_target) { host.openCalibration() }
-        b.rowDeclination.setup(R.string.settings_declination, R.drawable.ic_declination, R.color.secondary) { editDeclination() }
+        b.rowDeclination.setup(R.string.settings_declination, R.drawable.ic_declination, R.color.secondary) { popup = editDeclination(declination) }
         b.rowHardware.setup(R.string.profile_hardware, R.drawable.ic_shield) { hardware(device) }
         b.rowTheme.setup(R.string.settings_theme, R.drawable.ic_theme, R.color.violet) { chooseTheme() }
         b.rowData.setup(R.string.profile_data, R.drawable.ic_data, R.color.secondary) {
@@ -160,42 +160,43 @@ class SettingsFragment : BaseScreenFragment(R.layout.fragment_settings) {
             }.setNegativeButton(android.R.string.cancel, null).show()
     }
 
-    private fun editDeclination() {
-        val input = EditText(requireContext()).apply {
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
-            hint = getString(R.string.profile_magnetic)
-            setBackgroundResource(R.drawable.bg_input)
-            val spacing = resources.getDimensionPixelSize(R.dimen.space_12)
-            setPadding(spacing, spacing, spacing, spacing)
-            declination?.let { text.append(it.toString()) }
-            selectAll()
-        }
-        val container = LinearLayout(requireContext()).apply {
-            val pad = resources.getDimensionPixelSize(R.dimen.space_20)
-            setPadding(pad, pad / 2, pad, 0)
-            addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
-        }
-        val editor = dialog(R.string.settings_declination).setMessage(R.string.declination_lead)
-            .setView(container)
-            .setNeutralButton(R.string.profile_magnetic) { _, _ ->
-                requireActivity().lifecycleScope.launch { prefs.clearDeclination() }
-            }
-            .setPositiveButton(android.R.string.ok, null)
-            .setNegativeButton(android.R.string.cancel, null).show()
-        popup = editor
-        editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val value = input.text.toString().trim().replace(',', '.').toFloatOrNull()
-            if (value == null || value !in -30f..30f) input.error = getString(R.string.profile_invalid)
-            else {
-                requireActivity().lifecycleScope.launch { prefs.setDeclination(value) }
-                editor.dismiss()
-            }
-        }
-    }
-
     override fun onDestroyView() {
         popup?.dismiss()
         popup = null
         super.onDestroyView()
     }
+}
+
+internal fun androidx.fragment.app.Fragment.editDeclination(declination: Float?): AlertDialog {
+    val prefs = LiangApp.instance.prefs
+    val input = EditText(requireContext()).apply {
+        inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL or InputType.TYPE_NUMBER_FLAG_SIGNED
+        hint = getString(R.string.profile_magnetic)
+        setBackgroundResource(R.drawable.bg_input)
+        val spacing = resources.getDimensionPixelSize(R.dimen.space_12)
+        setPadding(spacing, spacing, spacing, spacing)
+        declination?.let { text.append(it.toString()) }
+        selectAll()
+    }
+    val container = LinearLayout(requireContext()).apply {
+        val pad = resources.getDimensionPixelSize(R.dimen.space_20)
+        setPadding(pad, pad / 2, pad, 0)
+        addView(input, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT))
+    }
+    val editor = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.settings_declination).setMessage(R.string.declination_lead)
+        .setView(container)
+        .setNeutralButton(R.string.profile_magnetic) { _, _ ->
+            requireActivity().lifecycleScope.launch { prefs.clearDeclination() }
+        }
+        .setPositiveButton(android.R.string.ok, null)
+        .setNegativeButton(android.R.string.cancel, null).show()
+    editor.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        val value = input.text.toString().trim().replace(',', '.').toFloatOrNull()
+        if (value == null || value !in -30f..30f) input.error = getString(R.string.profile_invalid)
+        else {
+            requireActivity().lifecycleScope.launch { prefs.setDeclination(value) }
+            editor.dismiss()
+        }
+    }
+    return editor
 }

@@ -38,6 +38,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,6 +61,9 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         selection.value = HistoryFilter(category, type)
     }
 
+    private val reload = MutableStateFlow(0)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentRecordsBinding.bind(view)
         val b = binding
@@ -77,13 +82,27 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         attachSwipeToDelete()
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                combine(LiangApp.instance.records.all, selection, localDays()) { records, filter, now ->
+                val recordsFlow = reload.flatMapLatest {
+                    LiangApp.instance.records.all.catch { error ->
+                        if (error !is android.database.SQLException) throw error
+                        current = null
+                        b.btnAction.isEnabled = false
+                        b.exportCsv.isVisible = false
+                        b.list.isVisible = false
+                        status(R.string.status_data, R.string.status_load_hint, R.drawable.ic_data, R.string.retry_load) {
+                            reload.value++
+                        }
+                    }
+                }
+                combine(recordsFlow, selection, localDays()) { records, filter, now ->
                     withContext(Dispatchers.Default) {
                         val history = History.build(records, filter, now)
                         history to history.rows()
                     }
                 }.collect { (history, rows) ->
                     if (history.filter != selection.value) return@collect
+                    b.statePanel.root.isGone = true
+                    b.list.isVisible = true
                     val changed = current?.filter?.let { it != history.filter } ?: false
                     current = history
                     b.exportCsv.isVisible = history.all.isNotEmpty()
@@ -154,6 +173,11 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         (listOf(null) + filter.category.types).forEachIndexed { index, type ->
             binding.filterRow.getChildAt(index).isSelected = type == filter.type
         }
+    }
+
+    fun showLight() {
+        select(HistoryFilter(Category.ENVIRONMENT, RecordType.LUX))
+        binding.list.scrollToPosition(0)
     }
 
     private fun select(next: HistoryFilter) {

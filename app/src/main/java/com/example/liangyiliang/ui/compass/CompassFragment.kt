@@ -1,6 +1,7 @@
 package com.example.liangyiliang.ui.compass
 
 import android.os.Bundle
+import com.example.liangyiliang.sensor.DeviceSensors
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -11,7 +12,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.liangyiliang.LiangApp
-import com.example.liangyiliang.MainActivity
+import com.example.liangyiliang.ui.settings.editDeclination
 import com.example.liangyiliang.R
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
@@ -23,6 +24,7 @@ import org.json.JSONObject
 
 class CompassFragment : BaseScreenFragment() {
 
+    private var editor: androidx.appcompat.app.AlertDialog? = null
     private var _binding: FragmentCompassBinding? = null
     private val binding get() = _binding!!
 
@@ -40,7 +42,7 @@ class CompassFragment : BaseScreenFragment() {
         setTitle(getString(R.string.module_compass))
 
         binding.tvDeclination.setOnClickListener {
-            (requireActivity() as MainActivity).openSettings()
+            if (editor?.isShowing != true) editor = editDeclination(viewModel.state.value.declination)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -52,7 +54,11 @@ class CompassFragment : BaseScreenFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.start()
+        startSensor(when {
+            !DeviceSensors.hasAccelerometer(requireContext()) -> R.string.unavailable_accel
+            !DeviceSensors.hasMagnetometer(requireContext()) -> R.string.unavailable_mag
+            else -> null
+        }, viewModel::start)
     }
 
     override fun onPause() {
@@ -62,6 +68,7 @@ class CompassFragment : BaseScreenFragment() {
 
     private fun render(state: CompassViewModel.UiState) {
         binding.btnSaveReading.isEnabled = state.ready
+        binding.dial.visibility = if (state.ready) View.VISIBLE else View.INVISIBLE
         binding.dial.setAzimuth(state.azimuth)
         binding.tvAzimuth.text = if (state.ready) "${Format.zero(state.azimuth)}°" else "--°"
         binding.tvDirection.text = if (state.ready) state.direction else ""
@@ -91,13 +98,12 @@ class CompassFragment : BaseScreenFragment() {
             unit = RecordType.AZIMUTH.unit,
             extra = extra
         )
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(record)
-            Toast.makeText(requireContext(), getString(R.string.saved), Toast.LENGTH_SHORT).show()
-        }
+        saveReading(record)
     }
 
     override fun onDestroyView() {
+        editor?.dismiss()
+        editor = null
         super.onDestroyView()
         _binding = null
     }

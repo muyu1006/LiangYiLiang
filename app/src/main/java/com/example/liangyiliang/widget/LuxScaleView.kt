@@ -33,10 +33,12 @@ class LuxScaleView @JvmOverloads constructor(
     private val rect = RectF()
 
     fun setLux(value: Float) {
+        if (lux == value) return
         lux = value
         invalidate()
     }
 
+    private val labels = arrayOf("1", "10", "100", "1k", "10k", "100k")
     private val marks = floatArrayOf(1f, 10f, 100f, 1000f, 10000f, 100000f)
     private val marker = android.graphics.Path()
 
@@ -53,9 +55,14 @@ class LuxScaleView @JvmOverloads constructor(
             floatArrayOf(0f, 0.25f, 0.5f, 0.75f, 1f),
             Shader.TileMode.CLAMP
         )
-        fillPaint.alpha = 70
+        fillPaint.alpha = 150
     }
 
+    private val toneTrack = context.getColor(R.color.track)
+    private val toneAccent = context.getColor(R.color.accent)
+    private val toneDivider = context.getColor(R.color.divider)
+    private val toneTextTertiary = context.getColor(R.color.text_tertiary)
+    private val toneSurface = context.getColor(R.color.surface)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
@@ -67,21 +74,21 @@ class LuxScaleView @JvmOverloads constructor(
 
         rect.set(padH, trackTop, w - padH, trackTop + trackHeight)
 
-        trackPaint.color = ContextCompat.getColor(context, R.color.track)
+        trackPaint.color = toneTrack
         canvas.drawRoundRect(rect, trackHeight / 2f, trackHeight / 2f, trackPaint)
 
-        val accent = ContextCompat.getColor(context, R.color.accent)
+        val accent = toneAccent
         canvas.drawRoundRect(rect, trackHeight / 2f, trackHeight / 2f, fillPaint)
 
         // 刻度
-        tickPaint.color = ContextCompat.getColor(context, R.color.divider)
+        tickPaint.color = toneDivider
         tickPaint.strokeWidth = 1.2f * density
-        textPaint.color = ContextCompat.getColor(context, R.color.text_tertiary)
-        textPaint.textSize = 9f * density
-        marks.forEach { mark ->
+        textPaint.color = toneTextTertiary
+        textPaint.textSize = 11f * density
+        marks.forEachIndexed { index, mark ->
             val x = xFor(mark, padH, w - padH)
             canvas.drawLine(x, trackTop + trackHeight + 2f * density, x, trackTop + trackHeight + 7f * density, tickPaint)
-            canvas.drawText(labelOf(mark), x, trackTop + trackHeight + 18f * density, textPaint)
+            canvas.drawText(labels[index], x, trackTop + trackHeight + 18f * density, textPaint)
         }
 
         // 当前值
@@ -89,7 +96,7 @@ class LuxScaleView @JvmOverloads constructor(
             val x = xFor(lux, padH, w - padH)
             markerPaint.color = accent
             canvas.drawCircle(x, trackTop + trackHeight / 2f, 7f * density, markerPaint)
-            markerPaint.color = ContextCompat.getColor(context, R.color.surface)
+            markerPaint.color = toneSurface
             canvas.drawCircle(x, trackTop + trackHeight / 2f, 3.4f * density, markerPaint)
 
             marker.reset()
@@ -109,8 +116,4 @@ class LuxScaleView @JvmOverloads constructor(
         return left + (right - left) * ratio
     }
 
-    private fun labelOf(value: Float): String = when {
-        value >= 1000f -> "${(value / 1000f).toInt()}k"
-        else -> value.toInt().toString()
-    }
 }

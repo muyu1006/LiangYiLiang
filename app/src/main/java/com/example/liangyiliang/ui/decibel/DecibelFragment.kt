@@ -21,26 +21,17 @@ import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentDecibelBinding
 import com.example.liangyiliang.domain.SoundLevel
-import com.example.liangyiliang.ui.BaseScreenFragment
+import com.example.liangyiliang.ui.MicrophoneScreen
 import com.example.liangyiliang.util.Format
 import com.example.liangyiliang.widget.ArcGaugeView
 import kotlinx.coroutines.launch
 
-class DecibelFragment : BaseScreenFragment() {
+class DecibelFragment : MicrophoneScreen() {
 
     private var _binding: FragmentDecibelBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: DecibelViewModel by viewModels()
-    private var askedPermission = false
-    private var pausedByUser = false
-
-    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (_binding != null && isResumed) {
-            if (granted) startMeasuring() else showPermissionPanel()
-        }
-    }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentDecibelBinding.inflate(inflater, container, false)
         return binding.root
@@ -55,16 +46,19 @@ class DecibelFragment : BaseScreenFragment() {
         binding.gauge.setZones(
             listOf(
                 ArcGaugeView.Zone(20f, 65f, ContextCompat.getColor(requireContext(), R.color.accent)),
-                ArcGaugeView.Zone(65f, 85f, ContextCompat.getColor(requireContext(), R.color.amber)),
+                ArcGaugeView.Zone(65f, 75f, ContextCompat.getColor(requireContext(), R.color.amber)),
+                ArcGaugeView.Zone(75f, 85f, ContextCompat.getColor(requireContext(), R.color.orange)),
                 ArcGaugeView.Zone(85f, 110f, ContextCompat.getColor(requireContext(), R.color.danger))
             )
         )
 
+        binding.btnReset.setOnClickListener { viewModel.reset() }
+        binding.tvOffset.setOnClickListener { (requireActivity() as com.example.liangyiliang.MainActivity).openCalibration() }
         binding.btnToggle.setOnClickListener {
             pausedByUser = viewModel.state.value.running
-            if (pausedByUser) viewModel.pause() else startMeasuring()
+            if (pausedByUser) viewModel.pause() else onAuthorized()
         }
-        binding.stateButton.setOnClickListener { onStateButton() }
+
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -73,62 +67,25 @@ class DecibelFragment : BaseScreenFragment() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (hasPermission()) {
-            startMeasuring()
-        } else {
-            showPermissionPanel()
-            if (!askedPermission) {
-                askedPermission = true
-                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-            }
-        }
-    }
+    override fun startAudio() = viewModel.start()
 
     override fun onPause() {
         viewModel.pause()
         super.onPause()
     }
 
-    private fun hasPermission(): Boolean =
-        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-    private fun startMeasuring() {
-        askedPermission = true
-        binding.statePanel.isVisible = false
-        binding.contentGroup.isVisible = true
-        if (!pausedByUser) viewModel.start()
-    }
-
-    private fun showPermissionPanel() {
-        val permanentlyDenied = askedPermission && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
-        binding.contentGroup.isVisible = false
-        binding.statePanel.isVisible = true
-        binding.stateTitle.text = getString(R.string.permission_needed)
-        binding.stateHint.text = getString(R.string.permission_needed_hint)
-        binding.stateButton.text = getString(
-            if (permanentlyDenied) R.string.permission_go_settings else R.string.permission_grant
-        )
-    }
-
-    private fun onStateButton() {
-        if (hasPermission()) {
-            startMeasuring()
-        } else if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        } else {
-            openAppSettings()
-        }
-    }
-
-    private fun openAppSettings() {
-        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", requireContext().packageName, null))
-        runCatching { startActivity(intent) }
-    }
-
     private fun render(state: DecibelViewModel.UiState) {
+        if (state.failed) {
+            audioFailure()
+            return
+        }
+        binding.tvLive.setText(when {
+            !state.running -> R.string.sound_paused
+            !state.hasSample -> R.string.reading_waiting
+            else -> R.string.sound_live
+        })
         binding.btnSaveReading.isEnabled = state.hasSample
+        binding.tvOffset.text = getString(R.string.sound_offset, state.offset)
         binding.gauge.setValue(state.db)
         binding.waveform.submit(state.history, state.head, SoundLevel.normalize(state.peak))
 
@@ -165,10 +122,7 @@ class DecibelFragment : BaseScreenFragment() {
 
     private fun saveRecord() {
         val record = viewModel.snapshot() ?: return
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(record)
-            Toast.makeText(requireContext(), getString(R.string.saved), Toast.LENGTH_SHORT).show()
-        }
+        saveReading(record)
     }
 
     override fun onDestroyView() {

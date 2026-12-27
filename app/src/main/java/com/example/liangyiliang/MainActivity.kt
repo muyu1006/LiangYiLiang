@@ -11,7 +11,11 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
-import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -98,6 +102,7 @@ class MainActivity : AppCompatActivity() {
         val next = fm.findFragmentByTag(tab.name)
         fm.commitNow {
             setReorderingAllowed(true)
+            if (motionEnabled()) setCustomAnimations(R.anim.fade_in, R.anim.fade_out)
             detach(previous)
             if (next == null) add(R.id.container, tab.create(), tab.name) else attach(next)
         }
@@ -121,7 +126,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showLastCrashDialog() {
-        val report = CrashReporter.lastCrash(this) ?: return
+        lifecycleScope.launch {
+            val report = withContext(Dispatchers.IO) { CrashReporter.lastCrash(applicationContext) }
+            if (report != null && !isFinishing) displayCrash(report)
+        }
+    }
+
+    private fun displayCrash(report: String) {
         val density = resources.displayMetrics.density
         val scrollView = ScrollView(this).apply {
             val pad = (20 * density).toInt()
@@ -129,12 +140,12 @@ class MainActivity : AppCompatActivity() {
         }
         val textView = TextView(this).apply {
             text = report
-            textSize = 11f
+            textSize = 13f
             setTextIsSelectable(true)
         }
         scrollView.addView(textView)
 
-        AlertDialog.Builder(this)
+        MaterialAlertDialogBuilder(this)
             .setTitle("检测到上次闪退")
             .setView(scrollView)
             .setCancelable(false)
@@ -142,9 +153,9 @@ class MainActivity : AppCompatActivity() {
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 clipboard?.setPrimaryClip(ClipData.newPlainText("crash log", report))
                 Toast.makeText(this, "日志已复制，发给开发者即可", Toast.LENGTH_LONG).show()
-                CrashReporter.clear(this)
+                lifecycleScope.launch(Dispatchers.IO) { CrashReporter.clear(applicationContext) }
             }
-            .setNegativeButton("关闭") { _, _ -> CrashReporter.clear(this) }
+            .setNegativeButton("关闭") { _, _ -> lifecycleScope.launch(Dispatchers.IO) { CrashReporter.clear(applicationContext) } }
             .show()
     }
 
@@ -187,7 +198,7 @@ class MainActivity : AppCompatActivity() {
         openingDetail = true
         fm.commit {
             setReorderingAllowed(true)
-            setCustomAnimations(
+            if (motionEnabled()) setCustomAnimations(
                 R.anim.slide_in_right,
                 R.anim.fade_out,
                 R.anim.fade_in,
@@ -211,6 +222,20 @@ class MainActivity : AppCompatActivity() {
             ModuleType.SENSOR_LAB -> SensorLabFragment()
         }
         open(fragment)
+    }
+
+    private fun motionEnabled() = android.provider.Settings.Global.getFloat(
+        contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+    ) > 0f && android.provider.Settings.Global.getFloat(
+        contentResolver, android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, 1f
+    ) > 0f
+
+    fun showHistoryFromTool() {
+        val fm = supportFragmentManager
+        if (!fm.isStateSaved && !openingDetail && fm.popBackStackImmediate()) {
+            openRecords()
+            (fm.findFragmentById(R.id.container) as? RecordsFragment)?.showLight()
+        }
     }
 
     fun openMeasure() = selectTab(Tab.MEASURE)

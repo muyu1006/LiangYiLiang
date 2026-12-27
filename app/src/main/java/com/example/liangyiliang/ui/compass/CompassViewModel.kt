@@ -93,12 +93,13 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun start() {
+    fun start(): Boolean {
         hub.start(
             listener,
             intArrayOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_MAGNETIC_FIELD),
             SensorManager.SENSOR_DELAY_GAME
         )
+        return hub.registeredCount == 2
     }
 
     fun stop() {

@@ -218,4 +218,41 @@
         <item name="android:divider">@drawable/row_separator</item>
         <item name="android:showDividers">middle</item>
     </style>
+
+    <style name="Metric" parent="Text.Title">
+        <item name="android:gravity">center</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:layout_marginTop">4dp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">12sp</item>
+        <item name="android:autoSizeMaxTextSize">20sp</item>
+        <item name="android:autoSizeStepGranularity">1sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:minHeight">34dp</item>
+    </style>
+
+    <style name="Readout" parent="Metric">
+        <item name="android:textSize">48sp</item>
+        <item name="android:autoSizeMaxTextSize">48sp</item>
+        <item name="android:autoSizeMinTextSize">22sp</item>
+        <item name="android:minHeight">68dp</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <style name="Segment" parent="Text.Card">
+        <item name="android:background">@drawable/bg_segment</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:focusable">true</item>
+        <item name="android:textColor">@color/label_tint</item>
+        <item name="android:padding">4dp</item>
+    </style>
+
+    <style name="StatusLabel" parent="Text.Card">
+        <item name="android:gravity">center</item>
+        <item name="android:layout_marginTop">6dp</item>
+        <item name="android:textColor">@color/accent</item>
+    </style>
 </resources>

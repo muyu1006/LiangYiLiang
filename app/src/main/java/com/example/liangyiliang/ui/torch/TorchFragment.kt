@@ -13,14 +13,14 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentTorchBinding
-import com.example.liangyiliang.ui.BaseScreenFragment
+import com.example.liangyiliang.ui.PermissionScreen
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-class TorchFragment : BaseScreenFragment() {
+class TorchFragment : PermissionScreen(Manifest.permission.CAMERA) {
 
     private enum class Mode(val labelRes: Int) {
         OFF(R.string.torch_mode_off),
@@ -35,12 +35,6 @@ class TorchFragment : BaseScreenFragment() {
     private lateinit var controller: TorchController
     private var mode = Mode.OFF
     private var blinkJob: Job? = null
-    private var askedPermission = false
-
-    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (_binding != null && !granted) showFailure(R.string.torch_permission)
-    }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentTorchBinding.inflate(inflater, container, false)
         return binding.root
@@ -52,6 +46,7 @@ class TorchFragment : BaseScreenFragment() {
         setTitle(getString(R.string.module_torch))
         controller = TorchController(requireContext())
 
+        binding.indicator.setOnClickListener { select(if (mode == Mode.OFF) Mode.STEADY else Mode.OFF) }
         binding.chipOff.setOnClickListener { select(Mode.OFF) }
         binding.chipSteady.setOnClickListener { select(Mode.STEADY) }
         binding.chipSlow.setOnClickListener { select(Mode.SLOW) }
@@ -60,17 +55,13 @@ class TorchFragment : BaseScreenFragment() {
         select(Mode.OFF)
     }
 
-    private fun hasPermission() =
-        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
-
-    override fun onResume() {
-        super.onResume()
+    override fun onAuthorized() {
+        if (!controller.available) {
+            status(R.string.status_hardware, R.string.unavailable_torch, R.drawable.ic_flash)
+            return
+        }
         controller.observeUnavailable {
             if (mode != Mode.OFF) showFailure(R.string.torch_failed)
-        }
-        if (!hasPermission() && !askedPermission) {
-            askedPermission = true
-            permissionLauncher.launch(Manifest.permission.CAMERA)
         }
     }
 
@@ -111,7 +102,7 @@ class TorchFragment : BaseScreenFragment() {
         }
         updateChips()
         updateIndicator()
-        if (!controller.available) binding.tvState.setText(R.string.unavailable_torch)
+
     }
 
     private fun showFailure(message: Int) {
@@ -120,46 +111,24 @@ class TorchFragment : BaseScreenFragment() {
         mode = Mode.OFF
         updateChips()
         updateIndicator()
-        binding.indicator.text = "—"
-        binding.tvState.setText(message)
+        status(R.string.status_torch, message, R.drawable.ic_flash, R.string.retry_load) {
+            if (isResumed) {
+                content()
+                select(Mode.STEADY)
+            }
+        }
     }
 
     private fun updateChips() {
-        val selected = GradientDrawable().apply {
-            cornerRadius = 99f * resources.displayMetrics.density
-            setColor(ContextCompat.getColor(requireContext(), R.color.surface_alt))
-            setStroke((1.2f * resources.displayMetrics.density).roundToInt(), ContextCompat.getColor(requireContext(), R.color.accent))
-        }
-        val normal = ContextCompat.getDrawable(requireContext(), R.drawable.bg_pill)
-        val accent = ContextCompat.getColor(requireContext(), R.color.accent)
-        val secondary = ContextCompat.getColor(requireContext(), R.color.text_secondary)
-
-        listOf(
-            Mode.OFF to binding.chipOff,
-            Mode.STEADY to binding.chipSteady,
-            Mode.SLOW to binding.chipSlow,
-            Mode.SOS to binding.chipSos
-        ).forEach { (m, chip: TextView) ->
-            chip.background = if (m == mode) selected else normal
-            chip.setTextColor(if (m == mode) accent else secondary)
-        }
+        binding.chipOff.isSelected = mode == Mode.OFF
+        binding.chipSteady.isSelected = mode == Mode.STEADY
+        binding.chipSlow.isSelected = mode == Mode.SLOW
+        binding.chipSos.isSelected = mode == Mode.SOS
     }
 
     private fun updateIndicator() {
-        val on = mode != Mode.OFF
-        val accent = ContextCompat.getColor(requireContext(), R.color.accent)
-        val surface = ContextCompat.getColor(requireContext(), R.color.surface)
-        val divider = ContextCompat.getColor(requireContext(), R.color.divider)
-        val circle = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(if (on) accent else surface)
-            setStroke((1.4f * resources.displayMetrics.density).roundToInt(), if (on) accent else divider)
-        }
-        binding.indicator.background = circle
-        binding.indicator.setTextColor(
-            ContextCompat.getColor(requireContext(), if (on) R.color.on_accent else R.color.text_secondary)
-        )
-        binding.indicator.text = getString(mode.labelRes)
+        binding.indicator.isSelected = mode != Mode.OFF
+        binding.indicator.contentDescription = getString(R.string.torch_switch) + " · " + getString(mode.labelRes)
         binding.tvState.text = when (mode) {
             Mode.OFF -> getString(R.string.torch_state_off)
             Mode.STEADY -> getString(R.string.torch_state_steady)

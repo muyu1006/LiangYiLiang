@@ -1,0 +1,7 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true"><shape android:shape="oval">
+        <gradient android:type="radial" android:gradientRadius="82dp" android:startColor="@color/surface" android:endColor="@color/amber" android:centerColor="@color/surface_alt" android:centerX=".42"/>
+        <stroke android:width="2dp" android:color="@color/amber"/>
+    </shape></item>
+    <item><shape android:shape="oval"><solid android:color="@color/surface_alt"/><stroke android:color="@color/outline" android:width="2dp"/></shape></item>
+</selector>

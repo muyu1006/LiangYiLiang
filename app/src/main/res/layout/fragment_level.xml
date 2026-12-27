@@ -1,128 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg"
-    android:orientation="vertical">
-
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
     <LinearLayout style="@style/Header">
-
-        <ImageButton
-            android:id="@+id/btnBack"
-            style="@style/ActionIcon.Back"
-            android:contentDescription="@string/action_back" />
-
-        <TextView
-            android:id="@+id/tvTitle"
-            style="@style/Text.Title"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/module_level" />
-
-        <Button
-            android:id="@+id/btnSaveReading"
-            style="@style/Action.More"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:enabled="false"
-            android:text="@string/action_save_reading"
-            android:textColor="@color/save_reading_text" />
+        <ImageButton android:id="@+id/btnBack" style="@style/ActionIcon.Back" android:contentDescription="@string/action_back"/>
+        <TextView android:id="@+id/tvTitle" style="@style/Text.Title"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="@string/module_level" android:layout_weight="1"/>
+        <Button android:id="@+id/btnSaveReading" style="@style/Action.More"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:enabled="false"
+            android:text="@string/action_save_reading"/>
     </LinearLayout>
-
-    <com.example.liangyiliang.widget.BubbleLevelView
-        android:id="@+id/bubble"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="4dp" />
-
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:letterSpacing="0.06"
-        android:text="@string/level_hint"
-        android:textColor="@color/text_secondary"
-        android:textSize="13sp" />
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="18dp"
-        android:layout_marginEnd="20dp"
-        android:background="@drawable/bg_panel"
-        android:orientation="horizontal"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp">
-
+    <ScrollView android:id="@+id/contentGroup"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false">
         <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/Text.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/level_x" />
-
-            <TextView
-                android:id="@+id/tvX"
-                style="@style/Text.Value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/reading_angle_zero"
-                android:textSize="26sp" />
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+                android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card">
+                <com.example.liangyiliang.widget.BubbleLevelView android:id="@+id/bubble"
+                    android:layout_width="match_parent" android:layout_height="304dp"/>
+                <TextView android:id="@+id/tvStatus" style="@style/StatusLabel"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/reading_waiting"/>
+            </LinearLayout>
+            <LinearLayout style="@style/CardRow"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+                android:layout_marginTop="12dp">
+                <LinearLayout
+                    android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="8dp" android:layout_weight="1" android:gravity="center">
+                    <TextView style="@style/Text.Tag"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/level_x_axis" android:gravity="center"/>
+                    <TextView android:id="@+id/tvX" style="@style/Metric"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/placeholder_empty"/>
+                </LinearLayout>
+                <LinearLayout
+                    android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="8dp" android:layout_marginStart="8dp" android:layout_weight="1" android:gravity="center">
+                    <TextView style="@style/Text.Tag"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/level_y_axis" android:gravity="center"/>
+                    <TextView android:id="@+id/tvY" style="@style/Metric"
+                        android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:text="@string/placeholder_empty"/>
+                </LinearLayout>
+            </LinearLayout>
+            <TextView style="@style/Text.Tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/level_hint"
+                android:layout_marginTop="14dp" android:gravity="center"/>
         </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="@color/divider" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/Text.Label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/level_y" />
-
-            <TextView
-                android:id="@+id/tvY"
-                style="@style/Text.Value"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="@string/reading_angle_zero"
-                android:textSize="26sp" />
-        </LinearLayout>
-    </LinearLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="20dp"
-        android:layout_marginTop="14dp"
-        android:layout_marginEnd="20dp"
-        android:layout_marginBottom="20dp"
-        android:text="@string/level_hint"
-        android:textColor="@color/text_tertiary"
-        android:textSize="11sp" />
-
+    </ScrollView>
+    <include android:id="@+id/statePanel" layout="@layout/panel_status" android:visibility="gone"/>
 </LinearLayout>

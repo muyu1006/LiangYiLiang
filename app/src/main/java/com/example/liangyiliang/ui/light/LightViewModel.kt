@@ -70,8 +70,9 @@ class LightViewModel(application: Application) : AndroidViewModel(application) {
         else -> 5
     }
 
-    fun start() {
+    fun start(): Boolean {
         hub.start(listener, intArrayOf(Sensor.TYPE_LIGHT), SensorManager.SENSOR_DELAY_UI)
+        return hub.registeredCount == 1
     }
 
     fun stop() {

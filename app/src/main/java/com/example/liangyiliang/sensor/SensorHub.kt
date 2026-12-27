@@ -26,6 +26,8 @@ class SensorHub(context: Context) : SensorEventListener {
 
     fun has(type: Int): Boolean = sensorOf(type) != null
 
+    val registeredCount: Int get() = registered.size
+
     fun isRegistered(): Boolean = registered.isNotEmpty()
 
     /**

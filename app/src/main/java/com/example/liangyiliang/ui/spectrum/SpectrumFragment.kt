@@ -18,27 +18,18 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentSpectrumBinding
-import com.example.liangyiliang.ui.BaseScreenFragment
+import com.example.liangyiliang.ui.MicrophoneScreen
 import com.example.liangyiliang.util.Format
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-class SpectrumFragment : BaseScreenFragment() {
+class SpectrumFragment : MicrophoneScreen() {
 
     private var _binding: FragmentSpectrumBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: SpectrumViewModel by viewModels()
     private var renderedScale: Boolean? = null
-    private var askedPermission = false
-    private var pausedByUser = false
-
-    private val permissionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (_binding != null && isResumed) {
-            if (granted) startMeasuring() else showPermissionPanel()
-        }
-    }
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentSpectrumBinding.inflate(inflater, container, false)
         return binding.root
@@ -51,11 +42,11 @@ class SpectrumFragment : BaseScreenFragment() {
 
         binding.btnToggle.setOnClickListener {
             pausedByUser = viewModel.state.value.running
-            if (pausedByUser) viewModel.pause() else startMeasuring()
+            if (pausedByUser) viewModel.pause() else onAuthorized()
         }
         binding.chipLog.setOnClickListener { setScale(true) }
         binding.chipLinear.setOnClickListener { setScale(false) }
-        binding.stateButton.setOnClickListener { onStateButton() }
+
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -64,55 +55,11 @@ class SpectrumFragment : BaseScreenFragment() {
         }
     }
 
-    override fun onResume() {
-        super.onResume()
-        if (hasPermission()) {
-            startMeasuring()
-        } else {
-            showPermissionPanel()
-            if (!askedPermission) {
-                askedPermission = true
-                permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-            }
-        }
-    }
+    override fun startAudio() = viewModel.start()
 
     override fun onPause() {
         viewModel.pause()
         super.onPause()
-    }
-
-    private fun hasPermission(): Boolean =
-        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
-
-    private fun startMeasuring() {
-        askedPermission = true
-        binding.statePanel.isVisible = false
-        binding.contentGroup.isVisible = true
-        if (!pausedByUser) viewModel.start()
-    }
-
-    private fun showPermissionPanel() {
-        val permanentlyDenied = askedPermission && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
-        binding.contentGroup.isVisible = false
-        binding.statePanel.isVisible = true
-        binding.stateTitle.text = getString(R.string.permission_needed)
-        binding.stateHint.text = getString(R.string.permission_needed_hint)
-        binding.stateButton.text = getString(if (permanentlyDenied) R.string.permission_go_settings else R.string.permission_grant)
-    }
-
-    private fun onStateButton() {
-        if (hasPermission()) {
-            startMeasuring()
-        } else if (shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)) {
-            permissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        } else {
-            runCatching {
-                startActivity(
-                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", requireContext().packageName, null))
-                )
-            }
-        }
     }
 
     private fun setScale(log: Boolean) {
@@ -121,6 +68,15 @@ class SpectrumFragment : BaseScreenFragment() {
     }
 
     private fun render(state: SpectrumViewModel.UiState) {
+        if (state.failed) {
+            audioFailure()
+            return
+        }
+        binding.tvLive.setText(when {
+            !state.running -> R.string.sound_paused
+            state.dominantHz <= 0f -> R.string.reading_waiting
+            else -> R.string.sound_live
+        })
         binding.spectrum.logScale = state.logScale
         binding.spectrum.submit(state.bands, state.dominantHz)
 
@@ -137,18 +93,8 @@ class SpectrumFragment : BaseScreenFragment() {
 
         if (renderedScale == state.logScale) return
         renderedScale = state.logScale
-        val selected = android.graphics.drawable.GradientDrawable().apply {
-            cornerRadius = 99f * resources.displayMetrics.density
-            setColor(ContextCompat.getColor(requireContext(), R.color.surface_alt))
-            setStroke((1.2f * resources.displayMetrics.density).roundToInt(), ContextCompat.getColor(requireContext(), R.color.accent))
-        }
-        val unselected = ContextCompat.getDrawable(requireContext(), R.drawable.bg_pill)
-        val accent = ContextCompat.getColor(requireContext(), R.color.accent)
-        val secondary = ContextCompat.getColor(requireContext(), R.color.text_secondary)
-        binding.chipLog.background = if (state.logScale) selected else unselected
-        binding.chipLog.setTextColor(if (state.logScale) accent else secondary)
-        binding.chipLinear.background = if (state.logScale) unselected else selected
-        binding.chipLinear.setTextColor(if (state.logScale) secondary else accent)
+        binding.chipLog.isSelected = state.logScale
+        binding.chipLinear.isSelected = !state.logScale
     }
 
     private fun hzLabel(hz: Float): String =

@@ -89,7 +89,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun open(item: ModuleItem) {
         if (item.available) (requireActivity() as MainActivity).openModule(item.type)
-        else Toast.makeText(requireContext(), item.reason, Toast.LENGTH_SHORT).show()
+        else com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setIcon(R.drawable.ic_motion)
+            .setTitle(R.string.status_hardware)
+            .setMessage(item.reason)
+            .setPositiveButton(R.string.action_back, null)
+            .show()
     }
 
     private fun addCard(row: LinearLayout, child: View) {

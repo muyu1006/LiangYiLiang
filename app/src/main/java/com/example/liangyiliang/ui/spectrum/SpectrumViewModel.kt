@@ -56,7 +56,7 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
 
         override fun onFailure() {
             pause()
-            _state.value = _state.value.copy(failed = true)
+            _state.value = _state.value.copy(failed = true, running = false)
         }
     })
 
@@ -67,7 +67,7 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
             running = true
             true
         } else {
-            _state.value = _state.value.copy(failed = true)
+            _state.value = _state.value.copy(failed = true, running = false)
             false
         }
     }

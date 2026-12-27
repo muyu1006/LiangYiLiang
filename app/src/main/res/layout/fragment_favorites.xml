@@ -4,10 +4,8 @@
     android:orientation="vertical">
 
     <LinearLayout style="@style/Header">
-        <Button android:id="@+id/cancel" style="@style/Action.More"
-            android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/cancel_edit" />
-        <TextView style="@style/Text.Section" android:layout_width="0dp"
+        <ImageButton android:id="@+id/cancel" style="@style/ActionIcon.Back" android:contentDescription="@string/cancel_edit"/>
+        <TextView style="@style/Text.Title" android:layout_width="0dp"
             android:layout_height="wrap_content" android:layout_weight="1"
             android:gravity="center" android:text="@string/edit_favorites" />
         <Button android:id="@+id/save" style="@style/Action.More"

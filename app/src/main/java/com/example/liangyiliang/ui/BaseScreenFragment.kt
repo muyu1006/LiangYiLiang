@@ -5,6 +5,8 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
+import androidx.core.view.isVisible
+import com.example.liangyiliang.databinding.PanelStatusBinding
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -26,6 +28,50 @@ import kotlinx.coroutines.withContext
  * 各测量页共用的骨架：统一处理返回键与右上角动作按钮。
  */
 abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLayoutId) {
+
+    protected fun status(title: Int, reason: Int, icon: Int, action: Int = R.string.action_back,
+                         onAction: () -> Unit = { parentFragmentManager.popBackStack() }) {
+        val root = requireView()
+        root.findViewById<View>(R.id.contentGroup)?.isVisible = false
+        root.findViewById<View>(R.id.btnSaveReading)?.isVisible = false
+        PanelStatusBinding.bind(root.findViewById(R.id.statePanel)).apply {
+            this.root.isVisible = true
+            stateTitle.setText(title)
+            stateHint.setText(reason)
+            stateIcon.setImageResource(icon)
+            stateButton.setText(action)
+            stateButton.setOnClickListener { onAction() }
+        }
+    }
+
+    protected fun content() {
+        val root = requireView()
+        root.findViewById<View>(R.id.contentGroup).isVisible = true
+        root.findViewById<View>(R.id.btnSaveReading)?.isVisible = true
+        root.findViewById<View>(R.id.statePanel).isVisible = false
+    }
+
+    protected fun startSensor(missing: Int?, start: () -> Boolean) {
+        when {
+            missing != null -> status(R.string.status_hardware, missing, R.drawable.ic_motion)
+            !start() -> status(R.string.status_sensor, R.string.status_sensor_hint, R.drawable.ic_motion,
+                R.string.retry_load) { if (isResumed) startSensor(null, start) }
+            else -> content()
+        }
+    }
+
+    protected fun saveReading(record: RecordEntity, message: Int = R.string.saved, saved: () -> Unit = {}) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            try {
+                LiangApp.instance.records.insert(record)
+            } catch (failure: android.database.SQLException) {
+                Toast.makeText(requireContext(), R.string.save_error, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            saved()
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     protected fun wireHeader(action: (() -> Unit)? = null, actionIcon: Int = R.drawable.ic_bookmark) {
         val view = view ?: return
@@ -61,7 +107,12 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
         viewLifecycleOwner.lifecycleScope.launch {
             loading = true
             try {
-                val all = snapshot?.exportRows(false) ?: withContext(Dispatchers.IO) { LiangApp.instance.records.loadAll() }
+                val all = snapshot?.exportRows(false) ?: try {
+                    withContext(Dispatchers.IO) { LiangApp.instance.records.loadAll() }
+                } catch (failure: android.database.SQLException) {
+                    Toast.makeText(requireContext(), R.string.status_data, Toast.LENGTH_LONG).show()
+                    return@launch
+                }
                 val filtered = snapshot?.takeIf { it.filter != HistoryFilter() }
                 if (all.isEmpty()) {
                     Toast.makeText(requireContext(), R.string.export_empty, Toast.LENGTH_SHORT).show()

@@ -24,6 +24,7 @@ class SpectrumView @JvmOverloads constructor(
     private var dominantHz = 0f
     var logScale = true
         set(value) {
+            if (field == value) return
             field = value
             invalidate()
         }
@@ -43,12 +44,34 @@ class SpectrumView @JvmOverloads constructor(
         markerPaint.pathEffect = DashPathEffect(floatArrayOf(8f, 7f), 0f)
     }
 
+    private val logLabels = floatArrayOf(100f, 1000f, 10000f)
+    private val linearLabels = floatArrayOf(4000f, 8000f, 12000f)
+    private val logNames = arrayOf("100", "1k", "10k")
+    private val linearNames = arrayOf("4k", "8k", "12k")
+    private var markerText = ""
+    private var markerHz = 0
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        if (w <= 0) return
+        barPaint.shader = android.graphics.LinearGradient(0f, 0f, w.toFloat(), 0f,
+            intArrayOf(context.getColor(R.color.violet), context.getColor(R.color.secondary),
+                context.getColor(R.color.accent), context.getColor(R.color.amber)),
+            null, android.graphics.Shader.TileMode.CLAMP)
+    }
+
     fun submit(values: FloatArray, dominant: Float) {
+        if (markerHz != dominant.roundToInt()) {
+            markerHz = dominant.roundToInt()
+            markerText = "$markerHz Hz"
+        }
         bands = values
         dominantHz = dominant
         invalidate()
     }
 
+    private val toneDivider = context.getColor(R.color.divider)
+    private val toneAmber = context.getColor(R.color.amber)
+    private val toneTextTertiary = context.getColor(R.color.text_tertiary)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val density = resources.displayMetrics.density
@@ -56,11 +79,11 @@ class SpectrumView @JvmOverloads constructor(
         val h = height.toFloat()
         val padH = 6f * density
         val padTop = 18f * density
-        val axisHeight = 16f * density
+        val axisHeight = 22f * density
         val usable = h - padTop - axisHeight
         if (usable <= 0f || bands.isEmpty()) return
 
-        gridPaint.color = ContextCompat.getColor(context, R.color.divider)
+        gridPaint.color = toneDivider
         gridPaint.alpha = 90
         for (i in 1..3) {
             val y = padTop + usable * i / 4f
@@ -68,10 +91,9 @@ class SpectrumView @JvmOverloads constructor(
         }
 
         val n = bands.size
-        val gap = 3f * density
+        val gap = minOf(3f * density, w / n * .32f)
         val barWidth = ((w - padH * 2 - gap * (n - 1)) / n).coerceAtLeast(1f)
-        val accent = ContextCompat.getColor(context, R.color.accent)
-        val amber = ContextCompat.getColor(context, R.color.amber)
+        val amber = toneAmber
 
         for (i in 0 until n) {
             val value = bands[i].coerceIn(0f, 1f)
@@ -79,20 +101,19 @@ class SpectrumView @JvmOverloads constructor(
             val barHeight = (usable * value).coerceAtLeast(if (value > 0.02f) 3f * density else 0f)
             if (barHeight <= 0f) continue
             rect.set(left, padTop + usable - barHeight, left + barWidth, padTop + usable)
-            barPaint.color = if (value > 0.78f) amber else accent
-            barPaint.alpha = (110 + 145 * value).toInt().coerceIn(0, 255)
+            barPaint.alpha = (160 + 95 * value).toInt().coerceIn(0, 255)
             canvas.drawRoundRect(rect, barWidth / 2f, barWidth / 2f, barPaint)
         }
 
         // 频率轴
-        textPaint.textSize = 9f * density
-        textPaint.color = ContextCompat.getColor(context, R.color.text_tertiary)
-        val labels = if (logScale) listOf(100f, 1000f, 10000f) else listOf(4000f, 8000f, 12000f)
-        labels.forEach { hz ->
+        textPaint.textSize = 11f * density
+        textPaint.color = toneTextTertiary
+        val labels = if (logScale) logLabels else linearLabels
+        val names = if (logScale) logNames else linearNames
+        labels.forEachIndexed { i, hz ->
             val x = xForHz(hz, w, padH)
-            if (x in 0f..w) {
-                canvas.drawText(labelOf(hz), x, h - 3f * density, textPaint)
-            }
+            canvas.drawLine(x, padTop, x, h - axisHeight, gridPaint)
+            canvas.drawText(names[i], x, h - 3f * density, textPaint)
         }
 
         // 主频标记
@@ -101,17 +122,12 @@ class SpectrumView @JvmOverloads constructor(
             markerPaint.color = amber
             canvas.drawLine(x, padTop - 4f * density, x, padTop + usable, markerPaint)
             textPaint.color = amber
-            textPaint.textSize = 10f * density
-            val text = "${dominantHz.roundToInt()}Hz"
+            textPaint.textSize = 12f * density
+            val text = markerText
             val textWidth = textPaint.measureText(text)
             val textX = x.coerceIn(textWidth / 2 + 2f, w - textWidth / 2 - 2f)
             canvas.drawText(text, textX, padTop - 6f * density, textPaint)
         }
-    }
-
-    private fun labelOf(hz: Float): String = when {
-        hz >= 1000f -> "${(hz / 1000f).roundToInt()}k"
-        else -> hz.roundToInt().toString()
     }
 
     private fun xForHz(hz: Float, w: Float, padH: Float): Float {

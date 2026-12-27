@@ -46,6 +46,12 @@ class AltitudeFragment : BaseScreenFragment(R.layout.fragment_altitude) {
     }
 
     private fun render(binding: FragmentAltitudeBinding, state: AltitudeViewModel.UiState) {
+        when {
+            !state.available -> status(R.string.status_hardware, R.string.unavailable_pressure, R.drawable.ic_pressure)
+            state.registrationFailed -> status(R.string.status_sensor, R.string.altitude_sensor_error,
+                R.drawable.ic_pressure, R.string.retry_load) { if (isResumed) viewModel.start() }
+            else -> content()
+        }
         val reading = state.reading
         binding.btnSaveReading.isEnabled = reading != null
         binding.btnReference.isEnabled = reading != null
@@ -79,9 +85,6 @@ class AltitudeFragment : BaseScreenFragment(R.layout.fragment_altitude) {
             unit = RecordType.ALTITUDE.unit,
             extra = extra.toString()
         )
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(record)
-            Toast.makeText(requireContext(), R.string.saved, Toast.LENGTH_SHORT).show()
-        }
+        saveReading(record)
     }
 }

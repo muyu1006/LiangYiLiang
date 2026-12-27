@@ -56,7 +56,8 @@ class WaveformView @JvmOverloads constructor(
         val paddingTop = 10f * resources.displayMetrics.density
         if (h <= paddingTop) return
         val accent = ContextCompat.getColor(context, R.color.accent)
-        linePaint.color = accent
+        linePaint.shader = LinearGradient(0f, 0f, w.toFloat(), 0f, accent,
+            context.getColor(R.color.secondary), Shader.TileMode.CLAMP)
         fillPaint.shader = LinearGradient(
             0f, paddingTop, 0f, h.toFloat(),
             intArrayOf(
@@ -68,6 +69,8 @@ class WaveformView @JvmOverloads constructor(
         )
     }
 
+    private val toneDivider = context.getColor(R.color.divider)
+    private val toneAmber = context.getColor(R.color.amber)
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val w = width.toFloat()
@@ -77,13 +80,17 @@ class WaveformView @JvmOverloads constructor(
         val usable = h - paddingTop - paddingBottom
         if (usable <= 0f) return
 
-        gridPaint.color = ContextCompat.getColor(context, R.color.divider)
+        gridPaint.color = toneDivider
         gridPaint.alpha = 110
         for (i in 1..3) {
             val y = paddingTop + usable * i / 4f
             canvas.drawLine(0f, y, w, y, gridPaint)
         }
 
+        for (i in 1..7) {
+            val x = w * i / 8f
+            canvas.drawLine(x, paddingTop, x, h - paddingBottom, gridPaint)
+        }
         val n = history.size
         if (n < 2) return
 
@@ -112,7 +119,7 @@ class WaveformView @JvmOverloads constructor(
 
         // 峰值细线：保持三秒后回落
         val peakY = paddingTop + usable * (1f - peak.coerceIn(0f, 1f))
-        peakPaint.color = ContextCompat.getColor(context, R.color.amber)
+        peakPaint.color = toneAmber
         canvas.drawLine(0f, peakY, w, peakY, peakPaint)
         val density = resources.displayMetrics.density
         canvas.drawCircle(w - 5f * density, peakY, 2.6f * density, peakPaint.apply { style = Paint.Style.FILL })

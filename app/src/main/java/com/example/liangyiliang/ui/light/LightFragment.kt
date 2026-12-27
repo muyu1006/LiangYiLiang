@@ -1,6 +1,7 @@
 package com.example.liangyiliang.ui.light
 
 import android.os.Bundle
+import com.example.liangyiliang.sensor.DeviceSensors
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -35,6 +36,7 @@ class LightFragment : BaseScreenFragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         wireHeader()
+        binding.btnHistory.setOnClickListener { (requireActivity() as com.example.liangyiliang.MainActivity).showHistoryFromTool() }
         binding.btnSaveReading.setOnClickListener { saveRecord() }
         setTitle(getString(R.string.module_light))
 
@@ -47,7 +49,7 @@ class LightFragment : BaseScreenFragment() {
 
     override fun onResume() {
         super.onResume()
-        viewModel.start()
+        startSensor(if (DeviceSensors.hasLight(requireContext())) null else R.string.unavailable_light, viewModel::start)
     }
 
     override fun onPause() {
@@ -91,10 +93,7 @@ class LightFragment : BaseScreenFragment() {
             unit = RecordType.LUX.unit,
             extra = extra
         )
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(record)
-            Toast.makeText(requireContext(), getString(R.string.saved), Toast.LENGTH_SHORT).show()
-        }
+        saveReading(record)
     }
 
     override fun onDestroyView() {
