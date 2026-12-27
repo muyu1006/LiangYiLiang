@@ -1,6 +1,6 @@
 # 量一量架构与数据兼容性
 
-本文对应 v1.4.0 阶段 1.3，构建基线为 v1.3.2。文末的共享采集与迁移流程为后续方案。
+本文对应 v1.4.0（7）待验收构建，升级基线为 v1.3.2（6）。文末的共享采集与迁移流程为后续方案。
 
 ## 入口和导航
 
@@ -51,9 +51,17 @@ flowchart TD
 ## 视觉资源与复用
 
 - 主题在 `res/values/styles.xml`，颜色由 `values` 和 `values-night` 的同名资源提供。窗口用 bg，普通卡片用 surface，次级面板用 surface_alt。accent、secondary、success、amber、danger 分别表示主色、辅助强调、成功、警告和错误。自绘仪表从当前 Context 取色，尺寸变化时更新波形和照度渐变。
-- `dimens.xml` 集中管理 4、8、12、16、20、24、32dp 间距和 8、12、16dp 圆角。标题使用 Text.Page、Text.Title、Text.Section、Text.Card，正文与标签用 Text.Body、Text.Tag，读数用 Text.Value。字号使用 sp，按钮和标题栏优先使用最小高度配合内容自适应。
-- 普通卡、列表组和局部强调分别复用 bg_card、bg_panel 和 bg_explore。可点击卡片用 ToolCard，操作用 Action、Action.Secondary、Action.Danger、Action.More 与 ActionIcon，标签用 bg_filter 和 label_tint。二级页复用 Header、ActionIcon.Back 及 BaseScreenFragment.wireHeader，根页不放返回按钮。
+- `dimens.xml` 集中管理 4、8、12、16、20、24、32dp 间距和 8、12、16dp 圆角。标题使用 Text.Page、Text.Title、Text.Section、Text.Card，正文与标签用 Text.Body、Text.Tag，读数用 Readout、Metric 和 Text.Value。字号使用 sp，按钮和标题栏优先使用最小高度配合内容自适应。
+- 普通卡、列表组和局部强调分别复用 bg_card、SettingsGroup 和 bg_explore。可点击卡片用 ToolCard，操作用 Action、Action.Secondary、Action.Danger、Action.More 与 ActionIcon，标签用 bg_filter 和 label_tint。二级页复用 Header、ActionIcon.Back 及 BaseScreenFragment.wireHeader，根页不放返回按钮。
 - NavItem 使用等宽布局、24dp 矢量图标与 12sp 文字，按选中状态同步着色。后续改版优先组合现有样式和可绘制资源，保留工具的自绘图标，避免在布局或 Canvas 代码里写死主题色。
+
+## 二级页面、绘制与交互
+
+- 根页通过 detach / attach 和淡入淡出切换。工具通过带反向过渡的 replace 入栈，二级页隐藏导航。光照计跳到历史时先返回根页、再切到记录并选中环境下的光照计。指南针和我的调用同一个磁偏角编辑器。
+- 测量页固定 Header，可滚动区域与 panel_status 状态区域互斥。BaseScreenFragment 管理状态切换、保存与导出，PermissionScreen 区分硬件缺失、授权和设置入口，MicrophoneScreen 处理初始化失败及重试。录音和相机只在对应操作时申请。Material 弹窗共享 ToolDialog，工具卡使用按压缩放与 Ripple。
+- 自绘控件在视图实例内复用 Paint、Path、坐标和颜色。波形、照度、频谱在尺寸改变时生成着色器。频谱标记在接收新主频时更新，罗盘旋转表盘并反向补偿文字。海拔山峰是装饰，未连接历史数据。环境进度环直接使用会话进度，评分环使用 EnvironmentGrade 色阶。主题切换由 Activity 重建后重新取色。
+- SensorLabFragment 用 RecyclerView 复用行。行进入可见区域且页面已恢复时才注册读数，移出屏幕或页面暂停时注销。一次性传感器及权限受限的项目仍显示硬件参数。
+- 游戏保留原始物理和计分。DirectionKey 分别处理按住、抬起、取消和无障碍单击。选关页保存模式和 AI 难度。商店预览限制刷新频率，按效果缓存球体着色器。动态变色皮肤在颜色改变时仍会更新着色器。
 
 ## 各包与数据流
 
@@ -140,6 +148,9 @@ SharedPreferences `game_profile` 保存 `coin_balance`、`wallet_seeded_v1`、`o
 GameLevels 定义六关，GameScoring 计算星级、AI 目标时间和奖励。GameViewModel 输出平滑倾角，GameFragment 合并方向键、控制倒计时和结算，BalanceBallView 在 PLAYING 阶段推进碰撞、黑洞、火焰、传送和奖励逻辑。暂停取消倒计时、停止传感器和物理更新，返回后点击继续。销毁视图时断开监听。皮肤预览跟随聚合可见性启停。AchievementEngine 根据成绩统计与已领取集合发奖。
 
 ## 已知边界与演进计划
+
+- 启动时仍同步等待主题偏好和旧钱包迁入，低端设备上需要继续量测冷启动。迷宫暂停可恢复当前局，但进程终止、Activity 重建不持久化物理现场。系统杀进程与瞬时硬件占用须在真机继续验证。
+- 本版没有修改 Room 版本、表结构或应用标识。独立模拟器覆盖安装后校验了六类记录和异常扩展、游戏成绩、已购和当前皮肤、余额、已领取成就、主题、校准和磁偏角。
 
 - 当前各页面独立持有采集器。v1.7.0 再按会话管理订阅，协商传感器采样率，以同一时间基准分发音频块和传感器数据，最后一个消费者退出时关闭硬件。当前没有常驻服务。
 - 记录页和导出目前读取完整列表，记录量上升后需评估分页及流式写出。游戏结算、启动耗时和高频绘制分配仍应做性能与故障回归。
