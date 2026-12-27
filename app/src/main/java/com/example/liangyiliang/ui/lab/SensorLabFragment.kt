@@ -19,6 +19,9 @@ import com.example.liangyiliang.ui.BaseScreenFragment
 import com.example.liangyiliang.util.Format
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.math.sqrt
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.LinearLayoutManager
 
 /**
  * 手机传感器实验室：列出常用传感器与设备上的全部传感器，
@@ -30,7 +33,10 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     private val binding get() = _binding!!
 
     private lateinit var sensorManager: SensorManager
-    private val valueViews = HashMap<Sensor, ItemSensorRowBinding>()
+    private data class Entry(val title: String, val type: Int? = null, val sensor: Sensor? = null)
+    private val entries = mutableListOf<Entry>()
+    private val visible = mutableMapOf<Sensor, ItemSensorRowBinding>()
+    private var detail: androidx.appcompat.app.AlertDialog? = null
 
     private val triaxialTypes = setOf(
         Sensor.TYPE_ACCELEROMETER,
@@ -55,20 +61,27 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         setTitle(getString(R.string.lab_title))
         sensorManager = requireContext().getSystemService(Context.SENSOR_SERVICE) as SensorManager
         buildRows()
+        binding.sensors.layoutManager = LinearLayoutManager(requireContext())
+        binding.sensors.adapter = Sensors()
+    }
+
+    // 列表复用时先解绑旧传感器。只订阅在屏幕上且处于前台的行。
+    private fun start(sensor: Sensor, row: ItemSensorRowBinding) {
+        val registered = try {
+            sensor.reportingMode != Sensor.REPORTING_MODE_ONE_SHOT &&
+                sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+        } catch (_: SecurityException) {
+            false
+        }
+        row.tvStatus.setText(if (registered) R.string.lab_available else R.string.lab_unreadable)
+        row.tvStatus.setTextColor(requireContext().getColor(if (registered) R.color.success else R.color.amber))
+        row.tvValue.setText(if (registered) R.string.lab_wait else R.string.placeholder_empty)
+        row.axes.isVisible = false
     }
 
     override fun onResume() {
         super.onResume()
-        valueViews.forEach { (sensor, row) ->
-            val registered = try {
-                sensor.reportingMode != Sensor.REPORTING_MODE_ONE_SHOT &&
-                    sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
-            } catch (_: SecurityException) {
-                false
-            }
-            row.tvStatus.setText(if (registered) R.string.lab_available else R.string.lab_unreadable)
-            if (!registered) row.tvValue.text = "--"
-        }
+        visible.forEach(::start)
     }
 
     override fun onPause() {
@@ -77,16 +90,19 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     }
 
     override fun onDestroyView() {
-        valueViews.clear()
+        detail?.dismiss()
+        detail = null
+        binding.sensors.adapter = null
+        visible.clear()
+        entries.clear()
         super.onDestroyView()
         _binding = null
     }
 
     private fun buildRows() {
-        binding.container.removeAllViews()
-        valueViews.clear()
-
-        addSection(getString(R.string.lab_section_builtin))
+        val all = sensorManager.getSensorList(Sensor.TYPE_ALL)
+        entries.add(Entry(getString(R.string.lab_count, all.size) + "\n" + getString(R.string.lab_lead)))
+        entries.add(Entry(getString(R.string.lab_section_builtin)))
         val known = linkedMapOf(
             Sensor.TYPE_ACCELEROMETER to R.string.lab_name_accel,
             Sensor.TYPE_GYROSCOPE to R.string.lab_name_gyro,
@@ -100,58 +116,100 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         known.forEach { (type, res) ->
             val sensor = sensorManager.getDefaultSensor(type)
             if (sensor != null) shown.add(sensor)
-            addRow(sensor, type, getString(res))
+            entries.add(Entry(getString(res), type, sensor))
         }
 
-        val others = sensorManager.getSensorList(Sensor.TYPE_ALL)
+        val others = all
             .filter { it !in shown }
         if (others.isNotEmpty()) {
-            addSection(getString(R.string.lab_section_all, others.size))
+            entries.add(Entry(getString(R.string.lab_section_all, others.size)))
             others.forEach { sensor ->
-                addRow(sensor, sensor.type, sensor.name.ifBlank { typeName(sensor.type) })
+                entries.add(Entry(sensor.name.ifBlank { typeName(sensor.type) }, sensor.type, sensor))
             }
         }
     }
 
-    private fun addSection(text: String) {
-        val tv = TextView(requireContext()).apply {
-            this.text = text
-            setTextColor(ContextCompat.getColor(requireContext(), R.color.text_tertiary))
-            textSize = 11f
-            letterSpacing = 0.08f
-            setPadding(dp(20), dp(16), dp(20), dp(4))
-        }
-        binding.container.addView(tv)
+    private class Holder(view: View, val row: ItemSensorRowBinding? = null) : RecyclerView.ViewHolder(view) {
+        var sensor: Sensor? = null
     }
 
-    private fun addRow(sensor: Sensor?, type: Int, displayName: String) {
-        val item = ItemSensorRowBinding.inflate(layoutInflater, binding.container, false)
-        item.tvName.text = displayName
-        item.tvSub.text = sensor?.vendor?.takeIf { it.isNotBlank() } ?: typeName(type)
+    private inner class Sensors : RecyclerView.Adapter<Holder>() {
+        override fun getItemCount() = entries.size
+        override fun getItemViewType(position: Int) = if (entries[position].type == null) 0 else 1
 
-        if (sensor == null) {
-            item.tvValue.text = "--"
-            item.tvValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_tertiary))
-            item.tvStatus.text = getString(R.string.lab_absent)
-            item.tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_tertiary))
-        } else {
-            item.tvValue.text = "--"
-            item.tvValue.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
-            item.tvStatus.text = getString(R.string.lab_available)
-            item.tvStatus.setTextColor(ContextCompat.getColor(requireContext(), R.color.accent))
-            valueViews[sensor] = item
-            item.root.setOnClickListener { showDetail(sensor, displayName) }
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            if (viewType == 0) return Holder(TextView(parent.context).apply {
+                layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            })
+            val row = ItemSensorRowBinding.inflate(layoutInflater, parent, false)
+            return Holder(row.root, row)
         }
-        binding.container.addView(item.root)
+
+        override fun onBindViewHolder(holder: Holder, position: Int) {
+            val entry = entries[position]
+            val row = holder.row
+            if (row == null) {
+                (holder.itemView as TextView).apply {
+                    text = entry.title
+                    setTextAppearance(if (position == 0) R.style.Text_Body else R.style.Text_Section)
+                    setBackgroundResource(if (position == 0) R.drawable.bg_lab else 0)
+                    val pad = if (position == 0) dp(14) else 0
+                    setPadding(pad, dp(16), pad, if (position == 0) pad else dp(4))
+                }
+                return
+            }
+            val sensor = entry.sensor
+            holder.sensor = sensor
+            val type = requireNotNull(entry.type)
+            row.tvName.text = entry.title
+            row.tvSub.text = sensor?.vendor?.takeIf { it.isNotBlank() } ?: typeName(type)
+            val (icon, color) = when (type) {
+                Sensor.TYPE_LIGHT -> R.drawable.ic_sun to R.color.amber
+                Sensor.TYPE_MAGNETIC_FIELD -> R.drawable.ic_declination to R.color.secondary
+                Sensor.TYPE_PRESSURE -> R.drawable.ic_pressure to R.color.violet
+                Sensor.TYPE_GYROSCOPE -> R.drawable.ic_target to R.color.secondary
+                Sensor.TYPE_PROXIMITY -> R.drawable.ic_phone to R.color.success
+                else -> R.drawable.ic_motion to R.color.accent
+            }
+            row.icon.setImageResource(icon)
+            row.icon.setColorFilter(requireContext().getColor(if (sensor == null) R.color.text_tertiary else color))
+            row.tvStatus.setText(R.string.lab_absent)
+            row.tvStatus.setTextColor(requireContext().getColor(R.color.text_tertiary))
+            row.tvValue.isVisible = sensor != null
+            row.axes.isVisible = false
+            row.root.setOnClickListener(if (sensor == null) null else View.OnClickListener { showDetail(sensor, entry.title) })
+            row.root.isClickable = sensor != null
+            row.root.isFocusable = sensor != null
+        }
+
+        override fun onViewAttachedToWindow(holder: Holder) {
+            val sensor = holder.sensor ?: return
+            val row = holder.row ?: return
+            visible[sensor] = row
+            if (isResumed) start(sensor, row)
+        }
+
+        override fun onViewDetachedFromWindow(holder: Holder) {
+            val sensor = holder.sensor ?: return
+            if (visible[sensor] === holder.row) {
+                visible.remove(sensor)
+                sensorManager.unregisterListener(this@SensorLabFragment, sensor)
+            }
+        }
     }
 
     override fun onSensorChanged(event: SensorEvent) {
         if (!isResumed) return
-        val tv = valueViews[event.sensor]?.tvValue ?: return
+        val row = visible[event.sensor] ?: return
+        val tv = row.tvValue
         val values = event.values
-        if (values.isEmpty()) return
+        if (values.isEmpty() || values.any { !it.isFinite() }) return
         val num = when {
             event.sensor.type in triaxialTypes && values.size >= 3 -> {
+                row.axes.isVisible = true
+                row.axisX.text = getString(R.string.lab_axis, "X", Format.one(values[0]))
+                row.axisY.text = getString(R.string.lab_axis, "Y", Format.one(values[1]))
+                row.axisZ.text = getString(R.string.lab_axis, "Z", Format.one(values[2]))
                 val magnitude = sqrt(
                     values[0] * values[0] + values[1] * values[1] + values[2] * values[2]
                 )
@@ -168,15 +226,18 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
 
     private fun showDetail(sensor: Sensor, displayName: String) {
         val message = buildString {
+            appendLine(sensor.name)
+            appendLine(getString(R.string.lab_version) + "　" + sensor.version)
             appendLine("${getString(R.string.lab_vendor)}：${sensor.vendor.ifBlank { "—" }}")
             appendLine("${getString(R.string.lab_type)}：${sensor.type}（${typeName(sensor.type)}）")
             appendLine("${getString(R.string.lab_resolution)}：${sensor.resolution}")
             appendLine("${getString(R.string.lab_max_range)}：${sensor.maximumRange}")
             appendLine("${getString(R.string.lab_power)}：${sensor.power} mA")
-            appendLine("${getString(R.string.lab_sampling)}：${sensor.minDelay} / ${sensor.maxDelay} μs")
+            appendLine("${getString(R.string.lab_intervals)}：${sensor.minDelay} / ${sensor.maxDelay} μs")
             append("${getString(R.string.lab_dynamic)}：${if (sensor.isDynamicSensor) getString(R.string.lab_available) else "否"}")
         }
-        MaterialAlertDialogBuilder(requireContext())
+        detail = MaterialAlertDialogBuilder(requireContext())
+            .setIcon(R.drawable.ic_info)
             .setTitle(displayName)
             .setMessage(message)
             .setPositiveButton(android.R.string.ok, null)
@@ -184,9 +245,9 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     }
 
     private fun unitOf(type: Int): String = when (type) {
-        Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_GRAVITY, Sensor.TYPE_LINEAR_ACCELERATION -> getString(R.string.lab_unit_accel)
-        Sensor.TYPE_GYROSCOPE -> getString(R.string.lab_unit_gyro)
-        Sensor.TYPE_MAGNETIC_FIELD -> getString(R.string.lab_unit_mag)
+        Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_ACCELEROMETER_UNCALIBRATED, Sensor.TYPE_GRAVITY, Sensor.TYPE_LINEAR_ACCELERATION -> getString(R.string.lab_unit_accel)
+        Sensor.TYPE_GYROSCOPE, Sensor.TYPE_GYROSCOPE_UNCALIBRATED -> getString(R.string.lab_unit_gyro)
+        Sensor.TYPE_MAGNETIC_FIELD, Sensor.TYPE_MAGNETIC_FIELD_UNCALIBRATED -> getString(R.string.lab_unit_mag)
         Sensor.TYPE_LIGHT -> getString(R.string.lab_unit_light)
         Sensor.TYPE_PROXIMITY -> getString(R.string.lab_unit_proximity)
         Sensor.TYPE_PRESSURE -> getString(R.string.lab_unit_pressure)

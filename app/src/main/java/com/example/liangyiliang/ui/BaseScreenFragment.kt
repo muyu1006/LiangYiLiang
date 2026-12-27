@@ -60,11 +60,12 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
         }
     }
 
-    protected fun saveReading(record: RecordEntity, message: Int = R.string.saved, saved: () -> Unit = {}) {
+    protected fun saveReading(record: RecordEntity, message: Int = R.string.saved, failed: () -> Unit = {}, saved: () -> Unit = {}) {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 LiangApp.instance.records.insert(record)
             } catch (failure: android.database.SQLException) {
+                failed()
                 Toast.makeText(requireContext(), R.string.save_error, Toast.LENGTH_LONG).show()
                 return@launch
             }

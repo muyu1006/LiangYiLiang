@@ -427,4 +427,17 @@
     <string name="torch_switch">切换闪光灯</string>
     <string name="microphone_help">请关闭可能正在使用麦克风的应用，然后重试。</string>
     <string name="save_error">保存失败，请检查可用空间后重试</string>
+    <string name="env_available">可检测</string>
+    <string name="env_offline">未启用</string>
+    <string name="env_authorize">允许录音后可用</string>
+    <string name="env_collecting">采集中</string>
+    <string name="env_cancel">取消检测</string>
+    <string name="env_full">已检测噪声与照度</string>
+    <string name="env_settings">管理录音权限</string>
+    <string name="env_retry">检测未完成</string>
+    <string name="env_result_title">检测结果</string>
+    <string name="lab_wait">等待读数</string>
+    <string name="lab_intervals">采样间隔范围</string>
+    <string name="lab_version">硬件版本</string>
+    <string name="lab_axis">%1$s  %2$s</string>
 </resources>

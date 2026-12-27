@@ -28,6 +28,9 @@ class EnvCheckFragment : BaseScreenFragment() {
 
     private val viewModel: EnvCheckViewModel by viewModels()
 
+    private var requested = false
+    private var rendered: EnvCheckViewModel.Phase? = null
+    private var savedReport: EnvCheckViewModel.Report? = null
     private val micPermissionLauncher =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (_binding != null) {
@@ -47,6 +50,12 @@ class EnvCheckFragment : BaseScreenFragment() {
         wireHeader()
         setTitle(getString(R.string.env_title))
 
+        requested = savedInstanceState?.getBoolean("requested") ?: requested
+        binding.cancel.setOnClickListener { viewModel.abort() }
+        binding.permissions.setOnClickListener {
+            startActivity(android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                android.net.Uri.fromParts("package", requireContext().packageName, null)))
+        }
         binding.btnStart.setOnClickListener { beginDetection() }
         binding.btnRestart.setOnClickListener { beginDetection() }
         binding.btnSave.setOnClickListener { saveReport() }
@@ -58,6 +67,32 @@ class EnvCheckFragment : BaseScreenFragment() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean("requested", requested)
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun blocked() = requested && !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+
+    override fun onResume() {
+        super.onResume()
+        val mic = com.example.liangyiliang.sensor.DeviceSensors.hasMicrophone(requireContext())
+        val light = com.example.liangyiliang.sensor.DeviceSensors.hasLight(requireContext())
+        val granted = ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.RECORD_AUDIO) ==
+            PackageManager.PERMISSION_GRANTED
+        binding.idleNoise.setText(when {
+            !mic -> R.string.lab_absent
+            granted -> R.string.env_available
+            else -> R.string.permission_needed
+        })
+        binding.idleLight.setText(if (light) R.string.env_available else R.string.lab_absent)
+        binding.idleNoiseState.setText(R.string.decibel_unit)
+        binding.idleLightState.setText(R.string.light_unit)
+        binding.permissions.visibility = if (mic && !granted && blocked()) View.VISIBLE else View.GONE
+        binding.btnStart.isEnabled = light || (mic && (granted || !blocked()))
+        if (!light && !mic) status(R.string.status_hardware, R.string.unavailable_env, R.drawable.ic_motion)
+    }
+
     override fun onPause() {
         if (viewModel.state.value.phase == EnvCheckViewModel.Phase.RUNNING) {
             viewModel.abort()
@@ -67,6 +102,7 @@ class EnvCheckFragment : BaseScreenFragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        rendered = null
         _binding = null
     }
 
@@ -79,12 +115,19 @@ class EnvCheckFragment : BaseScreenFragment() {
 
         when {
             hasMic && granted -> viewModel.start(true)
-            hasMic -> micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            hasMic && !blocked() -> {
+                requested = true
+                micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+            }
             else -> viewModel.start(false)
         }
     }
 
     private fun render(state: EnvCheckViewModel.UiState) {
+        if (rendered != state.phase) {
+            if (rendered != null) binding.contentGroup.scrollTo(0, 0)
+            rendered = state.phase
+        }
         when (state.phase) {
             EnvCheckViewModel.Phase.IDLE -> {
                 binding.panelIdle.visibility = View.VISIBLE
@@ -97,7 +140,14 @@ class EnvCheckFragment : BaseScreenFragment() {
                 binding.panelRunning.visibility = View.VISIBLE
                 binding.panelResult.visibility = View.GONE
 
-                binding.progressBar.progress = (state.progress * 1000).toInt()
+                binding.progressRing.trackFraction(state.progress, requireContext().getColor(R.color.accent))
+                fun source(active: Boolean, value: Float?) = when {
+                    !active -> R.string.env_offline
+                    value == null -> R.string.lab_wait
+                    else -> R.string.env_collecting
+                }
+                binding.tvRunNoiseState.setText(source(state.audioOn, state.curDb))
+                binding.tvRunLightState.setText(source(state.lightOn, state.curLux))
                 binding.tvCountdown.text = getString(R.string.env_countdown, state.remainSec)
                 binding.tvRunNoise.text = state.curDb?.let { "${Format.one(it)} dB" }
                     ?: getString(R.string.placeholder_empty)
@@ -116,10 +166,10 @@ class EnvCheckFragment : BaseScreenFragment() {
                 binding.panelIdle.visibility = View.VISIBLE
                 binding.panelRunning.visibility = View.GONE
                 binding.panelResult.visibility = View.GONE
-                state.message?.let {
-                    Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
+                status(R.string.env_retry, R.string.env_no_data, R.drawable.ic_motion, R.string.retry_load) {
+                    content()
+                    viewModel.consumeEmpty()
                 }
-                viewModel.consumeEmpty()
             }
         }
     }
@@ -128,6 +178,9 @@ class EnvCheckFragment : BaseScreenFragment() {
         val report = state.report ?: return
         val none = getString(R.string.placeholder_empty)
 
+        val tint = requireContext().getColor(EnvironmentGrade.forScore(report.score).color)
+        binding.scoreRing.show(report.score, tint, true)
+        binding.tvScore.setTextColor(tint)
         binding.tvScore.text = report.score.toString()
         binding.tvGrade.text = report.gradeLabel
 
@@ -151,23 +204,18 @@ class EnvCheckFragment : BaseScreenFragment() {
         binding.tvSourceHint.text = when {
             !report.hasAudio -> getString(R.string.env_only_light)
             !report.hasLight -> getString(R.string.env_only_noise)
-            else -> ""
+            else -> getString(R.string.env_full)
         }
-        if (report.hasAudio && report.hasLight) {
-            binding.tvSourceHint.visibility = View.GONE
-        }
-
-        binding.btnSave.isEnabled = true
+        binding.btnSave.isEnabled = savedReport !== report
     }
 
     private fun saveReport() {
+        val report = viewModel.state.value.report ?: return
         val place = binding.etPlace.text?.toString()?.trim().orEmpty()
         val entity = viewModel.buildEntity(place) ?: return
-
-        viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.insert(entity)
-            Toast.makeText(requireContext(), R.string.env_saved, Toast.LENGTH_SHORT).show()
-            binding.btnSave.isEnabled = false
+        binding.btnSave.isEnabled = false
+        saveReading(entity, R.string.env_saved, failed = { binding.btnSave.isEnabled = true }) {
+            savedReport = report
         }
     }
 

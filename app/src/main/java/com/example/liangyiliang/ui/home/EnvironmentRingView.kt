@@ -19,6 +19,14 @@ class EnvironmentRingView(context: Context, attrs: AttributeSet?) : View(context
     private var tint = track
     private var animator: ValueAnimator? = null
 
+    fun trackFraction(value: Float, color: Int) {
+        val sweep = value.coerceIn(0f, 1f) * 360f
+        if (progress == sweep && color == tint) return
+        progress = sweep
+        tint = color
+        invalidate()
+    }
+
     fun show(score: Int?, color: Int, animate: Boolean) {
         animator?.cancel()
         tint = color
