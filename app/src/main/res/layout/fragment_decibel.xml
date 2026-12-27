@@ -28,7 +28,7 @@
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="12dp">
                     <com.example.liangyiliang.widget.ArcGaugeView android:id="@+id/gauge"
-                        android:layout_width="match_parent" android:layout_height="224dp"/>
+                        android:layout_width="match_parent" android:layout_height="202dp"/>
                     <LinearLayout
                         android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_gravity="center" android:paddingStart="28dp" android:paddingEnd="28dp">
                         <TextView android:id="@+id/tvValue" style="@style/Readout"
@@ -42,6 +42,17 @@
                             android:text="@string/reading_waiting"/>
                     </LinearLayout>
                 </FrameLayout>
+                <TextView android:id="@+id/sessionClock" style="@style/InstrumentLabel"
+                    android:gravity="center" android:textColor="@color/accent"/>
+                <TextView android:id="@+id/overTime" style="@style/InstrumentHint" android:gravity="center"/>
+                <LinearLayout style="@style/CardRow" android:layout_marginTop="12dp">
+                    <Button android:id="@+id/duration" style="@style/InstrumentButton" android:text="@string/noise_timer"/>
+                    <Button android:id="@+id/threshold" style="@style/InstrumentButton" android:layout_marginStart="8dp"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/report" style="@style/InstrumentPanel" android:visibility="gone">
+                <TextView style="@style/InstrumentLabel" android:text="@string/noise_report" android:textColor="@color/accent"/>
+                <TextView android:id="@+id/summary" style="@style/InstrumentHint" android:lineSpacingExtra="5dp"/>
             </LinearLayout>
             <LinearLayout style="@style/CardRow" android:baselineAligned="false"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
@@ -98,6 +109,14 @@
                     android:layout_width="0dp" android:layout_height="wrap_content"
                     android:text="@string/action_pause"
                     android:layout_marginTop="12dp" android:layout_marginStart="10dp" android:layout_weight="1"/>
+            </LinearLayout>
+            <Button android:id="@+id/finish" style="@style/InstrumentLink" android:text="@string/noise_finish"/>
+            <LinearLayout style="@style/InstrumentPanel">
+                <TextView android:id="@+id/equivalent" style="@style/InstrumentLabel" android:textColor="@color/accent"/>
+                <TextView style="@style/InstrumentHint" android:text="@string/noise_curve"/>
+                <com.example.liangyiliang.ui.records.TrendView android:id="@+id/historyPlot"
+                    android:layout_width="match_parent" android:layout_height="92dp" android:layout_marginTop="8dp"/>
+                <TextView android:id="@+id/axis" style="@style/InstrumentHint"/>
             </LinearLayout>
             <TextView style="@style/Text.Tag"
                 android:layout_width="match_parent" android:layout_height="wrap_content"

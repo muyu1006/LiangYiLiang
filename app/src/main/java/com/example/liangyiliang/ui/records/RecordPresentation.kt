@@ -66,10 +66,20 @@ internal class Reading(private val row: RecordEntity) {
             else if (fields.optBoolean("leveled")) "已水平" else null
         }
         RecordType.LUX -> fields.label("rating")
-        RecordType.DECIBEL -> fields.number("peak")?.let { "峰值 ${it.pretty()} dB" }
+        RecordType.DECIBEL -> if (fields.optString("valueKind") == "leq") "报告 · 估算 Leq"
+            else fields.number("peak")?.let { "峰值 ${it.pretty()} dB" }
         RecordType.ALTITUDE -> fields.number("pressureHpa")?.let { "${it.pretty()} hPa" }
         RecordType.ENV -> fields.label("gradeLabel")
         RecordType.UNKNOWN -> null
+    }
+
+    fun soundCurve(): List<Double> {
+        if (type != RecordType.DECIBEL) return emptyList()
+        val points = fields.optJSONArray("curveDb") ?: return emptyList()
+        if (points.length() !in 2..120) return emptyList()
+        return List(points.length()) { points.optDouble(it) }.takeIf { list ->
+            list.all { it.isFinite() && it in -300.0..200.0 }
+        }.orEmpty()
     }
 
     fun details(): String = buildList<String> {
@@ -84,6 +94,16 @@ internal class Reading(private val row: RecordEntity) {
         when (type) {
             RecordType.DECIBEL -> {
                 if (fields.optString("valueKind") == "current") add("读数类型　保存时的声级")
+                if (fields.optString("valueKind") == "leq") add("测量报告　主读数为估算 Leq")
+                number("durationSec", "有效测量", " 秒")
+                number("threshold", "提醒阈值", " dB")
+                fields.number("overSec")?.let { over ->
+                    val duration = fields.number("durationSec")
+                    val ratio = if (duration != null && duration > 0 && over in 0.0..duration)
+                        String.format(Locale.CHINA, "（%.1f%%）", over * 100 / duration) else ""
+                    add("累计超限　" + String.format(Locale.CHINA, "%.2f 秒", over) + ratio)
+                }
+                number("leq", "估算 Leq（未计权）", " dB")
                 number("max", "最大值", " dB")
                 number("min", "最小值", " dB")
                 number("avg", "平均值", " dB")
@@ -97,6 +117,9 @@ internal class Reading(private val row: RecordEntity) {
             }
             RecordType.AZIMUTH -> {
                 status?.let { add("方向　$it") }
+                if (fields.optBoolean("locked")) add("已锁定方位，磁场为保存时读数")
+                number("target", "目标角度", "°")
+                number("turn", "转向偏差（右正左负）", "°")
                 number("field", "磁场强度", " μT")
                 number("declination", "磁偏角", "°")
                 when (fields.optString("northReference")) {

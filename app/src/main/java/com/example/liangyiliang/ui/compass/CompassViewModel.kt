@@ -9,48 +9,61 @@ import androidx.lifecycle.viewModelScope
 import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.domain.Attitude
+import com.example.liangyiliang.domain.Bearing
+import com.example.liangyiliang.domain.MagneticQuality
 import com.example.liangyiliang.sensor.SensorHub
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-class CompassViewModel(application: Application) : AndroidViewModel(application) {
-
+internal class CompassViewModel(application: Application) : AndroidViewModel(application) {
     data class UiState(
-        val azimuth: Float = 0f,
-        val direction: String = "",
-        val field: Float = 0f,
+        val live: Float? = null,
+        val locked: Float? = null,
+        val target: Float? = null,
+        val field: Float? = null,
         val declination: Float? = null,
-        val warning: Boolean = false,
-        val ready: Boolean = false
-    )
+        val warning: MagneticQuality.Issue? = null,
+        val curve: List<Double> = emptyList()
+    ) {
+        val azimuth get() = locked ?: live
+        val deviation get() = target?.let { to -> azimuth?.let { Bearing.turn(it, to) } }
+    }
 
-    private val _state = MutableStateFlow(UiState())
-    val state: StateFlow<UiState> = _state.asStateFlow()
-
+    private val current = MutableStateFlow(UiState())
+    val state = current.asStateFlow()
     private val hub = SensorHub(application)
     private var accel: FloatArray? = null
     private var mag: FloatArray? = null
     private var smoothed = Float.NaN
     private var lastEmit = 0L
+    private var lastPoint = 0L
+    private var lowAccuracy = false
+    private var quality = MagneticQuality()
 
-    @Volatile
-    private var declination: Float? = null
-
-    private val directionRes = intArrayOf(
-        R.string.compass_n,
-        R.string.compass_ne,
-        R.string.compass_e,
-        R.string.compass_se,
-        R.string.compass_s,
-        R.string.compass_sw,
-        R.string.compass_w,
-        R.string.compass_nw
+    private val directions = intArrayOf(
+        R.string.compass_n, R.string.compass_ne, R.string.compass_e, R.string.compass_se,
+        R.string.compass_s, R.string.compass_sw, R.string.compass_w, R.string.compass_nw
     )
 
+    fun direction(angle: Float) =
+        getApplication<Application>().getString(directions[(angle / 45f).roundToInt() % 8])
+
+    fun toggleLock() {
+        val s = current.value
+        current.value = s.copy(locked = if (s.locked == null) s.live else null)
+    }
+
+    fun target(angle: Float?) {
+        current.value = current.value.copy(target = angle?.let(Bearing::normalize))
+    }
+
     private val listener = object : SensorHub.Listener {
+        override fun onAccuracy(type: Int, accuracy: Int) {
+            if (type == Sensor.TYPE_MAGNETIC_FIELD) lowAccuracy = accuracy <= SensorManager.SENSOR_STATUS_ACCURACY_LOW
+        }
+
         override fun onSensor(type: Int, values: FloatArray, timestampNanos: Long) {
             when (type) {
                 Sensor.TYPE_ACCELEROMETER -> accel = values.copyInto(accel ?: FloatArray(3), endIndex = 3)
@@ -59,59 +72,60 @@ class CompassViewModel(application: Application) : AndroidViewModel(application)
             }
             val a = accel ?: return
             val m = mag ?: return
-
             val now = SystemClock.elapsedRealtime()
-            if (now - lastEmit < 50L) return
-
-            val heading = Attitude.headingDegrees(a, m)
-            if (!heading.isFinite()) {
-                _state.value = UiState(declination = declination, warning = true)
-                return
-            }
-            smoothed = Attitude.smoothHeading(smoothed, heading, 0.16f)
+            val elapsed = now - lastEmit
+            if (elapsed < 50L) return
             lastEmit = now
-
-            val reference = declination
-            val corrected = ((smoothed + (reference ?: 0f)) % 360f + 360f) % 360f
-            val index = ((corrected / 45f).roundToInt()) % 8
+            val s = current.value
             val field = Attitude.fieldStrength(m)
-
-            _state.value = UiState(
-                azimuth = corrected,
-                direction = getApplication<Application>().getString(directionRes[index]),
-                field = field,
-                declination = reference,
-                warning = field < 20f || field > 85f,
-                ready = true
+            if (!field.isFinite()) return
+            val curve = if (now - lastPoint >= 250L) {
+                lastPoint = now
+                s.curve.takeLast(79) + field.toDouble()
+            } else s.curve
+            val heading = Attitude.headingDegrees(a, m)
+            smoothed = if (heading.isFinite()) Bearing.follow(smoothed, heading, elapsed) else Float.NaN
+            current.value = s.copy(
+                live = smoothed.takeIf(Float::isFinite)?.let { Bearing.normalize(it + (s.declination ?: 0f)) },
+                field = field, curve = curve,
+                warning = quality.assess(field, lowAccuracy, heading.isFinite())
             )
         }
     }
 
     init {
         viewModelScope.launch {
-            LiangApp.instance.prefs.configuredDeclination.collect { declination = it?.takeIf(Float::isFinite) }
+            LiangApp.instance.prefs.configuredDeclination.collect { value ->
+                val s = current.value
+                val reference = value?.takeIf(Float::isFinite)
+                // 保留原来的物理方向，按新基准同步换算锁定值与标记。
+                val shift = (reference ?: 0f) - (s.declination ?: 0f)
+                fun adjust(angle: Float?) = angle?.let { Bearing.normalize(it + shift) }
+                current.value = s.copy(declination = reference, live = adjust(s.live),
+                    locked = adjust(s.locked), target = adjust(s.target))
+            }
         }
     }
 
     fun start(): Boolean {
-        hub.start(
-            listener,
-            intArrayOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_MAGNETIC_FIELD),
-            SensorManager.SENSOR_DELAY_GAME
-        )
-        return hub.registeredCount == 2
+        hub.start(listener, intArrayOf(Sensor.TYPE_ACCELEROMETER, Sensor.TYPE_MAGNETIC_FIELD),
+            SensorManager.SENSOR_DELAY_GAME)
+        if (hub.registeredCount == 2) return true
+        stop()
+        return false
     }
 
     fun stop() {
         hub.stop()
-        smoothed = Float.NaN
         accel = null
         mag = null
-        _state.value = UiState(declination = declination)
+        smoothed = Float.NaN
+        lowAccuracy = false
+        lastEmit = 0L
+        lastPoint = 0L
+        quality = MagneticQuality()
+        current.value = current.value.copy(live = null, warning = null, field = null, curve = emptyList())
     }
 
-    override fun onCleared() {
-        hub.stop()
-        super.onCleared()
-    }
+    override fun onCleared() = stop()
 }

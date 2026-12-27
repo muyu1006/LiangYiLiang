@@ -16,7 +16,7 @@
                 android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card">
                 <ImageButton android:id="@+id/indicator"
                     android:layout_width="164dp" android:layout_height="164dp" android:layout_gravity="center"
-                    android:layout_marginTop="28dp" android:layout_marginBottom="28dp" android:background="@drawable/bg_power" android:foreground="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_power" app:tint="@color/power_icon" android:contentDescription="@string/torch_switch"/>
+                    android:layout_marginTop="12dp" android:layout_marginBottom="16dp" android:background="@drawable/bg_power" android:foreground="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_power" app:tint="@color/power_icon" android:contentDescription="@string/torch_switch"/>
                 <TextView android:id="@+id/tvState" style="@style/Text.Section"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/torch_state_off" android:gravity="center" android:layout_marginBottom="16dp"/>
@@ -36,6 +36,17 @@
                 <TextView android:id="@+id/chipSos" style="@style/Segment"
                     android:layout_width="0dp" android:layout_height="match_parent"
                     android:text="@string/torch_mode_sos" android:layout_weight="1"/>
+            </LinearLayout>
+            <LinearLayout style="@style/InstrumentPanel">
+                <Button android:id="@+id/timer" style="@style/InstrumentLink" android:text="@string/light_none"/>
+                <TextView android:id="@+id/brightnessLabel" style="@style/InstrumentLabel" android:text="@string/light_brightness_label" android:labelFor="@id/brightness"/>
+                <SeekBar android:id="@+id/brightness" android:layout_width="match_parent" android:layout_height="48dp"
+                    android:saveEnabled="false"/>
+                <TextView android:id="@+id/frequencyLabel" style="@style/InstrumentLabel"
+                    android:layout_marginTop="8dp" android:text="@string/light_frequency_label" android:labelFor="@id/frequency"/>
+                <SeekBar android:id="@+id/frequency" android:layout_width="match_parent" android:layout_height="48dp"
+                    android:max="15" android:saveEnabled="false"/>
+                <TextView style="@style/InstrumentHint" android:text="@string/light_note"/>
             </LinearLayout>
             <TextView style="@style/Text.Tag"
                 android:layout_width="match_parent" android:layout_height="wrap_content"

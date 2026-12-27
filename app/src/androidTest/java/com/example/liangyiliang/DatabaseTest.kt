@@ -38,6 +38,28 @@ class DatabaseTest {
 
     @After fun close() = db.close()
 
+    @Test fun acousticReportRoundTripKeepsSamplesAndLegacyRows() = runBlocking {
+        val report = RecordEntity(type = "DECIBEL", value = 77.03, unit = "dB",
+            extra = """{"valueKind":"leq","durationSec":2,"overSec":1,"threshold":70,"leq":77.03,"curveDb":[60,80]}""")
+        records.insert(report)
+        val reading = Reading(records.loadAll().single())
+        assertEquals(listOf(60.0, 80.0), reading.soundCurve())
+        assertTrue(reading.details().contains("1.00 秒"))
+        assertTrue(reading.details().contains("77.0 dB"))
+        assertTrue(Reading(report.copy(extra = """{"curveDb":[50,null]}""")).soundCurve().isEmpty())
+        assertTrue(Reading(report.copy(extra = """{"peak":65}""")).soundCurve().isEmpty())
+        assertTrue(Reading(lux.copy(extra = report.extra)).soundCurve().isEmpty())
+    }
+
+    @Test fun bearingDetailsSeparateLockTargetAndReference() {
+        val row = RecordEntity(type = "AZIMUTH", value = 359.0, unit = "°",
+            extra = """{"locked":true,"target":1,"turn":2,"northReference":"magnetic"}""")
+        val detail = Reading(row).details()
+        assertTrue(detail.contains("已锁定方位"))
+        assertTrue(detail.contains("1°") && detail.contains("2°"))
+        assertTrue(detail.contains("磁北"))
+    }
+
     @Test fun insertQueryAndFilter() = runBlocking {
         val id = records.insert(lux)
         records.insert(old)

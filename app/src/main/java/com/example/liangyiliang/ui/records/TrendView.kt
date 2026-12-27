@@ -32,8 +32,13 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val end get() = width - 7 * dp
 
     fun bind(summary: Summary) {
-        values = summary.points
-        daily = summary.metric == null
+        plot(summary.points, summary.metric == null)
+    }
+
+    fun plot(points: List<Double>, counts: Boolean = false) {
+        if (values === points && daily == counts) return
+        values = points
+        daily = counts
         rebuild()
         invalidate()
     }
@@ -60,7 +65,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             // 水平切线保证相邻读数之间不产生额外峰值。
             if (index == 0) stroke.moveTo(x, y)
             else stroke.cubicTo(x - step / 2, lastY, x - step / 2, y, x, y)
-            if (index < values.lastIndex) samples.addCircle(x, y, 2.25f * dp, Path.Direction.CW)
+            if (values.size <= 24 && index < values.lastIndex) samples.addCircle(x, y, 2.25f * dp, Path.Direction.CW)
             lastY = y
         }
         shade.set(stroke)

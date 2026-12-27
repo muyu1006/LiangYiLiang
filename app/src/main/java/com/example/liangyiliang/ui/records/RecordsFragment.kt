@@ -331,6 +331,14 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         content.title.text = reading.name
         content.tvValue.text = reading.value
         content.tvMeta.text = Format.fullTime(entity.createdAt)
+        val curve = reading.soundCurve()
+        if (curve.isNotEmpty()) {
+            content.curveTitle.text = getString(R.string.noise_history,
+                Format.one(curve.min().toFloat()), Format.one(curve.max().toFloat()))
+            content.curveTitle.isVisible = true
+            content.soundPlot.isVisible = true
+            content.soundPlot.plot(curve)
+        }
         content.tvExtra.text = reading.details()
         content.tvExtra.isVisible = content.tvExtra.text.isNotBlank()
         content.raw.isVisible = reading.type == RecordType.UNKNOWN || entity.extra.isNotBlank() ||

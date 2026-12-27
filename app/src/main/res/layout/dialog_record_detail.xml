@@ -15,6 +15,10 @@
         <TextView android:id="@+id/tvExtra" style="@style/Text.Body" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp" android:lineSpacingExtra="6dp"
             android:textColor="@color/text_primary"/>
+        <TextView android:id="@+id/curveTitle" style="@style/InstrumentHint"
+            android:visibility="gone"/>
+        <com.example.liangyiliang.ui.records.TrendView android:id="@+id/soundPlot"
+            android:layout_width="match_parent" android:layout_height="96dp" android:visibility="gone"/>
         <Button android:id="@+id/raw" style="@style/Action.More" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="@string/history_raw"/>
         <Button android:id="@+id/btnDelete" style="@style/Action.Danger" android:layout_width="match_parent"

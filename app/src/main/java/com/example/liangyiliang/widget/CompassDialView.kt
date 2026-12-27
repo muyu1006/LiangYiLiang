@@ -13,7 +13,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * 罗盘：表盘相对手机反向旋转，使 N 刻度始终指向地理北，顶部固定标记指向手机朝向。
+ * 罗盘：表盘相对手机反向旋转，使 N 刻度始终指向当前北向基准，顶部固定标记指向手机朝向。
  */
 class CompassDialView @JvmOverloads constructor(
     context: Context,
@@ -38,6 +38,15 @@ class CompassDialView @JvmOverloads constructor(
         val normalized = ((value % 360f) + 360f) % 360f
         if (kotlin.math.abs(normalized - azimuth) < 0.05f) return
         azimuth = normalized
+        invalidate()
+    }
+
+    private var target: Float? = null
+    private val amber = context.getColor(R.color.amber)
+
+    fun mark(degrees: Float?) {
+        if (target == degrees) return
+        target = degrees
         invalidate()
     }
 
@@ -131,6 +140,15 @@ class CompassDialView @JvmOverloads constructor(
         path.lineTo(cx - 7f * density, cy - radius - 15f * density)
         path.close()
         canvas.drawPath(path, needlePaint)
+
+        target?.let { angle ->
+            canvas.withRotation(angle - azimuth, cx, cy) {
+                needlePaint.color = amber
+                drawCircle(cx, cy - radius, 6f * density, needlePaint)
+                needlePaint.color = toneSurface
+                drawCircle(cx, cy - radius, 2.5f * density, needlePaint)
+            }
+        }
 
         // 中心轴
         needlePaint.color = toneSurface

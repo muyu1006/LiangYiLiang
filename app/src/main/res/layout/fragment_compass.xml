@@ -18,7 +18,7 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
                 android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card">
                 <com.example.liangyiliang.widget.CompassDialView android:id="@+id/dial"
-                    android:layout_width="match_parent" android:layout_height="294dp"/>
+                    android:layout_width="match_parent" android:layout_height="248dp"/>
                 <LinearLayout style="@style/CardRow" android:baselineAligned="false"
                     android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
                     <TextView android:id="@+id/tvAzimuth" style="@style/Readout"
@@ -30,6 +30,15 @@
                 <TextView android:id="@+id/tvNorthReference" style="@style/Text.Tag"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="@string/compass_magnetic_north" android:gravity="center"/>
+                <TextView android:id="@+id/lockedHint" style="@style/InstrumentHint"
+                    android:gravity="center" android:text="@string/bearing_locked" android:visibility="gone"/>
+                <TextView android:id="@+id/deviation" style="@style/InstrumentLabel"
+                    android:gravity="center" android:layout_marginTop="8dp" android:textColor="@color/amber" android:visibility="gone"/>
+                <LinearLayout style="@style/CardRow" android:layout_marginTop="12dp">
+                    <Button android:id="@+id/lock" style="@style/InstrumentButton" android:text="@string/bearing_lock"/>
+                    <Button android:id="@+id/mark" style="@style/InstrumentButton" android:layout_marginStart="8dp" android:text="@string/bearing_mark"/>
+                </LinearLayout>
+                <Button android:id="@+id/setTarget" style="@style/InstrumentLink" android:text="@string/bearing_target"/>
             </LinearLayout>
             <TextView android:id="@+id/tvWarning" style="@style/Text.Tag.Warning"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -56,6 +65,14 @@
                         android:layout_width="match_parent" android:layout_height="wrap_content"
                         android:text="@string/placeholder_empty" android:minHeight="48dp" android:textColor="@color/accent" android:foreground="?attr/selectableItemBackground" android:focusable="true"/>
                 </LinearLayout>
+            </LinearLayout>
+            <LinearLayout style="@style/InstrumentPanel">
+                <TextView style="@style/InstrumentLabel" android:text="@string/bearing_plot"/>
+                <com.example.liangyiliang.ui.records.TrendView android:id="@+id/fieldPlot"
+                    android:layout_width="match_parent" android:layout_height="86dp" android:layout_marginTop="8dp"/>
+                <TextView android:id="@+id/fieldRange" style="@style/InstrumentHint"/>
+                <Button android:id="@+id/guide" style="@style/InstrumentLink" android:text="@string/bearing_guide"/>
+                <TextView style="@style/InstrumentHint" android:text="@string/bearing_north"/>
             </LinearLayout>
             <TextView style="@style/Text.Tag"
                 android:layout_width="match_parent" android:layout_height="wrap_content"

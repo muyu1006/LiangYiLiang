@@ -63,6 +63,6 @@ class MeasurementTest {
         val flashes = BlinkPattern.sos
         assertEquals(listOf(1,1,1,3,3,3,1,1,1).map { it * 170L }, flashes.map { it.onMs })
         assertEquals(listOf(1,1,3,1,1,3,1,1,7).map { it * 170L }, flashes.map { it.offMs })
-        assertEquals(1070L, BlinkPattern.slow.single().let { it.onMs + it.offMs })
+        assertEquals(1000L, BlinkPattern.custom(10).single().let { it.onMs + it.offMs })
     }
 }

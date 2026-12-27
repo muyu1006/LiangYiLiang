@@ -8,12 +8,13 @@ import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.audio.AudioEngine
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
-import com.example.liangyiliang.domain.DecibelStats
 import com.example.liangyiliang.domain.SoundLevel
+import com.example.liangyiliang.domain.SoundSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
 
 /**
@@ -33,6 +34,13 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
         val grade: SoundLevel.Grade = SoundLevel.Grade.VERY_QUIET,
         val history: FloatArray = FloatArray(HISTORY_SIZE),
         val head: Int = 0,
+        val finished: Boolean = false,
+        val durationSec: Int = 0,
+        val threshold: Int = 70,
+        val elapsed: Double = 0.0,
+        val overSec: Double = 0.0,
+        val leq: Double? = null,
+        val curve: List<Double> = emptyList(),
         val offset: Int = 94
     )
 
@@ -41,16 +49,16 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
 
     private val history = FloatArray(HISTORY_SIZE)
     private var head = 0
-    private var stats = DecibelStats()
+    private var session = SoundSession(rate = AudioEngine.SAMPLE_RATE)
     private var offset: Int? = null
 
     private val engine = AudioEngine(listener = object : AudioEngine.Listener {
         override fun onFrame(dbfs: Float, rms: Float, samples: ShortArray, count: Int) {
-            handleFrame(dbfs)
+            handleFrame(dbfs, count)
         }
 
         override fun onFailure() {
-            _state.value = _state.value.copy(running = false, failed = true)
+            if (_state.value.running) _state.value = _state.value.copy(running = false, failed = true)
         }
     })
 
@@ -68,7 +76,7 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun start(): Boolean {
-        if (_state.value.running) return true
+        if (_state.value.running || _state.value.finished) return true
         _state.value = _state.value.copy(running = true, failed = false)
         if (engine.start()) return true
         _state.value = _state.value.copy(running = false, failed = true)
@@ -80,25 +88,53 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
         _state.value = _state.value.copy(running = false)
     }
 
-    @Synchronized
-    fun reset() {
-        head = 0
-        stats = DecibelStats()
-        history.fill(0f)
-        val previous = _state.value
-        _state.value = UiState(running = previous.running, failed = previous.failed, offset = offset ?: previous.offset)
+    fun finish() {
+        pause()
+        if (_state.value.hasSample) {
+            _state.value = _state.value.copy(finished = true, curve = session.finalCurve())
+        }
+    }
+
+    fun restart(seconds: Int = session.durationSec, threshold: Int = session.threshold): Boolean {
+        pause()
+        session = SoundSession(seconds, threshold, AudioEngine.SAMPLE_RATE)
+        clear()
+        return start()
     }
 
     @Synchronized
-    private fun handleFrame(dbfs: Float) {
+    fun reset() {
+        session = SoundSession(session.durationSec, session.threshold, AudioEngine.SAMPLE_RATE)
+        clear()
+    }
+
+    private fun clear() {
+        head = 0
+        history.fill(0f)
+        val previous = _state.value
+        _state.value = UiState(running = previous.running, failed = previous.failed,
+            durationSec = session.durationSec, threshold = session.threshold, offset = offset ?: previous.offset)
+    }
+
+    @Synchronized
+    private fun handleFrame(dbfs: Float, count: Int) {
+        if (!_state.value.running) return
         val calibrationOffset = offset ?: return
         val db = SoundLevel.relativeDb(dbfs, calibrationOffset)
-        if (!stats.add(db, SystemClock.elapsedRealtime())) return
+        if (!session.add(db, count, SystemClock.elapsedRealtime())) return
+        val stats = session.stats
         history[head] = SoundLevel.normalize(db)
         head = (head + 1) % HISTORY_SIZE
 
         _state.value = UiState(
-            running = true,
+            running = !session.complete,
+            finished = session.complete,
+            elapsed = session.elapsed,
+            threshold = session.threshold,
+            durationSec = session.durationSec,
+            overSec = session.overSec,
+            leq = session.leq,
+            curve = if (session.complete) session.finalCurve() else session.curve,
             hasSample = true,
             db = db,
             peak = stats.peak,
@@ -110,6 +146,13 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
             head = head,
             offset = calibrationOffset
         )
+        // AudioEngine 在采集线程持有回调锁。回到主线程停止，不在锁内等待采集线程。
+        if (session.complete) {
+            val completed = session
+            viewModelScope.launch {
+                if (session === completed) engine.stop()
+            }
+        }
     }
 
     fun snapshot(): RecordEntity? {
@@ -121,11 +164,16 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
             .put("min", s.min.toDouble())
             .put("avg", s.avg.toDouble())
             .put("offset", s.offset)
-            .put("valueKind", "current")
+            .put("valueKind", if (s.finished) "leq" else "current")
+            .put("durationSec", s.elapsed)
+            .put("threshold", s.threshold)
+            .put("overSec", s.overSec)
+            .put("leq", s.leq)
+            .put("curveDb", JSONArray(s.curve))
             .toString()
         return RecordEntity(
             type = RecordType.DECIBEL.key,
-            value = s.db.toDouble(),
+            value = if (s.finished) s.leq ?: return null else s.db.toDouble(),
             unit = RecordType.DECIBEL.unit,
             extra = extra
         )

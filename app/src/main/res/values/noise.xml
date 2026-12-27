@@ -1,0 +1,22 @@
+<resources>
+    <string name="noise_limit">提醒阈值　%1$d dB</string>
+    <string name="noise_limit_title">设置噪声提醒</string>
+    <string name="noise_limit_help">输入 20–110 dB。超过阈值时显示提醒并累计时长。确认后清空本次统计，开始新测量。</string>
+    <string name="noise_timer">定时测量</string>
+    <string name="noise_timer_value">定时 %1$d 秒</string>
+    <string name="noise_timer_help">输入 1–3600 秒，填 0 连续测量。确认后清空本次统计并重新开始，暂停期间不计时。</string>
+    <string name="noise_elapsed">已测 %1$s 秒</string>
+    <string name="noise_left">剩余 %1$d 秒</string>
+    <string name="noise_alert">超过 %1$d dB</string>
+    <string name="noise_over">累计超限 %1$s 秒</string>
+    <string name="noise_equivalent">估算 Leq　%1$s dB</string>
+    <string name="noise_curve">本次声级趋势</string>
+    <string name="noise_axis">开始 → %1$s 秒　·　区间 Leq 估算 %2$s–%3$s dB</string>
+    <string name="noise_wait">累计两个区间后显示曲线</string>
+    <string name="noise_report">测量报告</string>
+    <string name="noise_details">有效测量 %1$s 秒　·　阈值 %2$d dB\n累计超限 %3$s 秒，占 %4$s%%\n最小 %5$s　·　最大 %6$s dB\n算术平均 %7$s　·　估算 Leq %8$s dB\n校准偏移 +%9$d dB</string>
+    <string name="noise_finish">结束并查看报告</string>
+    <string name="noise_again">重新测量</string>
+    <string name="noise_save">保存报告</string>
+    <string name="noise_history">声级趋势 · 区间 Leq 估算 %1$s–%2$s dB</string>
+</resources>

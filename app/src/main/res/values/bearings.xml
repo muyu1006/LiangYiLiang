@@ -1,0 +1,21 @@
+<resources>
+    <string name="bearing_lock">锁定方位</string>
+    <string name="bearing_unlock">解除锁定</string>
+    <string name="bearing_mark">标记当前</string>
+    <string name="bearing_target">设定目标角度</string>
+    <string name="bearing_target_hint">输入 0–359°，当前北向为 0°，正东为 90°。表盘上的橙色圆点标记目标。</string>
+    <string name="bearing_clear">清除目标</string>
+    <string name="bearing_locked">已锁定 · 偏差以锁定值为准，磁场仍实时更新</string>
+    <string name="bearing_right">向右转 %1$s°</string>
+    <string name="bearing_left">向左转 %1$s°</string>
+    <string name="bearing_aligned">已对准</string>
+    <string name="bearing_delta">目标 %1$s°　·　%2$s</string>
+    <string name="bearing_plot">磁场变化 · 最近 80 点</string>
+    <string name="bearing_range">从左到右由旧到新　%1$s–%2$s μT</string>
+    <string name="bearing_weak">磁场偏弱，方向可能失准。请移开磁吸配件，换位置复测。</string>
+    <string name="bearing_low">磁力计精度较低。请按下方引导校准后再读数。</string>
+    <string name="bearing_invalid">暂时无法判断方向。请将手机平放，远离干扰后再试。</string>
+    <string name="bearing_guide">校准指南针</string>
+    <string name="bearing_steps">① 移开磁吸壳，远离音箱和金属桌面。\n\n② 握稳手机，在开阔处缓慢画几次横向的 8 字，同时轻轻转动手腕。\n\n③ 平放手机，观察方位与磁场曲线。若提示仍在，换位置后重试。此操作由系统传感器自行校正。</string>
+    <string name="bearing_north">磁北由磁力计测得。真北指向地理北极。点磁偏角输入当地数值，东偏为正、西偏为负，选择“磁北”可恢复。切换基准时锁定和目标角度会一起换算。</string>
+</resources>
