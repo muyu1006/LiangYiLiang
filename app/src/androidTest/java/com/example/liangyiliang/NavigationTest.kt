@@ -14,31 +14,34 @@ import com.example.liangyiliang.data.RecordType
 import com.example.liangyiliang.game.GameCenterFragment
 import com.example.liangyiliang.game.GameFragment
 import com.example.liangyiliang.game.GameHomeFragment
-import com.example.liangyiliang.ui.calibration.CalibrationFragment
-import com.example.liangyiliang.ui.home.HomeFragment
-import com.example.liangyiliang.ui.home.ModuleType
-import com.example.liangyiliang.ui.lab.SensorLabFragment
-import com.example.liangyiliang.ui.altitude.AltitudeFragment
-import com.example.liangyiliang.ui.compass.CompassFragment
-import com.example.liangyiliang.ui.decibel.DecibelFragment
-import com.example.liangyiliang.ui.env.EnvCheckFragment
-import com.example.liangyiliang.ui.home.ModuleCatalog
-import com.example.liangyiliang.ui.light.LightFragment
-import com.example.liangyiliang.ui.level.LevelFragment
-import com.example.liangyiliang.ui.spectrum.SpectrumFragment
-import com.example.liangyiliang.ui.torch.TorchFragment
-import com.example.liangyiliang.ui.records.RecordAdapter
-import com.example.liangyiliang.ui.records.RecordRow
-import com.example.liangyiliang.ui.records.RecordsFragment
-import com.example.liangyiliang.ui.settings.SettingsFragment
 import com.example.liangyiliang.game.GameMode
 import com.example.liangyiliang.game.GameRecordsFragment
 import com.example.liangyiliang.game.profile.Achievements
 import com.example.liangyiliang.game.skin.BallSkins
 import com.example.liangyiliang.game.ui.AchievementsFragment
 import com.example.liangyiliang.game.ui.SkinShopFragment
+import com.example.liangyiliang.ui.altitude.AltitudeFragment
+import com.example.liangyiliang.ui.calibration.CalibrationFragment
+import com.example.liangyiliang.ui.compass.CompassFragment
+import com.example.liangyiliang.ui.decibel.DecibelFragment
+import com.example.liangyiliang.ui.env.EnvCheckFragment
 import com.example.liangyiliang.ui.home.FavoriteTools
+import com.example.liangyiliang.ui.home.FavoritesFragment
+import com.example.liangyiliang.ui.home.HomeFragment
+import com.example.liangyiliang.ui.home.ModuleCatalog
+import com.example.liangyiliang.ui.home.ModuleType
 import com.example.liangyiliang.ui.lab.LessonDialog
+import com.example.liangyiliang.ui.lab.SensorLabFragment
+import com.example.liangyiliang.ui.level.LevelFragment
+import com.example.liangyiliang.ui.light.LightFragment
+import com.example.liangyiliang.ui.records.Category
+import com.example.liangyiliang.ui.records.RecordAdapter
+import com.example.liangyiliang.ui.records.RecordRow
+import com.example.liangyiliang.ui.records.RecordsFragment
+import com.example.liangyiliang.ui.settings.DeviceInfo
+import com.example.liangyiliang.ui.settings.SettingsFragment
+import com.example.liangyiliang.ui.spectrum.SpectrumFragment
+import com.example.liangyiliang.ui.torch.TorchFragment
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
@@ -388,6 +391,69 @@ class NavigationTest {
                 it.checkTab(R.id.navRecords)
                 assertTrue(it.findViewById<ViewGroup>(R.id.filterRow).getChildAt(index).isSelected)
             }
+        }
+    }
+
+    @Test fun environmentSubfilterRestoresAndShowsOnlyLight() {
+        val repo = LiangApp.instance.records
+        val id = runBlocking { repo.insert(RecordEntity(type = "LUX", value = 73.0, unit = "lx")) }
+        try {
+            launch().use { scenario ->
+                scenario.onMain {
+                    tap(R.id.navRecords)
+                    findViewById<ViewGroup>(R.id.categories).getChildAt(Category.ENVIRONMENT.ordinal).performClick()
+                    findViewById<ViewGroup>(R.id.filterRow).getChildAt(1).performClick()
+                    tap(R.id.navProfile)
+                    tap(R.id.navRecords)
+                }
+                scenario.recreate()
+                scenario.await {
+                    val rows = (it.findViewById<RecyclerView>(R.id.list).adapter as RecordAdapter).currentList
+                    val entries = rows.filterIsInstance<RecordRow.Item>()
+                    entries.any { item -> item.entity.id == id } && entries.all { item -> item.entity.type == "LUX" }
+                }
+                scenario.onMain {
+                    assertTrue(findViewById<ViewGroup>(R.id.categories).getChildAt(Category.ENVIRONMENT.ordinal).isSelected)
+                    assertTrue(findViewById<ViewGroup>(R.id.filterRow).getChildAt(1).isSelected)
+                }
+            }
+        } finally {
+            runBlocking { repo.deleteById(id) }
+        }
+    }
+
+    @Test fun profileUsesCurrentBuildAndSharedFavorites() {
+        val prefs = LiangApp.instance.prefs
+        val previous = runBlocking { prefs.favoriteTools.first() }
+        try {
+            runBlocking { prefs.setFavoriteTools("level,compass") }
+            launch().use { scenario ->
+                scenario.onMain {
+                    tap(R.id.navProfile)
+                    val device = DeviceInfo(this)
+                    assertEquals(6, device.hardware.size)
+                    assertEquals(ModuleCatalog.build(this).count { it.available }, device.supported.size)
+                    assertTrue(findViewById<TextView>(R.id.deviceName).text.contains(android.os.Build.MODEL))
+                    val about = findViewById<View>(R.id.rowAbout)
+                    assertTrue(about.findViewById<TextView>(R.id.value).text.contains(BuildConfig.VERSION_NAME))
+                }
+                scenario.await { it.findViewById<View>(R.id.rowFavorites).hasOnClickListeners() }
+                scenario.onMain {
+                    tap(R.id.rowFavorites)
+                    checkPage(FavoritesFragment::class.java, 1)
+                    tap(R.id.reset)
+                    tap(R.id.save)
+                }
+                scenario.await { it.findViewById<View>(R.id.rowFavorites) != null }
+                scenario.onMain { tap(R.id.navMeasure) }
+                scenario.await {
+                    val row = it.findViewById<ViewGroup>(R.id.favorites).getChildAt(0) as? ViewGroup
+                    row?.getChildAt(0)?.findViewById<TextView>(R.id.title)?.text == it.getString(R.string.module_decibel)
+                }
+                assertEquals(FavoriteTools.defaults, FavoriteTools.decode(runBlocking { prefs.favoriteTools.first() }))
+            }
+        } finally {
+            runBlocking { prefs.setFavoriteTools(previous) }
         }
     }
 

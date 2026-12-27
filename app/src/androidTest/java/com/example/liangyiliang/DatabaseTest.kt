@@ -5,12 +5,16 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.liangyiliang.data.AppDatabase
+import com.example.liangyiliang.data.PrefsRepository
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordRepository
 import com.example.liangyiliang.data.RecordType
 import com.example.liangyiliang.game.GameRepository
 import com.example.liangyiliang.game.data.GameDatabase
 import com.example.liangyiliang.game.data.GameScoreEntity
+import com.example.liangyiliang.ui.records.History
+import com.example.liangyiliang.ui.records.HistoryFilter
+import com.example.liangyiliang.ui.records.Reading
 import com.example.liangyiliang.ui.records.extraJson
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -69,6 +73,59 @@ class DatabaseTest {
         assertTrue(records.all.first().isEmpty())
         records.restore(listOf(saved))
         assertEquals(saved, records.loadAll().single())
+    }
+
+    @Test fun lightSummaryTracksDeleteAndUndo() = runBlocking {
+        val saved = lux.copy(id = records.insert(lux))
+        records.insert(lux.copy(value = 206.0, createdAt = 2))
+        suspend fun history() = History.build(records.all.first(), HistoryFilter(type = RecordType.LUX))
+        assertEquals(listOf(123.0, 206.0), history().summary.points)
+        records.delete(saved)
+        assertEquals(1, history().summary.count)
+        assertEquals(1, history().lights.size)
+        records.restore(listOf(saved))
+        assertEquals(listOf(123.0, 206.0), history().summary.points)
+        assertEquals(2, history().lights.size)
+    }
+
+    @Test fun typedDetailsKeepNotesAndTolerateMalformedAndUnknownExtras() {
+        val unknown = Reading(old)
+        assertTrue(unknown.name.contains("V0"))
+        assertTrue(unknown.details().contains("旧"))
+        assertFalse(unknown.details().contains("{bad"))
+        assertFalse(Reading(lux.copy(extra = "{bad")).details().contains("{bad"))
+        val tilt = Reading(lux.copy(type = "TILT", unit = "°", extra = """{"tiltX":1.2,"tiltY":-2.3}"""))
+        assertTrue(tilt.details().contains("-2.3°"))
+        val decibel = Reading(lux.copy(type = "DECIBEL", unit = "dB", extra = """{"max":78,"avg":56}"""))
+        assertTrue(decibel.details().contains("78 dB"))
+        assertEquals("北", Reading(lux.copy(type = "AZIMUTH", unit = "°", value = 359.0)).status)
+        assertTrue(Reading(lux.copy(type = "ALTITUDE", unit = "m", extra = """{"pressureHpa":1012}"""))
+            .details().contains("1012 hPa"))
+        assertTrue(Reading(lux.copy(type = "ENV", unit = "分", extra = """{"avgLux":440}"""))
+            .details().contains("440 lx"))
+    }
+
+    @Test fun settingsDistinguishMagneticNorthFromManualZero() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val prefs = PrefsRepository(context)
+        val before = prefs.configuredDeclination.first()
+        val theme = prefs.themeOnce()
+        val offset = prefs.dbOffsetOnce()
+        try {
+            prefs.clearDeclination()
+            assertNull(prefs.configuredDeclination.first())
+            prefs.setDeclination(0f)
+            prefs.setTheme(PrefsRepository.THEME_SYSTEM)
+            prefs.setDbOffset(92)
+            val reopened = PrefsRepository(context)
+            assertEquals(0f, reopened.configuredDeclination.first()!!, 0f)
+            assertEquals(PrefsRepository.THEME_SYSTEM, reopened.themeOnce())
+            assertEquals(92, reopened.dbOffsetOnce())
+        } finally {
+            if (before == null) prefs.clearDeclination() else prefs.setDeclination(before)
+            prefs.setTheme(theme)
+            prefs.setDbOffset(offset)
+        }
     }
 
     @Test fun pairedGameScoresAreIndependentOfMeasurements() = runBlocking {
