@@ -4,7 +4,9 @@ import android.graphics.Canvas
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.LinearLayout
+import androidx.activity.OnBackPressedCallback
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -58,7 +60,14 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         super.onCreate(savedInstanceState)
         val category = Category.entries.find { it.name == savedInstanceState?.getString("category") } ?: Category.ALL
         val type = category.types.find { it.key == savedInstanceState?.getString("record_filter") }
-        selection.value = HistoryFilter(category, type)
+        fun time(key: String) = savedInstanceState?.takeIf { it.containsKey(key) }?.getLong(key)
+        selection.value = HistoryFilter(category, type, savedInstanceState?.getString("keyword").orEmpty(),
+            savedInstanceState?.getBoolean("starred") == true, time("from"), time("through"))
+    }
+
+    private var selected: Set<Long>? = null
+    private val exitBatch = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = batch(null)
     }
 
     private val reload = MutableStateFlow(0)
@@ -67,13 +76,25 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         _binding = FragmentRecordsBinding.bind(view)
         val b = binding
-        adapter = RecordAdapter(::showDetail, ::selectLightRecords) { none ->
+        adapter = RecordAdapter(
+            { row -> if (selected != null) toggle(row) else showDetail(row) },
+            { chooseSeries(true) }, { chooseSeries(false) }, ::toggle
+        ) { none ->
             if (none) (requireActivity() as MainActivity).openMeasure() else select(HistoryFilter())
         }
         adapter.stateRestorationPolicy = RecyclerView.Adapter.StateRestorationPolicy.PREVENT_WHEN_EMPTY
         b.list.layoutManager = LinearLayoutManager(requireContext())
         b.list.adapter = adapter
         b.list.itemAnimator = null
+        b.filter.setOnClickListener { popup = filterDialog(selection.value, ::select) }
+        b.multiple.setOnClickListener { batch(if (selected == null) emptySet() else null) }
+        b.manage.setOnClickListener { (requireActivity() as MainActivity).open(MaintenanceFragment()) }
+        b.selectAll.setOnClickListener {
+            val rows = current?.visible ?: return@setOnClickListener
+            batch(if (selected?.size == rows.size) emptySet() else rows.mapTo(hashSetOf()) { it.id })
+        }
+        b.batchDelete.setOnClickListener { selectedRows().takeIf { it.isNotEmpty() }?.let(::confirmDelete) }
+        b.batchCsv.setOnClickListener { selectedRows().takeIf { it.isNotEmpty() }?.let(::exportSelected) }
         b.btnAction.setOnClickListener { current?.let { requestCsv(it) } }
         b.exportCsv.setOnClickListener { b.btnAction.performClick() }
         b.btnAction.isEnabled = false
@@ -105,7 +126,12 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
                     b.list.isVisible = true
                     val changed = current?.filter?.let { it != history.filter } ?: false
                     current = history
-                    b.exportCsv.isVisible = history.all.isNotEmpty()
+                    batch(selected?.let { ids ->
+                        if (history.visible.isEmpty()) null else history.visible.mapNotNullTo(hashSetOf()) {
+                            it.id.takeIf(ids::contains)
+                        }
+                    })
+                    b.multiple.isEnabled = history.visible.isNotEmpty()
                     b.btnAction.isEnabled = true
                     b.exportCsv.isEnabled = true
                     adapter.submitList(rows) { if (changed && _binding === b) b.list.scrollToPosition(0) }
@@ -146,7 +172,7 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
 
     private fun buildFilters() {
         for (category in Category.entries) {
-            val tab = chip(category.label, true) { select(HistoryFilter(category)) }
+            val tab = chip(category.label, true) { select(selection.value.copy(category = category, type = null)) }
             binding.categories.addView(tab, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         }
         buildTypes()
@@ -157,7 +183,7 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         binding.filterRow.removeAllViews()
         binding.filterScroll.isGone = category.types.size == 1
         (listOf(null) + category.types).forEachIndexed { index, type ->
-            val tag = chip(type?.toolName ?: getString(R.string.records_filter_all), false) { select(HistoryFilter(category, type)) }
+            val tag = chip(type?.toolName ?: getString(R.string.records_filter_all), false) { select(selection.value.copy(category = category, type = type)) }
             binding.filterRow.addView(tag, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
             ).apply { if (index > 0) marginStart = dp(8) })
@@ -167,6 +193,9 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
 
     private fun updateFilters() {
         val filter = selection.value
+        binding.conditions.isVisible = filter.narrowed
+        binding.conditions.text = filter.conditions
+        binding.filter.isSelected = filter.narrowed
         Category.entries.forEachIndexed { index, category ->
             binding.categories.getChildAt(index).isSelected = category == filter.category
         }
@@ -183,6 +212,8 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
     private fun select(next: HistoryFilter) {
         val before = selection.value
         if (next == before) return
+        batch(null)
+        binding.multiple.isEnabled = false
         binding.btnAction.isEnabled = false
         binding.exportCsv.isEnabled = false
         selection.value = next
@@ -196,36 +227,96 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         super.onSaveInstanceState(outState)
         outState.putString("category", selection.value.category.name)
         outState.putString("record_filter", selection.value.type?.key)
+        outState.putString("keyword", selection.value.keyword)
+        outState.putBoolean("starred", selection.value.favoriteOnly)
+        selection.value.from?.let { outState.putLong("from", it) }
+        selection.value.through?.let { outState.putLong("through", it) }
     }
 
-    private fun selectLightRecords() {
-        val records = current?.lights ?: return
-        if (records.size < 2) {
-            Toast.makeText(requireContext(), R.string.compare_need, Toast.LENGTH_SHORT).show()
-            return
+    private fun batch(ids: Set<Long>?) {
+        selected = ids
+        val active = ids != null
+        val size = ids?.size ?: 0
+        // 页面重建后，进入多选时再注册，让返回键优先于根页导航。
+        if (active && !exitBatch.isEnabled) {
+            requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, exitBatch)
+        } else if (!active && exitBatch.isEnabled) {
+            exitBatch.remove()
         }
-        val res = resources
-        val button = binding.list.findViewById<View>(R.id.btnCompareLight) ?: return
-        if (!button.isEnabled) return
-        button.isEnabled = false
+        exitBatch.isEnabled = active
+        binding.batch.isVisible = active
+        binding.btnAction.isVisible = !active
+        binding.exportCsv.isVisible = !active && current?.all?.isNotEmpty() == true
+        binding.multiple.setText(if (active) R.string.batch_end else R.string.batch_mode)
+        binding.selectedCount.text = getString(R.string.batch_count, size)
+        binding.batchCsv.isEnabled = size > 0
+        binding.batchDelete.isEnabled = size > 0
+        binding.selectAll.setText(if (size == current?.visible?.size) R.string.batch_none else R.string.batch_all)
+        adapter.selection(ids)
+    }
+
+    private fun toggle(row: RecordEntity) {
+        val ids = selected.orEmpty()
+        batch(if (row.id in ids) ids - row.id else ids + row.id)
+    }
+
+    private fun selectedRows(): List<RecordEntity> {
+        val ids = selected ?: return emptyList()
+        return current?.visible.orEmpty().filter { it.id in ids }
+    }
+
+    private fun confirmDelete(rows: List<RecordEntity>) {
+        popup = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.action_delete)
+            .setMessage(getString(R.string.batch_delete_question, rows.size, rows.count { it.favorite }))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.action_delete) { _, _ -> delete(rows) }.show()
+    }
+
+    private fun chooseSeries(compare: Boolean) {
+        val history = current ?: return
+        if (history.filter != selection.value) return
+        viewLifecycleOwner.lifecycleScope.launch {
+            val groups = withContext(Dispatchers.Default) {
+                history.visible.groupBy { it.series() }.mapNotNull { (series, rows) ->
+                    if (series == null || compare && rows.size < 2) null else series to rows
+                }.toMutableList()
+            }
+            if (!isResumed || current !== history) return@launch
+            if (!compare) groups.add(Series(null, getString(R.string.analysis_count)) to history.visible)
+            fun open(index: Int) {
+                val (series, rows) = groups[index]
+                if (compare) showPicker(series, rows)
+                else popup = intervalDialog(series, rows)
+            }
+            when (groups.size) {
+                0 -> Toast.makeText(requireContext(), R.string.compare_missing, Toast.LENGTH_SHORT).show()
+                1 -> open(0)
+                else -> popup = MaterialAlertDialogBuilder(requireContext())
+                    .setTitle(if (compare) R.string.compare else R.string.analysis_pick)
+                    .setItems(groups.map { "${it.first.name}　·　${it.second.size} 条" }.toTypedArray()) { _, index -> open(index) }
+                    .setNegativeButton(android.R.string.cancel, null).show()
+            }
+        }
+    }
+
+    private fun showPicker(series: Series, records: List<RecordEntity>) {
         viewLifecycleOwner.lifecycleScope.launch {
             val labels = withContext(Dispatchers.Default) {
-                val time = java.text.SimpleDateFormat("yyyy-MM-dd\nHH:mm:ss", java.util.Locale.CHINA)
+                val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA)
                 Array(records.size) { index ->
                     val row = records[index]
-                    res.getString(R.string.light_compare_reading, time.format(java.util.Date(row.createdAt)),
-                        Format.one(row.value.toFloat()))
+                    val note = row.note.take(32)
+                    "${time.format(java.util.Date(row.createdAt))}\n${Reading(row).value}　$note"
                 }
             }
-            button.isEnabled = true
-            if (isResumed && current?.lights === records) showPicker(records, labels)
+            if (isResumed) pickPair(series, records, labels)
         }
     }
 
-    private fun showPicker(records: List<RecordEntity>, labels: Array<String>) {
+    private fun pickPair(series: Series, records: List<RecordEntity>, labels: Array<String>) {
         val selected = linkedSetOf<Int>()
         val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.light_compare_select)
+            .setTitle(getString(R.string.compare_choose, series.name))
             .setMultiChoiceItems(labels, null) { dialog, index, checked ->
                 if (!checked) {
                     selected.remove(index)
@@ -239,15 +330,16 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.light_compare_show) { _, _ ->
-                val (first, second) = selected.map(records::get).sortedBy { it.createdAt }
-                showLightComparison(first, second)
+                val (first, second) = selected.map(records::get).sortedWith(compareBy({ it.createdAt }, { it.id }))
+                showComparison(series, first, second)
             }
             .show()
         popup = dialog
         dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).isEnabled = false
     }
 
-    private fun showLightComparison(first: RecordEntity, second: RecordEntity) {
+    private fun showComparison(series: Series, first: RecordEntity, second: RecordEntity) {
+        val type = requireNotNull(series.type)
         val context = requireContext()
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -256,23 +348,24 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         val scale = maxOf(first.value, second.value, 1e-9)
         listOf(first, second).forEachIndexed { index, entry ->
             content.addView(TextView(context).apply {
-                text = getString(R.string.light_compare_item, index + 1, Format.fullTime(entry.createdAt), Format.one(entry.value.toFloat()))
+                text = getString(R.string.compare_number, index + 1, Format.fullTime(entry.createdAt),
+                    listOf(Reading(entry).value, Reading(entry).caption).joinToString("  ·  "))
                 setTextColor(ContextCompat.getColor(context, R.color.text_primary))
                 setPadding(0, dp(12), 0, dp(8))
             })
-            content.addView(LinearProgressIndicator(context).apply {
+            if (type == RecordType.LUX || type == RecordType.ENV) content.addView(LinearProgressIndicator(context).apply {
                 max = 1000
                 progress = (entry.value / scale * max).roundToInt().coerceIn(0, max)
                 setIndicatorColor(ContextCompat.getColor(context, if (index == 0) R.color.accent else R.color.amber))
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         content.addView(TextView(context).apply {
-            text = getString(R.string.light_compare_delta, Format.signed((second.value - first.value).toFloat(), " lx"))
+            text = comparisonText(first, second, type)
             setTextColor(ContextCompat.getColor(context, R.color.text_primary))
             setPadding(0, dp(20), 0, 0)
         })
         popup = MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.light_compare_title)
+            .setTitle(getString(R.string.compare_title, series.name))
             .setView(ScrollView(context).apply { addView(content) })
             .setPositiveButton(android.R.string.ok, null)
             .show()
@@ -281,7 +374,7 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
     private fun attachSwipeToDelete() {
         val callback = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT) {
             override fun getMovementFlags(recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder): Int {
-                return if (adapter.rowAt(viewHolder.bindingAdapterPosition) is RecordRow.Item) {
+                return if (selected == null && adapter.rowAt(viewHolder.bindingAdapterPosition) is RecordRow.Item) {
                     makeMovementFlags(0, ItemTouchHelper.LEFT or ItemTouchHelper.RIGHT)
                 } else {
                     makeMovementFlags(0, 0)
@@ -292,7 +385,10 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
 
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
                 val row = adapter.rowAt(viewHolder.bindingAdapterPosition)
-                if (row is RecordRow.Item) delete(row.entity)
+                if (row is RecordRow.Item) {
+                    adapter.notifyItemChanged(viewHolder.bindingAdapterPosition)
+                    confirmDelete(listOf(row.entity))
+                }
             }
 
             override fun onChildDraw(canvas: Canvas, recyclerView: RecyclerView, viewHolder: RecyclerView.ViewHolder, dX: Float, dY: Float, actionState: Int, isCurrentlyActive: Boolean) {
@@ -303,23 +399,57 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         ItemTouchHelper(callback).attachToRecyclerView(binding.list)
     }
 
-    private fun delete(entity: RecordEntity) {
+    private fun change(action: suspend () -> Unit) {
         viewLifecycleOwner.lifecycleScope.launch {
-            LiangApp.instance.records.delete(entity)
-            val owner = viewLifecycleOwner
+            try {
+                action()
+            } catch (cancel: kotlinx.coroutines.CancellationException) {
+                throw cancel
+            } catch (_: Exception) {
+                Toast.makeText(requireContext(), R.string.save_error, Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private fun delete(rows: List<RecordEntity>) {
+        change {
+            LiangApp.instance.records.deleteRows(rows)
+            batch(null)
             val context = requireContext()
-            undo = Snackbar.make(binding.root, getString(R.string.deleted, 1), Snackbar.LENGTH_LONG)
+            undo = Snackbar.make(binding.root, getString(R.string.deleted, rows.size), Snackbar.LENGTH_LONG)
                 .setAnchorView(R.id.bottomNav)
                 .setBackgroundTint(context.getColor(R.color.surface_alt))
                 .setTextColor(context.getColor(R.color.text_primary))
                 .setActionTextColor(context.getColor(R.color.accent))
                 .setAction(R.string.action_undo) {
-                    owner.lifecycleScope.launch {
-                        LiangApp.instance.records.restore(listOf(entity))
-                    }
+                    if (_binding != null) change { LiangApp.instance.records.restore(rows) }
                 }
             undo?.show()
         }
+    }
+
+    private fun editNote(entity: RecordEntity) {
+        val editor = EditText(requireContext()).apply {
+            hint = getString(R.string.note_hint)
+            minLines = 2
+            maxLines = 6
+            // 兼容长备注，并保证编辑后的记录仍可写入备份。
+            filters = arrayOf(android.text.InputFilter.LengthFilter(
+                maxOf(entity.note.length, minOf(4096, 256 * 1024 - entity.extra.length - entity.type.length - entity.unit.length))
+            ))
+            setText(entity.note)
+            setSelection(text.length)
+        }
+        val box = LinearLayout(requireContext()).apply {
+            setPadding(dp(20), dp(4), dp(20), 0)
+            addView(editor, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        popup = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.note_edit).setView(box)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val note = editor.text.toString()
+                change { LiangApp.instance.records.updateNote(entity.id, note) }
+            }.show()
     }
 
     private fun showDetail(entity: RecordEntity) {
@@ -349,9 +479,18 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
             popup = MaterialAlertDialogBuilder(requireContext()).setTitle(R.string.history_raw_title)
                 .setMessage(raw.joinToString("\n")).setPositiveButton(android.R.string.ok, null).show()
         }
+        content.note.setOnClickListener {
+            dialog.dismiss()
+            editNote(entity)
+        }
+        content.favorite.setText(if (entity.favorite) R.string.star_remove else R.string.star_add)
+        content.favorite.setOnClickListener {
+            dialog.dismiss()
+            change { LiangApp.instance.records.setFavorite(entity.id, !entity.favorite) }
+        }
         content.btnDelete.setOnClickListener {
             dialog.dismiss()
-            delete(entity)
+            confirmDelete(listOf(entity))
         }
         dialog.setContentView(content.root)
         detail = dialog
@@ -374,6 +513,8 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         detail?.dismiss()
         detail = null
         current = null
+        selected = null
+        exitBatch.isEnabled = false
         binding.list.adapter = null
         adapter.submitList(emptyList())
         _binding = null

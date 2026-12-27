@@ -9,7 +9,7 @@ import androidx.room.RoomDatabase
  * 游戏模块独立数据库：与测量库 liangyiliang.db 分离，
  * 新增游戏功能时不需要对原有测量数据做迁移。
  */
-@Database(entities = [GameScoreEntity::class], version = 1, exportSchema = false)
+@Database(entities = [GameScoreEntity::class], version = 1, exportSchema = true)
 abstract class GameDatabase : RoomDatabase() {
 
     abstract fun gameScoreDao(): GameScoreDao

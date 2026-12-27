@@ -99,6 +99,18 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
     private var choosing: AlertDialog? = null
     private var loading = false
 
+    protected fun exportSelected(rows: List<RecordEntity>) {
+        if (exports.busy) {
+            Toast.makeText(requireContext(), R.string.csv_busy, Toast.LENGTH_SHORT).show()
+            return
+        }
+        choosing = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.action_export).setMessage(getString(R.string.batch_csv_hint, rows.size))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.action_export) { _, _ -> exports.write(requireContext().applicationContext, rows) }
+            .show()
+    }
+
     protected fun requestCsv(snapshot: History? = null) {
         if (choosing?.isShowing == true || loading) return
         if (exports.busy) {
@@ -123,7 +135,7 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
                     add(getString(R.string.csv_all, all.size))
                     filtered?.let { add(getString(R.string.csv_current, it.filter.label, it.visible.size)) }
                 }
-                var index = if (filtered != null && filtered.visible.isNotEmpty()) 1 else 0
+                var index = if (filtered != null) 1 else 0
                 choosing = MaterialAlertDialogBuilder(requireContext())
                     .setTitle(R.string.action_export)
                     .setSingleChoiceItems(options.toTypedArray(), index) { dialog, selected ->
@@ -137,6 +149,9 @@ abstract class BaseScreenFragment(contentLayoutId: Int = 0) : Fragment(contentLa
                         exports.write(requireContext().applicationContext, records)
                     }
                     .setNegativeButton(android.R.string.cancel, null).show()
+                if (filtered != null && filtered.visible.isEmpty()) {
+                    choosing?.getButton(AlertDialog.BUTTON_POSITIVE)?.isEnabled = false
+                }
             } finally {
                 loading = false
             }

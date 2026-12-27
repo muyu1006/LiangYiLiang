@@ -12,6 +12,10 @@
             android:layout_height="wrap_content" android:layout_marginTop="14dp" android:textColor="@color/accent"/>
         <TextView android:id="@+id/tvMeta" style="@style/Text.Body" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="4dp"/>
+        <LinearLayout style="@style/CardRow" android:layout_marginTop="12dp">
+            <Button android:id="@+id/note" style="@style/InstrumentButton" android:text="@string/note_edit"/>
+            <Button android:id="@+id/favorite" style="@style/InstrumentButton" android:layout_marginStart="8dp" android:text="@string/star_add"/>
+        </LinearLayout>
         <TextView android:id="@+id/tvExtra" style="@style/Text.Body" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:layout_marginTop="16dp" android:lineSpacingExtra="6dp"
             android:textColor="@color/text_primary"/>

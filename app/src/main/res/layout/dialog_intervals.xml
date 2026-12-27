@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="8dp">
+    <LinearLayout android:id="@+id/periods" style="@style/CardRow" android:background="@drawable/bg_pill" android:padding="3dp"/>
+    <TextView android:id="@+id/method" style="@style/InstrumentHint"/>
+    <com.example.liangyiliang.ui.records.TrendView android:id="@+id/plot"
+        android:layout_width="match_parent" android:layout_height="86dp" android:layout_marginTop="8dp"/>
+    <TextView android:id="@+id/range" style="@style/InstrumentHint" android:textColor="@color/accent"/>
+    <ListView android:id="@+id/intervals" android:layout_width="match_parent" android:layout_height="190dp"
+        android:layout_marginTop="8dp" android:divider="@color/divider" android:dividerHeight="1dp"/>
+</LinearLayout>

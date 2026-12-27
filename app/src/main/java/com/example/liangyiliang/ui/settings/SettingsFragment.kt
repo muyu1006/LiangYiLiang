@@ -54,8 +54,12 @@ class SettingsFragment : BaseScreenFragment(R.layout.fragment_settings) {
         b.rowTheme.setup(R.string.settings_theme, R.drawable.ic_theme, R.color.violet) { chooseTheme() }
         b.rowData.setup(R.string.profile_data, R.drawable.ic_data, R.color.secondary) {
             popup = dialog(R.string.profile_data)
-                .setItems(arrayOf(getString(R.string.profile_history), getString(R.string.profile_all))) { _, item ->
-                    if (item == 0) host.openRecords() else requestCsv()
+                .setItems(arrayOf(getString(R.string.profile_history), getString(R.string.profile_all), getString(R.string.storage_backup))) { _, item ->
+                    when (item) {
+                        0 -> host.openRecords()
+                        1 -> requestCsv()
+                        else -> host.open(com.example.liangyiliang.ui.records.MaintenanceFragment())
+                    }
                 }.show()
         }
         b.rowAbout.setup(R.string.settings_about, R.drawable.ic_info) {

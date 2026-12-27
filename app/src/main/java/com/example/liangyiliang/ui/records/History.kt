@@ -3,6 +3,7 @@ package com.example.liangyiliang.ui.records
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
 import java.util.Calendar
+import com.example.liangyiliang.util.Format
 
 enum class Category(val label: String, val types: List<RecordType>) {
     ALL("全部", RecordType.entries),
@@ -21,14 +22,33 @@ val RecordType.toolName: String get() = when (this) {
     RecordType.UNKNOWN -> "未知记录"
 }
 
-data class HistoryFilter(val category: Category = Category.ALL, val type: RecordType? = null) {
+data class HistoryFilter(
+    val category: Category = Category.ALL,
+    val type: RecordType? = null,
+    val keyword: String = "",
+    val favoriteOnly: Boolean = false,
+    val from: Long? = null,
+    val through: Long? = null
+) {
     init { require(type == null || type in category.types) }
     val metric get() = (type ?: category.types.singleOrNull())?.takeUnless { it == RecordType.UNKNOWN }
     val label get() = type?.toolName ?: category.label
+    val narrowed get() = favoriteOnly || keyword.isNotBlank() || from != null || through != null
+    val conditions get() = listOfNotNull(
+        keyword.takeIf(String::isNotBlank)?.let { "“$it”" },
+        if (favoriteOnly) "仅收藏" else null,
+        from?.let { "从 " + Format.fullTime(it).dropLast(3) },
+        through?.let { "至 " + Format.fullTime(it).dropLast(3) }
+    ).joinToString(" · ")
 
     fun matches(row: RecordEntity): Boolean {
         val kind = RecordType.of(row.type)
-        return if (type == null) kind in category.types else type == kind
+        if (kind !in category.types || type != null && kind != type) return false
+        if (favoriteOnly && !row.favorite) return false
+        if (from != null && row.createdAt < from || through != null && row.createdAt > through) return false
+        val query = keyword.trim()
+        return query.isEmpty() || sequenceOf(kind.toolName, row.note, row.type, row.unit, row.extra,
+            row.value.toString()).any { it.contains(query, ignoreCase = true) }
     }
 }
 
@@ -85,16 +105,18 @@ data class History(
                 latest = visible.firstOrNull()
                 points = if (bins.sum() >= 2) bins.map(Int::toDouble) else emptyList()
             } else {
-                val valid = visible.asSequence().filter { it.validReading(metric) }.take(12).toList()
+                val valid = visible.asSequence().filter { it.validReading(metric) }
                 latest = valid.firstOrNull()
-                val readings = valid.asReversed().map { it.value }
+                // 概览跟随最近一次的统计口径，避免把真北与磁北、瞬时读数与 Leq 连线。
+                val series = latest?.series()
+                val readings = valid.filter { it.series() == series }.take(12).map { it.value }.toList().asReversed()
                 points = if (metric == RecordType.AZIMUTH) unwrap(readings) else readings
             }
             return History(all, filter, visible, lights, Summary(visible.size, bins.last(), latest, metric, points))
         }
 
         // 连续两次取最短转角，359° → 1° 对应 +2°。
-        private fun unwrap(values: List<Double>): List<Double> {
+        internal fun unwrap(values: List<Double>): List<Double> {
             var previous = values.firstOrNull() ?: return emptyList()
             return values.map { angle ->
                 previous += ((angle - previous) % 360 + 540) % 360 - 180

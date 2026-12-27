@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout style="@style/Header">
+        <ImageButton android:id="@+id/btnBack" style="@style/ActionIcon.Back" android:contentDescription="@string/action_back"/>
+        <TextView android:id="@+id/tvTitle" style="@style/Text.Title" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/profile_data"/>
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent">
+        <LinearLayout android:orientation="vertical" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:padding="16dp">
+            <TextView android:id="@+id/count" style="@style/InstrumentLabel"/>
+            <TextView style="@style/InstrumentHint" android:text="@string/storage_scope"/>
+            <LinearLayout style="@style/InstrumentPanel">
+                <TextView style="@style/InstrumentLabel" android:text="@string/storage_backup"/>
+                <TextView style="@style/InstrumentHint" android:text="@string/storage_hint"/>
+                <Button android:id="@+id/backup" style="@style/Action" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/save_backup"/>
+                <Button android:id="@+id/restore" style="@style/InstrumentLink" android:text="@string/open_backup"/>
+            </LinearLayout>
+            <Button android:id="@+id/csv" style="@style/Action.Secondary" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="14dp" android:text="@string/profile_all"/>
+            <LinearLayout style="@style/InstrumentPanel">
+                <TextView style="@style/InstrumentHint" android:text="@string/storage_delete_hint"/>
+                <Button android:id="@+id/clear" style="@style/Action.Danger" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/storage_clear"/>
+            </LinearLayout>
+            <TextView android:id="@+id/message" style="@style/InstrumentHint" android:accessibilityLiveRegion="polite"
+                android:textColor="@color/accent" android:padding="8dp"/>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

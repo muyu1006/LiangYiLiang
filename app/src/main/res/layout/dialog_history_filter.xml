@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="8dp" android:orientation="vertical">
+        <EditText android:id="@+id/keyword" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:minHeight="48dp" android:background="@drawable/bg_input"
+            android:padding="12dp" android:inputType="text" android:importantForAutofill="no" android:hint="@string/query_hint" android:maxLength="160"/>
+        <CheckBox android:id="@+id/favoritesOnly" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:text="@string/query_favorites"/>
+        <TextView style="@style/InstrumentHint" android:text="@string/query_time"/>
+        <LinearLayout style="@style/CardRow" android:layout_marginTop="8dp">
+            <Button android:id="@+id/today" style="@style/InstrumentButton" android:text="@string/query_today"/>
+            <Button android:id="@+id/week" style="@style/InstrumentButton" android:text="@string/query_week" android:layout_marginStart="6dp"/>
+            <Button android:id="@+id/allTime" style="@style/InstrumentButton" android:text="@string/query_any" android:layout_marginStart="6dp"/>
+        </LinearLayout>
+        <Button android:id="@+id/fromTime" style="@style/InstrumentLink"/>
+        <Button android:id="@+id/toTime" style="@style/InstrumentLink"/>
+        <TextView android:id="@+id/error" style="@style/InstrumentHint" android:text="@string/query_error"
+            android:visibility="gone" android:textColor="@color/danger"/>
+    </LinearLayout>
+</ScrollView>

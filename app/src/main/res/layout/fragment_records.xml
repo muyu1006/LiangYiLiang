@@ -21,10 +21,26 @@
         <LinearLayout android:id="@+id/filterRow" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:orientation="horizontal"/>
     </HorizontalScrollView>
+    <LinearLayout style="@style/CardRow" android:layout_marginTop="6dp">
+        <Button android:id="@+id/filter" style="@style/InstrumentButton" android:text="@string/query_filter"/>
+        <Button android:id="@+id/multiple" style="@style/InstrumentButton" android:text="@string/batch_mode" android:layout_marginStart="6dp"/>
+        <Button android:id="@+id/manage" style="@style/InstrumentButton" android:text="@string/manage_data" android:layout_marginStart="6dp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/conditions" style="@style/InstrumentHint" android:visibility="gone"
+        android:maxLines="2" android:ellipsize="end" android:textColor="@color/accent"/>
     <include android:id="@+id/statePanel" layout="@layout/panel_status" android:visibility="gone"/>
     <androidx.recyclerview.widget.RecyclerView android:id="@+id/list"
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:paddingTop="12dp" android:paddingBottom="12dp" android:clipToPadding="false"/>
+    <LinearLayout android:id="@+id/batch" style="@style/CardRow" android:visibility="gone" android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+        <TextView android:id="@+id/selectedCount" style="@style/Text.Tag" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content"/>
+        <Button android:id="@+id/selectAll" style="@style/InstrumentButton" android:text="@string/batch_all"/>
+        <Button android:id="@+id/batchCsv" style="@style/InstrumentButton" android:layout_marginStart="4dp" android:text="@string/batch_export"/>
+        <Button android:id="@+id/batchDelete" style="@style/InstrumentButton" android:layout_marginStart="4dp"
+            android:textColor="@color/danger" android:text="@string/batch_remove"/>
+    </LinearLayout>
     <Button android:id="@+id/exportCsv" style="@style/Action.Secondary"
         android:layout_width="match_parent" android:layout_height="wrap_content"
         android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:text="@string/history_export"

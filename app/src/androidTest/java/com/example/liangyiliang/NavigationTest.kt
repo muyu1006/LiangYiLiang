@@ -35,6 +35,7 @@ import com.example.liangyiliang.ui.lab.SensorLabFragment
 import com.example.liangyiliang.ui.level.LevelFragment
 import com.example.liangyiliang.ui.light.LightFragment
 import com.example.liangyiliang.ui.records.Category
+import com.example.liangyiliang.ui.records.MaintenanceFragment
 import com.example.liangyiliang.ui.records.RecordAdapter
 import com.example.liangyiliang.ui.records.RecordRow
 import com.example.liangyiliang.ui.records.RecordsFragment
@@ -391,6 +392,36 @@ class NavigationTest {
                 it.checkTab(R.id.navRecords)
                 assertTrue(it.findViewById<ViewGroup>(R.id.filterRow).getChildAt(index).isSelected)
             }
+        }
+    }
+
+    @Test fun backExitsSelectionBeforeLeavingHistory() {
+        val repo = LiangApp.instance.records
+        val id = runBlocking { repo.insert(RecordEntity(type = "LUX", value = 24.0, unit = "lx")) }
+        try {
+            launch().use { scenario ->
+                scenario.onMain { tap(R.id.navRecords) }
+                scenario.recreate()
+                scenario.await {
+                    val rows = (it.findViewById<RecyclerView>(R.id.list).adapter as RecordAdapter).currentList
+                    rows.any { row -> row is RecordRow.Item && row.entity.id == id }
+                }
+                scenario.onMain {
+                    tap(R.id.multiple)
+                    assertFalse(findViewById<View>(R.id.batchDelete).isEnabled)
+                    tap(R.id.selectAll)
+                    assertTrue(findViewById<View>(R.id.batchCsv).isEnabled)
+                    back()
+                    checkTab(R.id.navRecords)
+                    assertEquals(View.GONE, findViewById<View>(R.id.batch).visibility)
+                    tap(R.id.manage)
+                    checkPage(MaintenanceFragment::class.java, 1)
+                    back()
+                    checkTab(R.id.navRecords)
+                }
+            }
+        } finally {
+            runBlocking { repo.deleteById(id) }
         }
     }
 

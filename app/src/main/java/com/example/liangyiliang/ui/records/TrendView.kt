@@ -27,6 +27,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val shade = Path()
     private var values = emptyList<Double>()
     private var daily = false
+    private var straight = false
     private var lastY = 0f
     private val samples = Path()
     private val end get() = width - 7 * dp
@@ -35,8 +36,9 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
         plot(summary.points, summary.metric == null)
     }
 
-    fun plot(points: List<Double>, counts: Boolean = false) {
-        if (values === points && daily == counts) return
+    fun plot(points: List<Double>, counts: Boolean = false, linear: Boolean = false) {
+        if (values === points && daily == counts && straight == linear) return
+        straight = linear
         values = points
         daily = counts
         rebuild()
@@ -64,6 +66,7 @@ class TrendView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
             val x = 4 * dp + step * index
             // 水平切线保证相邻读数之间不产生额外峰值。
             if (index == 0) stroke.moveTo(x, y)
+            else if (straight) stroke.lineTo(x, y)
             else stroke.cubicTo(x - step / 2, lastY, x - step / 2, y, x, y)
             if (values.size <= 24 && index < values.lastIndex) samples.addCircle(x, y, 2.25f * dp, Path.Direction.CW)
             lastY = y

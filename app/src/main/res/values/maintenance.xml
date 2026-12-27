@@ -1,0 +1,21 @@
+<resources>
+    <string name="storage_scope">此页只管理测量记录。游戏成绩、皮肤、资产、设置和校准值保持不变。</string>
+    <string name="storage_count">本机测量记录　%1$d 条</string>
+    <string name="storage_backup">本地备份与恢复</string>
+    <string name="storage_hint">在系统文件选择器中选择位置。JSON 包含测量数据、地点、备注和收藏，请妥善保管。单个备份支持 10 万条、32 MB 以内。</string>
+    <string name="save_backup">保存 JSON 备份</string>
+    <string name="open_backup">从 JSON 恢复</string>
+    <string name="storage_clear">清空测量记录</string>
+    <string name="storage_delete_hint">清空包含收藏在内的所有测量记录。建议先备份，部分删除可在记录页多选操作。</string>
+    <string name="storage_clear_check">将清空全部 %1$d 条记录（包含 %2$d 条收藏）。继续前请确认已保存需要的备份。</string>
+    <string name="storage_confirm">确认清空 %1$d 条？此操作无法撤销。</string>
+    <string name="storage_restore_check">已校验 %1$d 条测量记录。合并时跳过相同内容，保留现有记录。若编号冲突，将为不同内容分配新编号。</string>
+    <string name="storage_merge">合并恢复</string>
+    <string name="storage_continue">继续</string>
+    <string name="storage_busy">正在处理，请稍候…</string>
+    <string name="storage_saved">已备份 %1$d 条记录</string>
+    <string name="storage_restored">恢复 %1$d 条，跳过 %2$d 条相同记录</string>
+    <string name="storage_cleared">已清空 %1$d 条测量记录</string>
+    <string name="storage_error">处理失败，请检查文件格式、大小、数据是否变化及读写权限。未覆盖原有记录。</string>
+    <string name="batch_csv_hint">将所选 %1$d 条测量记录导出为 CSV 文件？</string>
+</resources>

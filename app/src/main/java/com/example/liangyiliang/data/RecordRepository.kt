@@ -32,6 +32,16 @@ class RecordRepository(private val dao: RecordDao) {
 
     suspend fun insert(record: RecordEntity): Long = dao.insert(record)
 
+    suspend fun updateNote(id: Long, note: String) = check(dao.updateNote(id, note) == 1)
+
+    suspend fun setFavorite(id: Long, favorite: Boolean) = check(dao.setFavorite(id, favorite) == 1)
+
+    suspend fun deleteRows(rows: List<RecordEntity>) = dao.deleteAll(rows)
+
+    suspend fun clearSnapshot(rows: List<RecordEntity>) = dao.clearSnapshot(rows)
+
+    suspend fun mergeBackup(rows: List<RecordEntity>) = dao.mergeBackup(rows)
+
     suspend fun restore(records: List<RecordEntity>) = dao.insertAll(records)
 
     suspend fun delete(record: RecordEntity) = dao.delete(record)

@@ -155,12 +155,7 @@
     <string name="altitude_relative_empty">设为起点后可查看高度变化</string>
     <string name="altitude_set_reference">将当前位置设为起点</string>
     <string name="altitude_hint">按标准海平面气压 1013.25 hPa 估算。天气变化会影响海拔读数，短时间内更适合比较高度变化。</string>
-    <string name="light_compare_title">对比光照记录</string>
-    <string name="light_compare_select">选择两条光照记录</string>
-    <string name="light_compare_reading">%1$s · %2$s\u00A0lx</string>
-    <string name="light_compare_item">记录 %1$d · %2$s\n%3$s lx</string>
     <string name="light_compare_show">查看对比</string>
-    <string name="light_compare_delta">记录 2 − 记录 1：%1$s</string>
 
     <!-- 新增：环境检测与传感器实验室 -->
     <string name="module_env_check">环境检测</string>
@@ -341,8 +336,6 @@
     <string name="history_title">测量历史</string>
     <string name="overview">数据概览</string>
     <string name="compare">数据对比</string>
-    <string name="compare_ready">选择两条光照记录，查看照度差异</string>
-    <string name="compare_need">至少保存两条有效光照记录后可对比</string>
     <string name="history_reset">清除筛选</string>
     <string name="history_measure">去测量</string>
     <string name="history_none">当前筛选下暂无记录</string>
@@ -388,9 +381,9 @@
     <string name="profile_version">v%1$s</string>
     <string name="profile_angle">%1$s°</string>
     <string name="profile_about_text">量一量  %1$s（%2$d）\n\n你的随身测量工具箱。使用手机传感器测量声音、角度、方向、光照和海拔，生成环境报告。还可以查看传感器、挑战重力迷宫、查阅历史、对比光照及导出 CSV。</string>
-    <string name="profile_guide_text"><b>开始测量</b>\n在测量页点工具卡片，根据提示授权，等待读数稳定。硬件标签可横向滑动。\n\n<b>管理常用工具</b>\n点常用工具旁的铅笔，或从我的进入管理。点加减按钮增删，长按已添加的行拖动，再点保存。\n\n<b>综合环境检测</b>\n进入环境检测，开始后保持手机稳定约 30 秒。报告生成后可填地点并保存，首页将同步更新。\n\n<b>保存与查看</b>\n在支持保存的工具中点右上角保存。到记录页按类别筛选，点一条查看详情。左右滑动可删除，提示消失前可撤销。\n\n<b>导出数据</b>\n在记录页点导出。先筛选可限定范围，核对条数后确认，按提示找到 CSV 文件。\n\n<b>体感游戏</b>\n在探索页点开始游戏，选择模式和关卡。倾斜手机或按方向键控制小球。\n\n<b>测量校准</b>\n在相同声源和位置与参考仪器对照，到我的 → 测量校准调整分贝偏移并保存。磁偏角可单独设置。</string>
+    <string name="profile_guide_text"><b>开始测量</b>\n在测量页点工具卡片，根据提示授权，等待读数稳定。硬件标签可横向滑动。\n\n<b>管理常用工具</b>\n点常用工具旁的铅笔，或从我的进入管理。点加减按钮增删，长按已添加的行拖动，再点保存。\n\n<b>综合环境检测</b>\n进入环境检测，开始后保持手机稳定约 30 秒。报告生成后可填地点并保存，首页将同步更新。\n\n<b>保存与查看</b>\n在支持保存的工具中点右上角保存。到记录页按类别、关键词、时段和收藏筛选。点一条记录即可编辑备注或收藏，长按可多选。点日 / 周 / 月统计查看趋势，数据对比可比较两条同类记录。\n\n<b>导出数据</b>\n在记录页点导出。先筛选可限定范围，核对条数后确认，按提示找到 CSV 文件。数据管理支持备份与合并恢复测量记录，清空前请先备份。\n\n<b>体感游戏</b>\n在探索页点开始游戏，选择模式和关卡。倾斜手机或按方向键控制小球。\n\n<b>测量校准</b>\n在相同声源和位置与参考仪器对照，到我的 → 测量校准调整分贝偏移并保存。磁偏角可单独设置。</string>
     <string name="profile_notes_text">手机型号、传感器位置和校准情况都会影响结果。\n\n• 分贝读数受麦克风增益影响，建议用参考仪器校准。\n\n• 指南针会受磁吸配件、金属和周围磁场干扰。\n\n• 海拔由气压估算，天气和参考气压都会引入误差。\n\n• 测光时避免遮挡光线传感器，并保持朝向一致。\n\n• 环境评分仅供参考，缺少一项数据时只评估可用项目。</string>
-    <string name="profile_privacy_text"><b>权限用途</b>\n麦克风用于分贝、频谱和环境检测。音频在内存中处理，不保存原始录音。相机权限用于控制手电筒闪光灯。振动权限用于游戏反馈。\n\n<b>设备信息</b>\n读取品牌、型号、系统和硬件能力，不读取设备唯一标识。应用无需账号或网络权限。\n\n<b>本地保存</b>\n测量记录和游戏成绩保存在应用数据库，偏好和游戏资产保存在本机应用设置中。发生异常时会在应用内保存崩溃日志。系统备份行为取决于设备设置。\n\n<b>主动导出</b>\nCSV 包含选定范围的测量记录、地点、备注和附加参数，不含游戏资产。Android 10 及以上保存至公共 Download 目录，旧系统保存至应用专属目录。分享前请检查文件内容。</string>
+    <string name="profile_privacy_text"><b>权限用途</b>\n麦克风用于分贝、频谱和环境检测。音频在内存中处理，不保存原始录音。相机权限用于控制手电筒闪光灯。振动权限用于游戏反馈。\n\n<b>设备信息</b>\n读取品牌、型号、系统和硬件能力，不读取设备唯一标识。应用无需账号或网络权限。\n\n<b>本地保存</b>\n测量记录和游戏成绩保存在应用数据库，偏好和游戏资产保存在本机应用设置中。发生异常时会在应用内保存崩溃日志。系统备份行为取决于设备设置。\n\n<b>主动导出</b>\nCSV 包含选定范围的测量记录、地点、备注和附加参数，不含游戏资产。Android 10 及以上保存至公共 Download 目录，旧系统保存至应用专属目录。JSON 备份保存全部测量记录与收藏，文件位置由你指定。分享前请检查文件内容。</string>
 
     <string name="supported">支持</string>
 
