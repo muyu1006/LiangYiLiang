@@ -1,6 +1,6 @@
 # 量一量架构与数据兼容性
 
-本文对应 v1.6.0（9）验收构建，升级基线为 v1.5.0（8）。
+本文对应 v1.7.0（10）验收构建，升级基线为 v1.6.0（9）。
 
 ## 入口和导航
 
@@ -18,6 +18,7 @@ flowchart TD
     H --> F[FavoritesFragment 编辑常用工具]
     G --> Lab[SensorLabFragment 实验室]
     G --> D[LessonDialog 离线科普]
+    H --> Multi[MonitorFragment 多仪表监测]
     H -.快捷切栏.-> S
     S --> C[CalibrationFragment 分贝校准]
     S --> F
@@ -45,7 +46,7 @@ flowchart TD
 
 - `RecordsFragment` 在视图处于 STARTED 时合并 Room 全量记录、筛选状态与当地日期。切换分类只更新选择，不重新查询数据库。`History.build` 在 Default 调度器筛选并统计。记录按创建时间、主键降序排列。RecyclerView 用 ListAdapter 差量更新概览、空状态及行。
 - 声音包含分贝，空间包含倾角、方位和海拔，环境包含照度和环境报告。支持工具、时间、关键词、收藏组合筛选。列表按当地自然日分组。多类型展示近七日计数，单类型展示最近 12 条同口径有效读数。未知类型保留在全部中。
-- `RecordAnalysis` 按类型拆分测量序列。分贝读数和 Leq、磁北和手动真北及未标注参考的旧记录各自独立。`Statistics` 按当地日、周一开始的周或月分组。线性读数显示极值和均值，方位向量合成后求角，抵消时不提供主方向。趋势只连有数据的周期，最近最多 60 个。选择两条同序列记录时按时间、主键排序计算差值。方位取最短转角，环境报告分项缺失保留空缺。
+- `RecordAnalysis` 按类型拆分测量序列。分贝读数和 Leq、磁北和手动真北及未标注参考的旧记录各自独立。`Statistics` 按当地日、周一开始的周或月分组。线性读数显示极值和均值，方位向量合成后求角，抵消时不提供主方向。趋势只连有数据的周期，最近最多 60 个。选择两条同序列记录时按时间、主键排序计算差值。方位取最短转角。环境趋势按场景和实际权重分组。跨场景对比时，稳定性与突变单列，缺失值保留空缺。
 - 点击记录时 `Reading` 解释已知扩展字段，无法解析的字段可从原始信息入口查看。备注与收藏通过独立的 UPDATE 修改。多选按主键跟踪，筛选变化时退出。删除需确认，可用原主键撤销。记录和数据管理共用 Activity 范围的 `CsvJob`，在 IO 线程按快照逐行写出 CSV。
 - `DeviceInfo` 读取品牌、型号、Android 版本、显示模式及传感器数量。硬件支持和工具计数复用 `ModuleCatalog`，权限通过现状查询获得，不触发授权或注册监听。版本来自 BuildConfig。主题、磁偏角、偏移及收藏仍使用原有偏好键。
 
@@ -71,7 +72,7 @@ flowchart TD
 | ui | 首页做能力检测，各测量 Fragment 接收操作并渲染，记录、设置、校准页直接订阅仓库 |
 | sensor | DeviceSensors 判断能力，SensorHub 在单个使用者范围内注册、转发、注销 |
 | audio | AudioEngine 管理麦克风和 PCM 块，Fft 实现基二原地变换 |
-| domain | SoundLevel、DecibelStats、SpectrumAnalyzer、Attitude、EnvironmentScore 负责转换、统计和评分 |
+| domain | SoundLevel、DecibelStats、SpectrumAnalyzer、Attitude、ScenePlan 和 Samples 负责转换、统计和评分 |
 | widget | ArcGaugeView、WaveformView、SpectrumView、BubbleLevelView、CompassDialView、LuxScaleView 用 Canvas 绘制 |
 | data | AppDatabase、RecordDao、RecordRepository 和 PrefsRepository 负责测量与设置 |
 | game | 关卡、规则、输入、画布与结算，data 存成绩，profile 管钱包和成就，skin 与 ui 管皮肤和页面 |
@@ -81,7 +82,7 @@ flowchart TD
 
 ## 传感器和补光灯
 
-- SensorHub 注册前先注销旧监听，对请求类型去重，跳过缺失或无权注册的类型，记录注册成功的传感器。拒绝空值、非有限值和不足三轴的运动或磁场数据。回调数组由系统复用，指南针把两种输入分别复制到可复用三轴缓冲。
+- 每个 SensorHub 持有一组订阅，默认传感器按类型共享 Stream。注册按最快请求周期协商，连续传感器按订阅方周期限频。变化上报型传感器保留最近一次事件供新订阅者使用。最后一个订阅者退出时注销。传感器事件在主线程分发，回调之外需要的三轴数据由使用者复制。
 - LevelViewModel 使用加速度解算双轴倾角，首帧直接使用实测值，后续平滑。CompassViewModel 以重力和磁场构造方位基，按采样间隔和最短角差平滑，再叠加磁偏角。锁定只固定方位。磁场每隔至少 250 ms 取一点，最多保留 80 点。弱场、强场告警分别在低于 20、高于 85 μT 时触发，回到 23、80 μT 时解除相应告警。独立判断精度低和方向不可解算。LightViewModel 按照度分档。AltitudeViewModel 平滑气压，使用标准海平面气压估算海拔，参考点保留在页面 ViewModel。
 - SensorLabFragment 直接遍历 SensorManager，逐项尝试实时监听。单次触发、受限或注册失败的传感器保留参数展示。暂停注销，销毁时清空行引用。
 - TorchFragment 使用 CameraManager 和视图生命周期内的单个闪烁任务。自定义频率按十分之一 Hz 调整，等分亮灭时间。API 33 及以上且硬件最大档位大于 1 时，按设备默认档位初始化。TorchTimer 基于单调时钟记录截止时间，模式切换沿用原截止时间。SOS 的基本单位为 170 ms，点和划分别占 1 和 3 个单位，符号、字母和循环间隔分别为 1、3、7 个单位。模式变更取消旧任务，暂停时尝试关灯并解除回调。硬件不可用或调用失败时停止模式并提示。系统强制占用时无法保证关灯指令成功。
@@ -93,7 +94,9 @@ AudioEngine 使用 44.1 kHz、单声道、16 位 PCM，默认每块 1470 个样�
 - **分贝仪** 在校准值就绪后计算相对 dB，第一帧确定极值，平均值为有效块的 dB 算术平均。20～110 dB 是显示区间，统计保留实际值。波形保存 240 个归一化值，发布独立快照。峰值保持 3 秒后逐步衰减。暂停保留统计，重置或偏移变化清空统计，无有效帧返回空快照。
 - **SoundSession** 按实际样本数累计时间，末块裁到定时上限。当块值严格大于阈值时计入超限样本。Leq 估算为 `10 log10(Σ(nᵢ × 10^(Lᵢ/10)) / Σnᵢ)`，L 为各块的校准相对声级，n 为有效样本数。每秒保存一个能量均值，满 120 点时成对合并，测量结束补上最后的不完整区间。长测量保留全程趋势，不保存 PCM。
 - **频谱** 在环形缓冲中取最近 1024 点，加 Hann 窗，计算幅度谱并聚合为 32 个线性或对数频段。频点间隔约 43.07 Hz，主峰搜索约 40～8000 Hz。暂停重置分析缓冲和峰值。
-- **环境检测** 由 EnvCheckViewModel 同时管理音频、光照和 30 秒计时。按来源统计均值和总体标准差，少于两帧不展示标准差。双来源评分中噪声、照度和稳定性分别占 42%、38%、20%，单来源按水平 70% 和稳定性 30% 计算。音频异常中断时丢弃本轮不完整音频统计。无数据不生成报告，离开页面中止进行中的检测。
+- **共享会话** MeasurementSession 在主线程启停。分贝仪、频谱、环境检测和多仪表通过 SharedAudio 订阅同一个 AudioEngine，在录音线程同步消费同一块 PCM。最后一次退订时先退出分发锁再停止录音。多仪表每 100 ms 最多计算一次主频，运动传感器请求 40 ms 周期，读数和趋势每 200 ms 刷新。
+- **环境检测** EnvCheckViewModel 按单调时钟计时，默认 30 秒，可设 5–3600 秒。每约 200 ms 读取一次光照最新值与本周期内最后一块有效音频的相对声级，计算均值、总体标准差和相邻最大跳变。ScenePlan 建立场景与权重，睡眠对突变评分，其他场景对标准差评分。噪声、照度、变化以实际有效权重加权。零权重或缺失项不参与。中断的音频不计入本次评分，全部无效时不生成报告。旧版评分定义由 EnvironmentScore 和历史测试保留。
+- **多仪表** MonitorViewModel 将仪表映射到音频及去重后的传感器集合。暂停释放会话并冻结有效时间，恢复时清空实时值，保留之前的曲线。Samples 在线计算统计量，曲线超过 120 点后隔点抽取，保留首尾。仪表顺序编码为枚举名列表，常用组合保存在 DataStore 的 monitor_sets 中。监测完成后一次写入一条 MONITOR 记录，多种单位不参与同一均值。
 
 ## 持久化
 
@@ -119,7 +122,8 @@ AudioEngine 使用 44.1 kHz、单声道、16 位 PCM，默认每块 1470 个样�
 | AZIMUTH | 方位角 | direction、field、declination、northReference、locked、target、turn |
 | LUX | 照度 lx | rating、level |
 | ALTITUDE | 估算海拔 m | pressureHpa、seaLevelPressureHpa、relativeMeters |
-| ENV | 0～100 分 | durationSec、place、hasAudio、hasLight、avgDb、dbSpread、avgLux、luxSpread、noiseLabel、lightLabel、gradeLabel |
+| ENV | 0～100 参考分 | scene、durationSec、place、hasAudio、hasLight、avgDb、dbSpread、avgLux、luxSpread、dbJump、luxJump、weights、effectiveWeights、noiseScore、lightScore、changeScore、breakdown、basis、advice、curveDb、curveLux、gradeLabel，兼容旧标签 |
+| MONITOR | 有效仪表数（项） | durationMs、channels（仪表、末值、提示、曲线）、offset、declination |
 
 RecordType 以原始键精确匹配。无法识别时在内存中归为 UNKNOWN，在列表和详情保留原始类型与数值。附加信息按可选 JSON 读取，解析失败时详情可显示原文。CSV 含 UTF-8 BOM、收藏列和公式文本保护。
 
@@ -159,6 +163,6 @@ GameLevels 定义六关，GameScoring 计算星级、AI 目标时间和奖励。
 - 启动时仍同步等待主题偏好和旧钱包迁入，低端设备上需要继续量测冷启动。迷宫暂停可恢复当前局，但进程终止、Activity 重建不持久化物理现场。系统杀进程与瞬时硬件占用须在真机继续验证。
 - 升级需要保留应用标识和签名。测试覆盖旧表迁移、六类记录、未知类型、异常扩展及自增主键，真机仍需核对原有游戏成绩、资产和偏好。
 
-- 当前各页面独立持有采集器。v1.7.0 再按会话管理订阅，协商传感器采样率，以同一时间基准分发音频块和传感器数据，最后一个消费者退出时关闭硬件。当前没有常驻服务。
+- 仅在前台采集。多仪表切到后台时暂停，环境检测离开页面即中止。未保存的会话不跨进程恢复。传感器实验室逐个枚举物理传感器，独立于测量工具的默认传感器订阅。
 - CSV 已逐行写出，记录查询仍加载全量列表。大数据量需要继续评估内存与分页。游戏结算、启动耗时和高频绘制分配仍应做性能与故障回归。
 - 后续改表应分别递增相应库的版本、注册迁移、保留历史 Schema 快照并补充迁移测试。新增可选 JSON 键时保持旧键可读，缺失值不可伪造成真实读数。

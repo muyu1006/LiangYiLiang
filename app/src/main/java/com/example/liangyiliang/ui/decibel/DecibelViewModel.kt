@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.audio.AudioEngine
+import com.example.liangyiliang.sensor.MeasurementSession
 import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
 import com.example.liangyiliang.domain.SoundLevel
@@ -52,7 +53,7 @@ class DecibelViewModel(application: Application) : AndroidViewModel(application)
     private var session = SoundSession(rate = AudioEngine.SAMPLE_RATE)
     private var offset: Int? = null
 
-    private val engine = AudioEngine(listener = object : AudioEngine.Listener {
+    private val engine = MeasurementSession(application, listener = object : AudioEngine.Listener {
         override fun onFrame(dbfs: Float, rms: Float, samples: ShortArray, count: Int) {
             handleFrame(dbfs, count)
         }

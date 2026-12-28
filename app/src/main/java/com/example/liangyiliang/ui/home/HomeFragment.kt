@@ -46,6 +46,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         buildSensorChips(b.sensorRow, hardware)
         val env = items.getValue(ModuleType.ENV_CHECK)
+        b.monitor.setOnClickListener { activity.open(com.example.liangyiliang.ui.monitor.MonitorFragment()) }
         b.environmentCard.setOnClickListener { open(env) }
         fun populate(row: LinearLayout, vararg types: ModuleType) {
             types.forEach { type ->
@@ -153,7 +154,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         lastReportId = record?.id
         b.envResult.setTextColor(color)
         if (record != null && score != null && grade != null) {
-            b.envResult.text = getString(R.string.home_env_result, score, getString(grade.label))
+            b.envResult.text = getString(R.string.home_env_result, score, details?.optString("scene")?.takeIf { it.isNotBlank() } ?: getString(grade.label))
             b.envTime.text = getString(R.string.home_env_time, Format.time(record.createdAt))
         } else {
             b.envResult.text = item.reason ?: getString(R.string.home_env_none)

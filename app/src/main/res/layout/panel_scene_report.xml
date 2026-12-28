@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:layout_marginTop="12dp" android:padding="14dp" android:background="@drawable/bg_card">
+        <FrameLayout
+            android:layout_width="158dp" android:layout_height="158dp" android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp">
+            <com.example.liangyiliang.ui.home.EnvironmentRingView android:id="@+id/scoreRing"
+                android:layout_width="match_parent" android:layout_height="match_parent"/>
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_gravity="center" android:padding="14dp">
+                <TextView style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/env_score_label" android:gravity="center"/>
+                <TextView android:id="@+id/tvScore" style="@style/Readout"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/tvGrade" style="@style/Text.Card"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"/>
+            </LinearLayout>
+        </FrameLayout>
+        <TextView android:id="@+id/tvSourceHint" style="@style/Text.Tag"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:gravity="center"/>
+    </LinearLayout>
+    <LinearLayout style="@style/SettingsGroup"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+        android:layout_marginTop="12dp">
+        <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="8dp">
+            <TextView style="@style/Text.Body"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:text="@string/env_item_noise" android:layout_weight="1"/>
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/tvNoiseValue" style="@style/Text.Section"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+                <TextView android:id="@+id/tvNoiseEval" style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="8dp">
+            <TextView style="@style/Text.Body"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:text="@string/env_item_light" android:layout_weight="1"/>
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/tvLightValue" style="@style/Text.Section"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+                <TextView android:id="@+id/tvLightEval" style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="8dp">
+            <TextView style="@style/Text.Body"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:text="@string/env_item_noise_spread" android:layout_weight="1"/>
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/tvNoiseSpread" style="@style/Text.Section"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+                <TextView android:id="@+id/tvNoiseSpreadEval" style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="8dp">
+            <TextView style="@style/Text.Body"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:text="@string/env_item_light_spread" android:layout_weight="1"/>
+            <LinearLayout
+                android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView android:id="@+id/tvLightSpread" style="@style/Text.Section"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+                <TextView android:id="@+id/tvLightSpreadEval" style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/placeholder_empty" android:gravity="end"/>
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout style="@style/InstrumentPanel">
+        <TextView style="@style/InstrumentLabel" android:text="@string/scene_parts"/>
+        <TextView android:id="@+id/breakdown" style="@style/InstrumentHint" android:textColor="@color/accent" android:lineSpacingExtra="4dp"/>
+        <TextView style="@style/InstrumentLabel" android:layout_marginTop="12dp" android:text="@string/scene_suggest"/>
+        <TextView android:id="@+id/advice" style="@style/InstrumentHint"/>
+        <TextView style="@style/InstrumentLabel" android:layout_marginTop="12dp" android:text="@string/scene_method"/>
+        <TextView android:id="@+id/basis" style="@style/InstrumentHint"/>
+        <TextView style="@style/InstrumentHint" android:text="@string/scene_reference"/>
+    </LinearLayout>
+    <EditText android:id="@+id/etPlace"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/env_place_hint" android:background="@drawable/bg_input" android:importantForAutofill="no" android:inputType="text" android:maxLength="60" android:imeOptions="actionDone" android:minHeight="52dp" android:textSize="14sp" android:padding="12dp"
+        android:layout_marginTop="12dp"/>
+    <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnRestart" style="@style/Action.Secondary"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="@string/scene_again"
+            android:layout_marginTop="12dp" android:layout_weight="1"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/btnSave" style="@style/Action"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:text="@string/env_save"
+            android:layout_marginTop="12dp" android:layout_marginStart="10dp" android:layout_weight="1"/>
+    </LinearLayout>
+</LinearLayout>

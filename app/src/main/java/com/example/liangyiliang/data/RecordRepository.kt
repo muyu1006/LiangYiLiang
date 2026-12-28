@@ -13,6 +13,7 @@ enum class RecordType(val key: String, val label: String, val unit: String) {
     LUX("LUX", "照度", "lx"),
     ALTITUDE("ALTITUDE", "估算海拔", "m"),
     ENV("ENV", "环境报告", "分"),
+    MONITOR("MONITOR", "多仪表监测", "项"),
     UNKNOWN("UNKNOWN", "未知类型", "");
 
     companion object {

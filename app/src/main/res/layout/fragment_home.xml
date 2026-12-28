@@ -101,7 +101,7 @@
                 android:orientation="vertical">
 
                 <TextView style="@style/Text.Card" android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" android:text="@string/env_scene_study" />
+                    android:layout_height="wrap_content" android:text="@string/scene_title" />
                 <TextView android:id="@+id/envDescription" style="@style/Text.Tag" android:layout_width="wrap_content"
                     android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_4"
                     android:text="@string/home_env_desc" />
@@ -123,6 +123,17 @@
                     android:layout_width="match_parent" android:layout_height="match_parent"
                     android:gravity="center" android:text="@string/home_env_empty_ring" />
             </FrameLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/monitor" style="@style/ToolCard" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical"
+            android:layout_marginTop="8dp">
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+                <TextView style="@style/InstrumentLabel" android:text="@string/monitor_title"/>
+                <TextView style="@style/InstrumentHint" android:text="@string/monitor_intro"/>
+            </LinearLayout>
+            <ImageView android:layout_width="64dp" android:layout_height="36dp" android:src="@drawable/ic_lab_wave" android:contentDescription="@null"/>
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_marginStart="6dp" android:src="@drawable/ic_chevron" android:contentDescription="@null"/>
         </LinearLayout>
 
         <TextView style="@style/SectionHeading" android:text="@string/home_sound" />

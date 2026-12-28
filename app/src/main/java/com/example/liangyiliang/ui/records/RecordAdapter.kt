@@ -18,14 +18,14 @@ import com.example.liangyiliang.databinding.ItemRecordHeaderBinding
 import com.example.liangyiliang.util.Format
 
 sealed class RecordRow {
-    data class Header(val summary: Summary, val canCompare: Boolean) : RecordRow()
+    data class Header(val summary: Summary, val canCompare: Boolean, val monitorOnly: Boolean) : RecordRow()
     data class Item(val entity: RecordEntity, val background: Int) : RecordRow()
     data class Day(val label: String) : RecordRow()
     data class Empty(val noRecords: Boolean) : RecordRow()
 }
 
 fun History.rows() = buildList {
-    if (visible.isNotEmpty()) add(RecordRow.Header(summary, visible.size >= 2))
+    if (visible.isNotEmpty()) add(RecordRow.Header(summary, visible.size >= 2, filter.type == RecordType.MONITOR))
     if (visible.isEmpty()) add(RecordRow.Empty(all.isEmpty()))
     val format = SimpleDateFormat("yyyy-MM-dd", Locale.CHINA)
     var day = visible.firstOrNull()?.let { format.format(it.createdAt) }
@@ -116,7 +116,7 @@ class RecordAdapter(
             val metric = data.metric
             count.text = c.getString(R.string.history_count, data.count)
             overview.isVisible = picked == null
-            btnCompareLight.isVisible = picked == null
+            btnCompareLight.isVisible = picked == null && !row.monitorOnly
             summary.text = if (metric == null) c.getString(R.string.overview_total, data.count, data.today)
                 else c.getString(R.string.overview_metric, metric.toolName, data.count,
                     data.latest?.let { Reading(it).value } ?: "—")

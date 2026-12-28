@@ -200,13 +200,7 @@
 
     <!-- 环境检测 -->
     <string name="env_title">环境检测</string>
-    <string name="env_lead">用约 30 秒同时采集环境噪声与照度，统计平均水平和波动，生成一份自习环境评价报告。</string>
-    <string name="env_scene_study">自习环境检测</string>
-    <string name="env_duration_hint">采集时长 30 秒 · 请保持平常使用状态</string>
-    <string name="env_start">开始 30 秒检测</string>
-    <string name="env_restart">重新检测</string>
     <string name="env_save">保存报告</string>
-    <string name="env_saved">环境报告已保存到测量记录</string>
     <string name="env_running">正在采集环境数据…</string>
     <string name="env_countdown">剩余 %1$d 秒</string>
     <string name="env_current_noise">噪声</string>
@@ -216,21 +210,11 @@
     <string name="env_item_light">环境照度</string>
     <string name="env_item_noise_spread">噪声波动</string>
     <string name="env_item_light_spread">光照波动</string>
-    <string name="env_score_label">综合评分</string>
-    <string name="env_grade_excellent">非常适合自习</string>
+    <string name="env_score_label">综合参考分</string>
+    <string name="env_grade_excellent">表现优秀</string>
     <string name="env_grade_good">总体适合</string>
     <string name="env_grade_fair">一般，可再优化</string>
     <string name="env_grade_poor">建议改善环境</string>
-    <string name="env_noise_quiet">安静</string>
-    <string name="env_noise_moderate">适中</string>
-    <string name="env_noise_noisy">偏吵</string>
-    <string name="env_noise_loud">嘈杂</string>
-    <string name="env_light_dark">偏暗</string>
-    <string name="env_light_dim">略暗</string>
-    <string name="env_light_good">适宜</string>
-    <string name="env_light_strong">偏强</string>
-    <string name="env_stable">较稳定</string>
-    <string name="env_unstable">波动明显</string>
     <string name="env_only_light">未获得噪声数据，仅完成照度检测</string>
     <string name="env_only_noise">未获得照度数据，仅完成噪声检测</string>
     <string name="env_no_data">没有采集到有效数据，请检查权限或传感器后重试</string>
@@ -289,7 +273,7 @@
     <string name="home_env">综合环境检测</string>
     <string name="home_env_desc">噪声 · 光照 · 环境波动</string>
     <string name="home_env_none">尚未进行检测</string>
-    <string name="home_env_result">上次 %1$d 分 · %2$s</string>
+    <string name="home_env_result">上次参考分 %1$d · %2$s</string>
     <string name="home_env_time">最近检测  %1$s</string>
     <string name="home_env_empty_ring">—</string>
     <string name="home_sound">声音测量</string>
@@ -414,7 +398,6 @@
     <string name="env_offline">未启用</string>
     <string name="env_collecting">采集中</string>
     <string name="env_cancel">取消检测</string>
-    <string name="env_full">已检测噪声与照度</string>
     <string name="env_settings">管理录音权限</string>
     <string name="env_retry">检测未完成</string>
     <string name="lab_wait">等待读数</string>

@@ -4,6 +4,7 @@ import android.app.Application
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import com.example.liangyiliang.audio.AudioEngine
+import com.example.liangyiliang.sensor.MeasurementSession
 import com.example.liangyiliang.domain.SpectrumAnalyzer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -34,7 +35,7 @@ class SpectrumViewModel(application: Application) : AndroidViewModel(application
     @Volatile
     private var running = false
 
-    private val engine = AudioEngine(listener = object : AudioEngine.Listener {
+    private val engine = MeasurementSession(application, listener = object : AudioEngine.Listener {
         override fun onFrame(dbfs: Float, rms: Float, samples: ShortArray, count: Int) {
             if (!running) return
             analyzer.push(samples, count)

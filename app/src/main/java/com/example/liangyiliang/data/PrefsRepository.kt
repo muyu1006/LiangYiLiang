@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -22,6 +23,7 @@ class PrefsRepository(private val context: Context) {
     private object Keys {
         val DB_OFFSET = intPreferencesKey("db_offset")
         val FAVORITES = stringPreferencesKey("favorite_tools")
+        val MONITORS = stringSetPreferencesKey("monitor_sets")
         val THEME = stringPreferencesKey("theme")
         val DECLINATION = floatPreferencesKey("declination")
     }
@@ -33,6 +35,15 @@ class PrefsRepository(private val context: Context) {
     suspend fun setFavoriteTools(value: String?) {
         context.settingsStore.edit { prefs ->
             if (value == null) prefs.remove(Keys.FAVORITES) else prefs[Keys.FAVORITES] = value
+        }
+    }
+
+    val monitorSets = context.settingsStore.data.map { it[Keys.MONITORS].orEmpty() }
+
+    suspend fun changeMonitorSet(code: String, remove: Boolean) {
+        context.settingsStore.edit {
+            val sets = it[Keys.MONITORS].orEmpty()
+            it[Keys.MONITORS] = if (remove) sets - code else sets + code
         }
     }
 

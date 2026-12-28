@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="184dp"
+        android:layout_marginTop="12dp" android:background="@drawable/bg_card">
+            <com.example.liangyiliang.ui.home.EnvironmentRingView android:id="@+id/progressRing"
+                android:layout_width="158dp" android:layout_height="158dp" android:layout_gravity="center"/>
+            <LinearLayout
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_gravity="center" android:padding="14dp">
+                <TextView android:id="@+id/tvCountdown" style="@style/Text.Title"
+                    android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"/>
+                <TextView style="@style/Text.Tag"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:text="@string/env_running"
+                    android:layout_marginTop="12dp" android:gravity="center"/>
+            </LinearLayout>
+    </FrameLayout>
+    <LinearLayout style="@style/CardRow" android:baselineAligned="false"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+        android:layout_marginTop="12dp">
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="8dp" android:layout_weight="1" android:gravity="center">
+            <TextView style="@style/Text.Tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/env_current_noise" android:gravity="center"/>
+            <TextView android:id="@+id/tvRunNoise" style="@style/Metric"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/placeholder_empty"/>
+            <TextView android:id="@+id/tvRunNoiseState" style="@style/Text.Tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"/>
+            <com.example.liangyiliang.ui.records.TrendView android:id="@+id/dbPlot"
+                android:layout_width="match_parent" android:layout_height="72dp" android:layout_marginTop="8dp"/>
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp" android:layout_height="match_parent" android:orientation="vertical" android:background="@drawable/bg_card" android:padding="8dp" android:layout_marginStart="8dp" android:layout_weight="1" android:gravity="center">
+            <TextView style="@style/Text.Tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/env_current_light" android:gravity="center"/>
+            <TextView android:id="@+id/tvRunLight" style="@style/Metric"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/placeholder_empty"/>
+            <TextView android:id="@+id/tvRunLightState" style="@style/Text.Tag"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center"/>
+            <com.example.liangyiliang.ui.records.TrendView android:id="@+id/luxPlot"
+                android:layout_width="match_parent" android:layout_height="72dp" android:layout_marginTop="8dp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <com.google.android.material.button.MaterialButton android:id="@+id/cancel" style="@style/Action.Secondary"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="@string/env_cancel"
+        android:layout_marginTop="12dp"/>
+</LinearLayout>

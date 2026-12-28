@@ -6,6 +6,7 @@ import com.example.liangyiliang.data.RecordEntity
 import com.example.liangyiliang.data.RecordType
 import com.example.liangyiliang.databinding.RecordIconBinding
 import com.example.liangyiliang.ui.home.ModuleType
+import com.example.liangyiliang.ui.monitor.Meter
 import org.json.JSONObject
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -69,7 +70,8 @@ internal class Reading(private val row: RecordEntity) {
         RecordType.DECIBEL -> if (fields.optString("valueKind") == "leq") "报告 · 估算 Leq"
             else fields.number("peak")?.let { "峰值 ${it.pretty()} dB" }
         RecordType.ALTITUDE -> fields.number("pressureHpa")?.let { "${it.pretty()} hPa" }
-        RecordType.ENV -> fields.label("gradeLabel")
+        RecordType.ENV -> listOfNotNull(fields.label("scene"), fields.label("gradeLabel")).joinToString(" · ")
+        RecordType.MONITOR -> fields.number("durationMs")?.let { "${(it / 1000).pretty()} 秒" }
         RecordType.UNKNOWN -> null
     }
 
@@ -80,6 +82,32 @@ internal class Reading(private val row: RecordEntity) {
         return List(points.length()) { points.optDouble(it) }.takeIf { list ->
             list.all { it.isFinite() && it in -300.0..200.0 }
         }.orEmpty()
+    }
+
+    private fun channels() = buildList {
+        val items = fields.optJSONArray("channels") ?: return@buildList
+        for (i in 0 until minOf(items.length(), 4)) {
+            val obj = items.optJSONObject(i) ?: continue
+            val meter = Meter.entries.find { it.name == obj.optString("meter") } ?: continue
+            add(meter to obj)
+        }
+    }
+
+    fun plots() = buildList<Pair<String, List<Double>>> {
+        fun append(meter: Meter, data: org.json.JSONArray?) {
+            if (data == null || data.length() !in 2..120) return
+            val points = List(data.length()) { data.optDouble(it) }
+            if (points.any { !it.isFinite() || kotlin.math.abs(it) > 1e9 }) return
+            val values = if (meter == Meter.COMPASS) History.unwrap(points) else points
+            add("${meter.title} · ${meter.unit}" to values)
+        }
+        if (type == RecordType.ENV) {
+            append(Meter.SOUND, fields.optJSONArray("curveDb"))
+            append(Meter.LIGHT, fields.optJSONArray("curveLux"))
+        }
+        if (type == RecordType.MONITOR) channels().forEach { (meter, channel) ->
+            append(meter, channel.optJSONArray("curve"))
+        }
     }
 
     fun details(): String = buildList<String> {
@@ -138,6 +166,7 @@ internal class Reading(private val row: RecordEntity) {
                 number("relativeMeters", "相对高度", " m")
             }
             RecordType.ENV -> {
+                label("scene", "场景")
                 label("gradeLabel", "综合评价")
                 number("durationSec", "检测时长", " 秒")
                 number("avgDb", "平均噪声", " dB")
@@ -146,8 +175,25 @@ internal class Reading(private val row: RecordEntity) {
                 number("avgLux", "平均照度", " lx")
                 label("lightLabel", "光照评价")
                 number("luxSpread", "照度波动", " lx")
-                if (fields.opt("hasAudio") == false) add("未获得噪声数据")
-                if (fields.opt("hasLight") == false) add("未获得照度数据")
+                number("dbJump", "最大噪声跳变", " dB")
+                number("luxJump", "最大照度跳变", " lx")
+                number("offset", "校准偏移", " dB")
+                label("breakdown", "分项评分\n")
+                label("basis", "评分依据\n")
+                label("advice", "改善建议\n")
+                add("评分基于手机传感器和经验阈值，仅供参考。")
+                val weights = fields.optJSONArray("weights")
+                if (fields.opt("hasAudio") == false && weights?.optInt(0) != 0) add("未获得噪声数据")
+                if (fields.opt("hasLight") == false && weights?.optInt(1) != 0) add("未获得照度数据")
+            }
+            RecordType.MONITOR -> {
+                fields.number("durationMs")?.let { add("有效时长　${(it / 1000).pretty()} 秒") }
+                channels().forEach { (meter, channel) ->
+                    val reading = channel.number("value")?.let { "${it.pretty()} ${meter.unit}" } ?: "无有效读数"
+                    add("${meter.title}　$reading　${channel.optString("hint")}".trimEnd())
+                }
+                number("offset", "分贝校准偏移", " dB")
+                number("declination", "磁偏角", "°")
             }
             RecordType.UNKNOWN -> add("旧版或未识别的记录类型，已保留原始数据。")
         }

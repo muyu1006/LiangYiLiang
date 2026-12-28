@@ -235,11 +235,11 @@ class MainActivity : AppCompatActivity() {
         contentResolver, android.provider.Settings.Global.TRANSITION_ANIMATION_SCALE, 1f
     ) > 0f
 
-    fun showHistoryFromTool() {
+    fun showHistoryFromTool(type: com.example.liangyiliang.data.RecordType = com.example.liangyiliang.data.RecordType.LUX) {
         val fm = supportFragmentManager
         if (!fm.isStateSaved && !openingDetail && fm.popBackStackImmediate()) {
             openRecords()
-            (fm.findFragmentById(R.id.container) as? RecordsFragment)?.showLight()
+            (fm.findFragmentById(R.id.container) as? RecordsFragment)?.showType(type)
         }
     }
 

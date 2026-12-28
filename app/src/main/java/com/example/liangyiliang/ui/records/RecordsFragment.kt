@@ -204,9 +204,12 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         }
     }
 
-    fun showLight() {
-        select(HistoryFilter(Category.ENVIRONMENT, RecordType.LUX))
+    fun showType(type: RecordType) {
+        select(HistoryFilter(if (type in Category.ENVIRONMENT.types) Category.ENVIRONMENT else Category.ALL, type))
         binding.list.scrollToPosition(0)
+        val scroll = binding.filterScroll
+        val chip = binding.filterRow.getChildAt(selection.value.category.types.indexOf(type) + 1)
+        scroll.post { scroll.scrollTo((chip.left - dp(8)).coerceAtLeast(0), 0) }
     }
 
     private fun select(next: HistoryFilter) {
@@ -277,7 +280,7 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
         if (history.filter != selection.value) return
         viewLifecycleOwner.lifecycleScope.launch {
             val groups = withContext(Dispatchers.Default) {
-                history.visible.groupBy { it.series() }.mapNotNull { (series, rows) ->
+                history.visible.groupBy { it.series(comparing = compare) }.mapNotNull { (series, rows) ->
                     if (series == null || compare && rows.size < 2) null else series to rows
                 }.toMutableList()
             }
@@ -305,7 +308,9 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
                 val time = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.CHINA)
                 Array(records.size) { index ->
                     val row = records[index]
-                    val note = row.note.take(32)
+                    val scene = if (series.type == RecordType.ENV)
+                        row.extraJson()?.optString("scene", "旧版自习") ?: "旧版自习" else null
+                    val note = listOfNotNull(scene, row.note.takeIf { it.isNotBlank() }).joinToString(" · ").take(32)
                     "${time.format(java.util.Date(row.createdAt))}\n${Reading(row).value}　$note"
                 }
             }
@@ -468,6 +473,15 @@ class RecordsFragment : BaseScreenFragment(R.layout.fragment_records) {
             content.curveTitle.isVisible = true
             content.soundPlot.isVisible = true
             content.soundPlot.plot(curve)
+        }
+        for ((label, points) in reading.plots()) {
+            content.plots.addView(TextView(requireContext()).apply {
+                setTextAppearance(R.style.Text_Tag)
+                setPadding(0, dp(14), 0, 0)
+                text = label
+            })
+            content.plots.addView(TrendView(requireContext(), null).apply { plot(points, linear = true) },
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(90)))
         }
         content.tvExtra.text = reading.details()
         content.tvExtra.isVisible = content.tvExtra.text.isNotBlank()

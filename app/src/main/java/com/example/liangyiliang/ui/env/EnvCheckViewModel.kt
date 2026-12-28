@@ -2,287 +2,208 @@ package com.example.liangyiliang.ui.env
 
 import android.app.Application
 import android.hardware.Sensor
-import android.hardware.SensorManager
 import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.liangyiliang.LiangApp
-import com.example.liangyiliang.R
 import com.example.liangyiliang.audio.AudioEngine
 import com.example.liangyiliang.data.RecordEntity
-import com.example.liangyiliang.data.RecordType
-import com.example.liangyiliang.domain.EnvironmentScore
-import com.example.liangyiliang.domain.SoundLevel
+import com.example.liangyiliang.domain.*
+import com.example.liangyiliang.sensor.MeasurementSession
 import com.example.liangyiliang.sensor.SensorHub
+import com.example.liangyiliang.util.Format
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import org.json.JSONObject
-import kotlin.math.sqrt
 
-/**
- * 自习环境检测：30 秒内同时统计噪声与照度的平均值、波动（标准差），
- * 按经验阈值给出 0–100 的综合评分。缺少某一类传感器时自动降级为单维度评分。
- */
 class EnvCheckViewModel(app: Application) : AndroidViewModel(app) {
-
     enum class Phase { IDLE, RUNNING, DONE, EMPTY }
-
-    data class Report(
-        val hasAudio: Boolean,
-        val hasLight: Boolean,
-        val avgDb: Float?,
-        val dbSpread: Float?,
-        val avgLux: Float?,
-        val luxSpread: Float?,
-        val noiseLabel: String?,
-        val lightLabel: String?,
-        val score: Int,
-        val gradeLabel: String
+    data class Result(
+        val avgDb: Double?, val dbSpread: Double?, val dbJump: Double?,
+        val avgLux: Double?, val luxSpread: Double?, val luxJump: Double?, val basis: String
     )
-
     data class UiState(
-        val phase: Phase = Phase.IDLE,
-        val remainSec: Int = DURATION_SEC,
-        val progress: Float = 0f,
-        val curDb: Float? = null,
-        val curLux: Float? = null,
-        val audioOn: Boolean = false,
-        val lightOn: Boolean = false,
-        val report: Report? = null,
-        val message: String? = null
+        val phase: Phase = Phase.IDLE, val remainSec: Int = 30, val progress: Float = 0f,
+        val curDb: Float? = null, val curLux: Float? = null,
+        val audioOn: Boolean = false, val lightOn: Boolean = false,
+        val dbCurve: List<Double> = emptyList(), val luxCurve: List<Double> = emptyList(),
+        val result: Result? = null, val report: Rating? = null, val saved: Boolean = false, val saving: Boolean = false
     )
 
-    private val _state = MutableStateFlow(UiState())
-    val state: StateFlow<UiState> = _state.asStateFlow()
+    var plan = ScenePlan()
+        private set
+    private val current = MutableStateFlow(UiState())
+    val state = current.asStateFlow()
+    private var noise = Samples()
+    private var light = Samples()
+    private var timer: Job? = null
+    @Volatile private var offset: Int? = null
+    private val db = java.util.concurrent.atomic.AtomicReference<Float?>()
+    private var lux: Float? = null
+    private var finishedAt = 0L
+    private var calibrated: Int? = null
 
-    private val hub = SensorHub(app)
-    private val engine = AudioEngine(listener = object : AudioEngine.Listener {
+    init {
+        viewModelScope.launch { LiangApp.instance.prefs.dbOffset.collect { offset = it } }
+    }
+
+    private val capture = MeasurementSession(app, object : AudioEngine.Listener {
         override fun onFrame(dbfs: Float, rms: Float, samples: ShortArray, count: Int) {
-            val calibration = offset ?: return
-            if (running) onDb(SoundLevel.relativeDb(dbfs, calibration))
+            val shift = calibrated ?: offset ?: return
+            if (rms > 0f) db.set(SoundLevel.relativeDb(dbfs, shift))
         }
-
         override fun onFailure() {
-            if (!running) return
-            // 中断的音频不作为完整的 30 秒结果，光照仍可独立完成。
-            dbN = 0
-            _state.update { it.copy(audioOn = false, curDb = null) }
-            if (!_state.value.lightOn) finish()
+            db.set(null)
+            noise = Samples()
+            val s = current.value
+            current.value = s.copy(audioOn = false, curDb = null, dbCurve = emptyList())
+            if (!s.lightOn) finish()
         }
     })
 
-    @Volatile
-    private var offset: Int? = null
-
-    @Volatile
-    private var running = false
-    private var timerJob: Job? = null
-
-    private var dbSum = 0.0
-    private var dbSq = 0.0
-    private var dbN = 0
-    private var luxSum = 0.0
-    private var luxSq = 0.0
-    private var luxN = 0
-
-    private val lightListener = object : SensorHub.Listener {
+    private val sensor = object : SensorHub.Listener {
         override fun onSensor(type: Int, values: FloatArray, timestampNanos: Long) {
-            if (running && type == Sensor.TYPE_LIGHT && values.isNotEmpty()) {
-                onLux(values[0])
-            }
+            if (type == Sensor.TYPE_LIGHT && values[0] >= 0) lux = values[0]
         }
     }
 
-    init {
-        viewModelScope.launch {
-            LiangApp.instance.prefs.dbOffset.collect { offset = it }
-        }
-    }
-
-    fun start(audioAllowed: Boolean) {
-        if (running) return
-        resetAccum()
-        val audioOn = audioAllowed && engine.start()
-        hub.start(lightListener, intArrayOf(Sensor.TYPE_LIGHT), SensorManager.SENSOR_DELAY_UI)
-        val lightOn = hub.isRegistered()
-
-        if (!audioOn && !lightOn) {
-            running = false
-            engine.stop()
-            hub.stop()
-            _state.value = UiState(phase = Phase.EMPTY, message = appString(R.string.env_no_data))
+    fun start(audioAllowed: Boolean, config: ScenePlan = plan) {
+        if (current.value.phase == Phase.RUNNING || current.value.saving) return
+        plan = config
+        calibrated = offset
+        noise = Samples()
+        light = Samples()
+        db.set(null)
+        lux = null
+        val types = if (plan.light) intArrayOf(Sensor.TYPE_LIGHT) else intArrayOf()
+        val mic = capture.start(audioAllowed && plan.audio, sensor, types)
+        val lamp = Sensor.TYPE_LIGHT in capture.types
+        if (!mic && !lamp) {
+            capture.stop()
+            current.value = UiState(phase = Phase.EMPTY)
             return
         }
-
-        _state.value = UiState(
-            phase = Phase.RUNNING,
-            audioOn = audioOn,
-            lightOn = lightOn,
-            remainSec = DURATION_SEC
-        )
-
-        running = true
-        timerJob = viewModelScope.launch {
-            val startMs = SystemClock.elapsedRealtime()
-            while (running) {
-                delay(TICK_MS)
-                val elapsedSec = (SystemClock.elapsedRealtime() - startMs) / 1000f
-                if (elapsedSec >= DURATION_SEC) {
-                    finish()
-                    break
-                }
-                _state.update { it.copy(
-                    progress = (elapsedSec / DURATION_SEC).coerceIn(0f, 1f),
-                    remainSec = (DURATION_SEC - elapsedSec).let { kotlin.math.ceil(it).toInt() }
-                ) }
+        current.value = UiState(Phase.RUNNING, plan.seconds, audioOn = mic, lightOn = lamp)
+        val start = SystemClock.elapsedRealtime()
+        val duration = plan.seconds * 1000L
+        timer = viewModelScope.launch {
+            var elapsed = 0L
+            while (elapsed < duration) {
+                delay(minOf(200L, duration - elapsed))
+                elapsed = SystemClock.elapsedRealtime() - start
+                // 按固定时钟读取最新值，让按变化上报的光照也按持续时间计入。
+                val sound = db.getAndSet(null)
+                val brightness = lux
+                sound?.let { noise.add(it.toDouble()) }
+                brightness?.let { light.add(it.toDouble()) }
+                current.value = current.value.copy(
+                    remainSec = ((duration - elapsed + 999) / 1000).toInt().coerceAtLeast(0),
+                    progress = (elapsed.toFloat() / duration).coerceAtMost(1f),
+                    curDb = sound, curLux = brightness, dbCurve = noise.curve(), luxCurve = light.curve())
             }
+            finish()
         }
     }
 
-    /** 页面离开时中止采集，避免占用麦克风与传感器。 */
+    private fun release() {
+        timer?.cancel()
+        timer = null
+        capture.stop()
+    }
+
     fun abort() {
-        if (running) {
-            running = false
-            timerJob?.cancel()
-            engine.stop()
-            hub.stop()
-        }
-        _state.value = UiState()
+        release()
+        if (!current.value.saving) current.value = UiState()
     }
 
-    fun consumeEmpty() {
-        if (_state.value.phase == Phase.EMPTY) _state.value = UiState()
-    }
-
-    private fun onDb(db: Float) {
-        if (!db.isFinite()) return
-        dbSum += db.toDouble()
-        dbSq += db.toDouble() * db
-        dbN++
-        _state.update { it.copy(curDb = db) }
-    }
-
-    private fun onLux(lux: Float) {
-        if (!lux.isFinite() || lux < 0f) return
-        luxSum += lux.toDouble()
-        luxSq += lux.toDouble() * lux
-        luxN++
-        _state.update { it.copy(curLux = lux) }
-    }
+    fun consumeEmpty() = abort()
 
     private fun finish() {
-        if (!running) return
-        running = false
-        timerJob?.cancel()
-        engine.stop()
-        hub.stop()
-
-        val avgDb = mean(dbSum, dbN)
-        val sdDb = standardDeviation(dbSum, dbSq, dbN)
-        val avgLux = mean(luxSum, luxN)
-        val sdLux = standardDeviation(luxSum, luxSq, luxN)
-
-        if (avgDb == null && avgLux == null) {
-            _state.value = UiState(phase = Phase.EMPTY, message = appString(R.string.env_no_data))
-            return
-        }
-
-        val score = EnvironmentScore.compute(avgDb, sdDb, avgLux, sdLux)
-        val report = Report(
-            hasAudio = avgDb != null,
-            hasLight = avgLux != null,
-            avgDb = avgDb?.toFloat(),
-            dbSpread = sdDb?.toFloat(),
-            avgLux = avgLux?.toFloat(),
-            luxSpread = sdLux?.toFloat(),
-            noiseLabel = avgDb?.let { noiseLabel(it.toFloat()) },
-            lightLabel = avgLux?.let { lightLabel(it.toFloat()) },
-            score = score,
-            gradeLabel = gradeLabel(score)
-        )
-
-        _state.value = UiState(
-            phase = Phase.DONE,
-            progress = 1f,
-            remainSec = 0,
-            audioOn = report.hasAudio,
-            lightOn = report.hasLight,
-            report = report
-        )
+        release()
+        finishedAt = System.currentTimeMillis()
+        val rating = plan.evaluate(noise, light)
+        val sound = noise.takeIf { it.count > 0 }
+        val brightness = light.takeIf { it.count > 0 }
+        val result = Result(sound?.mean, sound?.takeIf { it.count > 1 }?.spread, sound?.takeIf { it.count > 1 }?.jump,
+            brightness?.mean, brightness?.takeIf { it.count > 1 }?.spread, brightness?.takeIf { it.count > 1 }?.jump,
+            plan.scene.target + "\n" + plan.scene.rule)
+        current.value = if (rating == null) UiState(Phase.EMPTY) else current.value.copy(
+            phase = Phase.DONE, remainSec = 0, progress = 1f, audioOn = noise.count > 0,
+            lightOn = light.count > 0, result = result, report = rating)
     }
 
-    private fun noiseLabel(db: Float): String = appString(
-        when {
-            db < 40f -> R.string.env_noise_quiet
-            db < 55f -> R.string.env_noise_moderate
-            db < 70f -> R.string.env_noise_noisy
-            else -> R.string.env_noise_loud
-        }
-    )
+    fun grade(score: Int) = getApplication<Application>().getString(EnvironmentGrade.forScore(score).label)
 
-    private fun lightLabel(lux: Float): String = appString(
-        when {
-            lux < 150f -> R.string.env_light_dark
-            lux < 300f -> R.string.env_light_dim
-            lux <= 700f -> R.string.env_light_good
-            else -> R.string.env_light_strong
+    fun breakdown(r: Rating): String {
+        val names = listOf("噪声", "照度", plan.scene.change)
+        return names.indices.joinToString("\n") { i ->
+            val score = r.parts[i]
+            val text = when {
+                plan.weights[i] == 0 -> "未选择"
+                score == null -> "无数据，未计分"
+                else -> "${Format.one(score.toFloat())} 分　权重 ${r.effective[i]}/${r.effective.sum()}"
+            }
+            "${names[i]}　$text"
         }
-    )
-
-    private fun gradeLabel(score: Int): String = appString(EnvironmentGrade.forScore(score).label)
+    }
 
     fun buildEntity(place: String): RecordEntity? {
-        val report = _state.value.report ?: return null
+        val s = current.value
+        val r = s.report ?: return null
+        val data = s.result ?: return null
+        val scene = plan.scene
         val extra = JSONObject().apply {
-            put("durationSec", DURATION_SEC)
-            put("hasAudio", report.hasAudio)
-            put("hasLight", report.hasLight)
+            put("scene", scene.label)
+            put("durationSec", plan.seconds)
+            put("hasAudio", s.audioOn)
+            put("hasLight", s.lightOn)
             put("place", place)
-            report.avgDb?.let { put("avgDb", it.toDouble()) }
-            report.dbSpread?.let { put("dbSpread", it.toDouble()) }
-            report.avgLux?.let { put("avgLux", it.toDouble()) }
-            report.luxSpread?.let { put("luxSpread", it.toDouble()) }
-            report.noiseLabel?.let { put("noiseLabel", it) }
-            report.lightLabel?.let { put("lightLabel", it) }
-            put("gradeLabel", report.gradeLabel)
+            put("gradeLabel", grade(r.score))
+            put("weights", JSONArray(plan.weights))
+            put("effectiveWeights", JSONArray(r.effective))
+            put("breakdown", breakdown(r))
+            put("basis", data.basis)
+            put("advice", r.advice)
+            put("sampleIntervalMs", 200)
+            r.parts.forEachIndexed { i, value ->
+                if (value != null) put(listOf("noiseScore", "lightScore", "changeScore")[i], value)
+            }
+            if (s.audioOn) {
+                put("offset", calibrated ?: offset)
+                put("avgDb", data.avgDb)
+                put("dbSpread", data.dbSpread)
+                put("dbJump", data.dbJump)
+                put("curveDb", JSONArray(s.dbCurve))
+            }
+            if (s.lightOn) {
+                put("avgLux", data.avgLux)
+                put("luxSpread", data.luxSpread)
+                put("luxJump", data.luxJump)
+                put("curveLux", JSONArray(s.luxCurve))
+            }
         }
-        return RecordEntity(
-            type = RecordType.ENV.key,
-            value = report.score.toDouble(),
-            unit = RecordType.ENV.unit,
-            extra = extra.toString(),
-            note = place
-        )
+        return RecordEntity(type = "ENV", value = r.score.toDouble(), unit = "分",
+            extra = extra.toString(), note = place, createdAt = finishedAt)
     }
 
-    private fun resetAccum() {
-        dbSum = 0.0; dbSq = 0.0; dbN = 0
-        luxSum = 0.0; luxSq = 0.0; luxN = 0
+    fun save(place: String) {
+        if (current.value.saved || current.value.saving) return
+        val row = buildEntity(place) ?: return
+        current.value = current.value.copy(saving = true)
+        viewModelScope.launch {
+            val ok = try {
+                LiangApp.instance.records.insert(row)
+                true
+            } catch (_: android.database.SQLException) { false }
+            current.value = current.value.copy(saved = ok, saving = false)
+            android.widget.Toast.makeText(getApplication(), if (ok) "环境报告已保存" else "保存失败，请重试",
+                android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
-    private fun mean(sum: Double, n: Int): Double? = if (n > 0) sum / n else null
-
-    private fun standardDeviation(sum: Double, sq: Double, n: Int): Double? {
-        if (n <= 1) return null
-        val m = sum / n
-        val variance = (sq / n - m * m).coerceAtLeast(0.0)
-        return sqrt(variance)
-    }
-
-    private fun appString(res: Int): String = getApplication<Application>().getString(res)
-
-    override fun onCleared() {
-        abort()
-        super.onCleared()
-    }
-
-    companion object {
-        const val DURATION_SEC = 30
-        private const val TICK_MS = 200L
-    }
+    override fun onCleared() = release()
 }

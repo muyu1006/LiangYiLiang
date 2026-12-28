@@ -19,6 +19,7 @@ val RecordType.toolName: String get() = when (this) {
     RecordType.LUX -> "光照计"
     RecordType.ALTITUDE -> "海拔仪"
     RecordType.ENV -> "综合环境检测"
+    RecordType.MONITOR -> "多仪表监测"
     RecordType.UNKNOWN -> "未知记录"
 }
 
@@ -31,7 +32,7 @@ data class HistoryFilter(
     val through: Long? = null
 ) {
     init { require(type == null || type in category.types) }
-    val metric get() = (type ?: category.types.singleOrNull())?.takeUnless { it == RecordType.UNKNOWN }
+    val metric get() = (type ?: category.types.singleOrNull())?.takeUnless { it == RecordType.UNKNOWN || it == RecordType.MONITOR }
     val label get() = type?.toolName ?: category.label
     val narrowed get() = favoriteOnly || keyword.isNotBlank() || from != null || through != null
     val conditions get() = listOfNotNull(
@@ -56,6 +57,7 @@ fun RecordEntity.validReading(kind: RecordType): Boolean {
     if (type != kind.key || !value.isFinite() || unit.trim() != kind.unit) return false
     return when (kind) {
         RecordType.UNKNOWN -> false
+        RecordType.MONITOR -> value in 2.0..4.0
         RecordType.AZIMUTH -> value in 0.0..360.0
         RecordType.LUX, RecordType.TILT -> value >= 0
         RecordType.ENV -> value in 0.0..100.0

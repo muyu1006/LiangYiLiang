@@ -22,10 +22,22 @@ import kotlinx.coroutines.withContext
 
 internal data class Series(val type: RecordType?, val name: String)
 
-internal fun RecordEntity.series(): Series? {
+internal fun RecordEntity.series(comparing: Boolean = false): Series? {
     val kind = RecordType.of(type)
-    if (!validReading(kind)) return null
+    if (!validReading(kind) || kind == RecordType.MONITOR) return null
     val variant = when (kind) {
+        RecordType.ENV -> if (comparing) "" else {
+            val fields = extraJson()
+            val scene = fields?.optString("scene", "旧版自习") ?: "旧版自习"
+            val weights = fields?.optJSONArray("effectiveWeights")
+            val detail = if (weights?.length() == 3) (0..2).joinToString("/") { weights.optInt(it).toString() }
+                else when {
+                    fields?.opt("hasAudio") == false -> "仅照度"
+                    fields?.opt("hasLight") == false -> "仅噪声"
+                    else -> ""
+                }
+            " · $scene $detail".trimEnd()
+        }
         RecordType.DECIBEL -> if (extraJson()?.optString("valueKind") == "leq") " · Leq" else " · 读数"
         RecordType.AZIMUTH -> when (extraJson()?.optString("northReference")) {
             "true_manual" -> " · 真北"
@@ -117,13 +129,33 @@ internal fun comparisonText(first: RecordEntity, last: RecordEntity, type: Recor
         }
         when (type) {
             RecordType.ENV -> {
+                fun scene(obj: org.json.JSONObject?) = obj?.optString("scene", "自习（旧版）") ?: "未标注"
+                add("场景　${scene(a)} → ${scene(b)}")
+                if (scene(a) != scene(b) || a?.optString("effectiveWeights") != b?.optString("effectiveWeights"))
+                    add("场景或权重不同，请优先比较实测指标。")
+                if (a?.has("scene") == true || b?.has("scene") == true) {
+                    field("noiseScore", "噪声分", "分")
+                    field("lightScore", "照度分", "分")
+                    val wasSleep = scene(a) == "睡眠"
+                    val isSleep = scene(b) == "睡眠"
+                    if (wasSleep == isSleep) {
+                        field("changeScore", if (isSleep) "突变分" else "稳定性分", "分")
+                    } else {
+                        val x = a?.optDouble("changeScore")?.takeIf(Double::isFinite)?.readable() ?: "—"
+                        val y = b?.optDouble("changeScore")?.takeIf(Double::isFinite)?.readable() ?: "—"
+                        add(if (wasSleep) "突变分　$x → —" else "稳定性分　$x → —")
+                        add(if (isSleep) "突变分　— → $y" else "稳定性分　— → $y")
+                    }
+                    field("dbJump", "最大噪声跳变", "dB")
+                    field("luxJump", "最大照度跳变", "lx")
+                }
                 add("等级　${a?.optString("gradeLabel", "—") ?: "—"} → ${b?.optString("gradeLabel", "—") ?: "—"}")
                 field("avgDb", "平均噪声", "dB")
                 field("dbSpread", "噪声波动", "dB")
                 field("avgLux", "平均照度", "lx")
                 field("luxSpread", "照度波动", "lx")
                 field("durationSec", "检测时长", "秒")
-                add("缺失项以 — 标记。单项检测与完整检测的评分依据有差异。")
+                add("缺失项以 — 标记。评分基于手机传感器和经验阈值，仅供参考。")
             }
             RecordType.AZIMUTH -> field("field", "磁场强度", "μT")
             RecordType.TILT -> {

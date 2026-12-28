@@ -23,6 +23,7 @@
             android:visibility="gone"/>
         <com.example.liangyiliang.ui.records.TrendView android:id="@+id/soundPlot"
             android:layout_width="match_parent" android:layout_height="96dp" android:visibility="gone"/>
+        <LinearLayout android:id="@+id/plots" style="@style/CardRow" android:orientation="vertical"/>
         <Button android:id="@+id/raw" style="@style/Action.More" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:text="@string/history_raw"/>
         <Button android:id="@+id/btnDelete" style="@style/Action.Danger" android:layout_width="match_parent"

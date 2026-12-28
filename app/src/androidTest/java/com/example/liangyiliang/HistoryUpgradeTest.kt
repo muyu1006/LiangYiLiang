@@ -106,6 +106,18 @@ class HistoryUpgradeTest {
         assertEquals(listOf(48.0, 52.0), History.build(sound, HistoryFilter(type = RecordType.DECIBEL)).summary.points)
     }
 
+    @Test fun sceneTrendsStaySeparateAndComparisonKeepsDifferentCriteriaDistinct() {
+        val study = report.copy(extra = """{"scene":"自习","changeScore":98,"effectiveWeights":[42,38,20]}""")
+        val sleep = report.copy(extra = """{"scene":"睡眠","changeScore":75,"effectiveWeights":[45,25,30]}""")
+        val reduced = study.copy(extra = """{"scene":"自习","effectiveWeights":[0,38,20]}""")
+        assertNotEquals(study.series(), sleep.series())
+        assertNotEquals(study.series(), reduced.series())
+        assertEquals(study.series(comparing = true), sleep.series(comparing = true))
+        val text = comparisonText(study, sleep, RecordType.ENV)
+        assertTrue(text.contains("稳定性分　98.0 → —") && text.contains("突变分　— → 75.0"))
+        assertFalse(text.contains("-23.0"))
+    }
+
     @Test fun reportsCompareAvailableFieldsAndMissingValues() {
         val text = comparisonText(report, report.copy(value = 80.0, extra = """{"avgDb":42}"""), RecordType.ENV)
         assertTrue(text.contains("+3.0 分") && text.contains("-3.0") && text.contains("230.0 → —"))

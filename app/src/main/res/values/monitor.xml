@@ -1,0 +1,53 @@
+<resources>
+    <string name="scene_title">自习 · 睡眠 · 办公 · 自定义</string>
+    <string name="scene_duration">时长（5–3600 秒）</string>
+    <string name="scene_weights">设置权重，填 0 可关闭该项。噪声与照度至少启用一项，稳定性按已选通道计算。</string>
+    <string name="scene_stability">稳定性</string>
+    <string name="scene_reference">评分基于手机传感器和经验阈值，仅供参考。</string>
+    <string name="scene_start">开始检测</string>
+    <string name="scene_again">调整方案</string>
+    <string name="scene_history">查看与对比历史报告</string>
+    <string name="scene_suggest">改善建议</string>
+    <string name="scene_method">评分依据</string>
+    <string name="scene_invalid">时长需为 5–3600 秒，权重为 0–100 的整数。噪声与照度不能同时关闭。</string>
+    <string name="scene_parts">分项评分</string>
+    <string name="scene_done">已保存</string>
+    <string name="monitor_position">%1$02d</string>
+    <string name="scene_sources">%1$s · %2$d 秒 · %3$s\n%4$s</string>
+    <string name="monitor_title">多仪表监测</string>
+    <string name="monitor_intro">组合 2–4 个仪表，同步查看读数和趋势</string>
+    <style name="SceneInput" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">@drawable/bg_input</item>
+        <item name="android:gravity">center</item>
+        <item name="android:inputType">number</item>
+        <item name="android:maxLength">3</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="SceneCaption" parent="Text.Tag">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+    </style>
+    <string name="monitor_plan">监测组合</string>
+    <string name="monitor_hint">选择 2–4 个仪表，点击卡片可将它移到首位。</string>
+    <string name="monitor_choose">选仪表</string>
+    <string name="monitor_star">存为常用</string>
+    <string name="monitor_unstar">移出常用</string>
+    <string name="monitor_load">常用组合</string>
+    <string name="monitor_start">同步开始</string>
+    <string name="monitor_pause">同步暂停</string>
+    <string name="monitor_resume">继续监测</string>
+    <string name="monitor_end">结束</string>
+    <string name="monitor_again">重新配置</string>
+    <string name="monitor_save">保存结果</string>
+    <string name="monitor_history">查看本次监测</string>
+    <string name="monitor_limit">请选择 2–4 个可用仪表</string>
+    <string name="monitor_time">%1$02d:%2$02d</string>
+</resources>
