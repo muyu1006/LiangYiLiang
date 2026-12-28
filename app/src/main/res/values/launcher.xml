@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.LiangYiLiang.Launch" parent="Theme.LiangYiLiang">
+        <item name="android:windowBackground">@drawable/launch_window</item>
+    </style>
+</resources>

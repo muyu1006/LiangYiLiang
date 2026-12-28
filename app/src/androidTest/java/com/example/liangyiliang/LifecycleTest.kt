@@ -20,6 +20,46 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LifecycleTest {
+    @Test fun referencePagesKeepTopicsAndReturnToSettings() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { it.openSettings() }
+            for (row in listOf(R.id.rowGuide, R.id.rowPrivacy)) {
+                scenario.onActivity { host ->
+                    assertTrue(host.findViewById<View>(row).performClick())
+                    host.supportFragmentManager.executePendingTransactions()
+                    val topics = host.findViewById<android.widget.LinearLayout>(R.id.topics)
+                    assertEquals(6, topics.childCount)
+                    val topic = topics.getChildAt(1)
+                    assertEquals(View.GONE, topic.findViewById<View>(R.id.answer).visibility)
+                    topic.findViewById<View>(R.id.question).performClick()
+                }
+                scenario.recreate()
+                scenario.onActivity { host ->
+                    val topics = host.findViewById<android.widget.LinearLayout>(R.id.topics)
+                    assertEquals(View.VISIBLE, topics.getChildAt(1).findViewById<View>(R.id.answer).visibility)
+                    val fm = host.supportFragmentManager
+                    if (row == R.id.rowGuide) {
+                        host.findViewById<View>(R.id.manage).performClick()
+                        fm.executePendingTransactions()
+                        assertTrue(fm.findFragmentById(R.id.container) is
+                            com.example.liangyiliang.ui.records.MaintenanceFragment)
+                        assertTrue(fm.popBackStackImmediate())
+                    }
+                    assertTrue(fm.popBackStackImmediate())
+                    assertTrue(host.findViewById<View>(row).isShown)
+                }
+            }
+        }
+    }
+
+    @Test fun seededWalletDoesNotReplayHistoricalEarnings() {
+        val wallet = LiangApp.instance.profile
+        assertTrue(wallet.walletSeeded)
+        val before = wallet.balance.value
+        wallet.seedIfFirst(Int.MAX_VALUE)
+        assertEquals(before, wallet.balance.value)
+    }
+
     @Test fun launchAndSwitchMeasurementScreens() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->

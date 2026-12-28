@@ -62,6 +62,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.Theme_LiangYiLiang)
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -137,6 +138,14 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var crashDialog: androidx.appcompat.app.AlertDialog? = null
+
+    override fun onDestroy() {
+        crashDialog?.dismiss()
+        crashDialog = null
+        super.onDestroy()
+    }
+
     private fun displayCrash(report: String) {
         val density = resources.displayMetrics.density
         val scrollView = ScrollView(this).apply {
@@ -150,14 +159,14 @@ class MainActivity : AppCompatActivity() {
         }
         scrollView.addView(textView)
 
-        MaterialAlertDialogBuilder(this)
+        crashDialog = MaterialAlertDialogBuilder(this)
             .setTitle("检测到上次闪退")
             .setView(scrollView)
             .setCancelable(false)
             .setPositiveButton("复制日志") { _, _ ->
                 val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
                 clipboard?.setPrimaryClip(ClipData.newPlainText("crash log", report))
-                Toast.makeText(this, "日志已复制，发给开发者即可", Toast.LENGTH_LONG).show()
+                Toast.makeText(this, "日志已复制，分享前请检查内容", Toast.LENGTH_LONG).show()
                 lifecycleScope.launch(Dispatchers.IO) { CrashReporter.clear(applicationContext) }
             }
             .setNegativeButton("关闭") { _, _ -> lifecycleScope.launch(Dispatchers.IO) { CrashReporter.clear(applicationContext) } }

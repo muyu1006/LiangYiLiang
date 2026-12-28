@@ -22,8 +22,7 @@ class LiangApp : Application() {
         private set
     lateinit var prefs: PrefsRepository
         private set
-    lateinit var gameScores: GameRepository
-        private set
+    val gameScores by lazy { GameRepository(GameDatabase.build(this).gameScoreDao()) }
     lateinit var profile: GameProfile
         private set
 
@@ -34,12 +33,14 @@ class LiangApp : Application() {
         database = AppDatabase.build(this)
         records = RecordRepository(database.recordDao())
         prefs = PrefsRepository(this)
-        gameScores = GameRepository(GameDatabase.build(this).gameScoreDao())
         profile = GameProfile(this)
 
         // 首次升级：把历史累计金币迁入可消费钱包。
-        runCatching {
-            val historical = runBlocking { gameScores.totalCoinsOnce() }
+        // 已迁移的用户启动测量工具时不打开游戏库，也不重复扫描成绩表。
+        if (!profile.walletSeeded) runCatching {
+            val historical = if (getDatabasePath(GameDatabase.NAME).exists()) {
+                runBlocking { gameScores.totalCoinsOnce() }
+            } else 0
             profile.seedIfFirst(historical)
         }
 

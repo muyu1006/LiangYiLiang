@@ -68,7 +68,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     private fun start(sensor: Sensor, row: ItemSensorRowBinding) {
         val registered = try {
             sensor.reportingMode != Sensor.REPORTING_MODE_ONE_SHOT &&
-                sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
+                sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL)
         } catch (_: RuntimeException) {
             false
         }
@@ -195,6 +195,10 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         }
     }
 
+    private fun TextView.showValue(value: String) {
+        if (!android.text.TextUtils.equals(text, value)) text = value
+    }
+
     override fun onSensorChanged(event: SensorEvent) {
         if (!isResumed) return
         val row = visible[event.sensor] ?: return
@@ -204,9 +208,9 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         val num = when {
             event.sensor.type in triaxialTypes && values.size >= 3 -> {
                 row.axes.isVisible = true
-                row.axisX.text = getString(R.string.lab_axis, "X", Format.one(values[0]))
-                row.axisY.text = getString(R.string.lab_axis, "Y", Format.one(values[1]))
-                row.axisZ.text = getString(R.string.lab_axis, "Z", Format.one(values[2]))
+                row.axisX.showValue(getString(R.string.lab_axis, "X", Format.one(values[0])))
+                row.axisY.showValue(getString(R.string.lab_axis, "Y", Format.one(values[1])))
+                row.axisZ.showValue(getString(R.string.lab_axis, "Z", Format.one(values[2])))
                 val magnitude = sqrt(
                     values[0] * values[0] + values[1] * values[1] + values[2] * values[2]
                 )
@@ -216,7 +220,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
             else -> Format.one(values[0])
         }
         val unit = unitOf(event.sensor.type)
-        tv.text = if (unit.isNotEmpty()) "$num $unit" else num
+        tv.showValue(if (unit.isNotEmpty()) "$num $unit" else num)
     }
 
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit

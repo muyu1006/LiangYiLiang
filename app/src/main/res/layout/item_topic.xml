@@ -1,0 +1,9 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/LabPanel" android:paddingTop="4dp" android:paddingBottom="4dp">
+    <TextView android:id="@+id/question" style="@style/Text.Card"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:minHeight="52dp" android:gravity="center_vertical" android:drawablePadding="12dp"
+        android:background="?attr/selectableItemBackground" android:focusable="true"/>
+    <TextView android:id="@+id/answer" style="@style/LabLine" android:paddingBottom="14dp"
+        android:textIsSelectable="true"/>
+</LinearLayout>

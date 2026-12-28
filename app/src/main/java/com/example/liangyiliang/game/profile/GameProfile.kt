@@ -30,9 +30,11 @@ class GameProfile(context: Context) {
         _balance.value = next
     }
 
+    val walletSeeded: Boolean get() = prefs.getBoolean(KEY_SEEDED, false)
+
     /** 首次升级到带钱包版本时，把历史累计金币一次性迁入余额。 */
     fun seedIfFirst(historicalEarned: Int) {
-        if (prefs.getBoolean(KEY_SEEDED, false)) return
+        if (walletSeeded) return
         val current = _balance.value
         val migrated = maxOf(current, historicalEarned)
         prefs.edit()

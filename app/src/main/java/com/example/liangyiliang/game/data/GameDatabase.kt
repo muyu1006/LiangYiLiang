@@ -15,11 +15,13 @@ abstract class GameDatabase : RoomDatabase() {
     abstract fun gameScoreDao(): GameScoreDao
 
     companion object {
+        const val NAME = "liang_game.db"
+
         fun build(context: Context): GameDatabase =
             Room.databaseBuilder(
                 context.applicationContext,
                 GameDatabase::class.java,
-                "liang_game.db"
+                NAME
             ).build()
     }
 }

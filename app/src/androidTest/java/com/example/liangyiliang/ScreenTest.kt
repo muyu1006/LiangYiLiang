@@ -1,6 +1,7 @@
 package com.example.liangyiliang
 
 import android.graphics.Bitmap
+import com.example.liangyiliang.ui.settings.ReferenceFragment
 import android.os.SystemClock
 import android.view.View
 import android.widget.TextView
@@ -71,6 +72,8 @@ class ScreenTest {
                 scenario.onActivity { it.findViewById<View>(id).performClick() }
                 image(name)
             }
+            page("guide") { open(ReferenceFragment()) }
+            page("privacy") { open(ReferenceFragment.privacy()) }
             page("modes") { open(GameCenterFragment()) }
             page("skins") { open(SkinShopFragment()) }
             page("badges") { open(AchievementsFragment()) }

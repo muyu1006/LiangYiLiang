@@ -38,4 +38,5 @@
     <color name="badge_face">#E6EDF6</color>
     <color name="badge_engraving">#50657D</color>
     <color name="orange">#B34A05</color>
+    <color name="launcher_bg">#11253B</color>
 </resources>

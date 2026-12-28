@@ -63,19 +63,19 @@ class SettingsFragment : BaseScreenFragment(R.layout.fragment_settings) {
                 }.show()
         }
         b.rowAbout.setup(R.string.settings_about, R.drawable.ic_info) {
-            popup = dialog(R.string.settings_about).setIcon(R.drawable.ic_launcher_icon)
+            popup = dialog(R.string.settings_about).setIcon(R.mipmap.ic_launcher)
                 .setMessage(getString(R.string.profile_about_text, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
                 .setPositiveButton(android.R.string.ok, null).show()
         }
         b.rowAbout.value.text = getString(R.string.profile_version, BuildConfig.VERSION_NAME)
         b.rowGuide.setup(R.string.profile_guide, R.drawable.ic_book, R.color.secondary) {
-            info(R.string.profile_guide, getText(R.string.profile_guide_text))
+            host.open(ReferenceFragment())
         }
         b.rowNotes.setup(R.string.profile_notes, R.drawable.ic_ruler, R.color.amber) {
             info(R.string.profile_notes, getText(R.string.profile_notes_text))
         }
         b.rowPrivacy.setup(R.string.profile_privacy, R.drawable.ic_lock) {
-            info(R.string.profile_privacy, getText(R.string.profile_privacy_text))
+            host.open(ReferenceFragment.privacy())
         }
         b.rowDeclination.root.isEnabled = false
         b.rowTheme.root.isEnabled = false

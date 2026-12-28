@@ -2,7 +2,9 @@ package com.example.liangyiliang.game.ui
 
 import android.content.Context
 import android.graphics.Canvas
+import android.os.PowerManager
 import android.os.SystemClock
+import com.example.liangyiliang.game.skin.SkinEffect
 import android.util.AttributeSet
 import android.view.View
 import com.example.liangyiliang.game.skin.BallSkin
@@ -21,23 +23,39 @@ class SkinPreviewView @JvmOverloads constructor(
         }
 
     private val visibleRect = android.graphics.Rect()
-    private val ticker = object : Runnable {
-        override fun run() {
-            if (getLocalVisibleRect(visibleRect)) invalidate()
-            postOnAnimationDelayed(this, 32L)
+    private val power by lazy { context.getSystemService(PowerManager::class.java) }
+    private var canAnimate = false
+    private val tick = Runnable { if (canAnimate) invalidate() }
+    private val scrollListener = android.view.ViewTreeObserver.OnScrollChangedListener {
+        schedulePreview()
+    }
+
+    private fun schedulePreview() {
+        removeCallbacks(tick)
+        val effect = skin?.effect ?: return
+        if (canAnimate && effect != SkinEffect.CLASSIC && effect != SkinEffect.NEON &&
+            getLocalVisibleRect(visibleRect) && power?.isPowerSaveMode != true) {
+            postOnAnimationDelayed(tick, 50L)
         }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        viewTreeObserver.addOnScrollChangedListener(scrollListener)
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
-        removeCallbacks(ticker)
-        if (isVisible && android.provider.Settings.Global.getFloat(
-                context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
-            ) > 0f) postOnAnimation(ticker)
+        canAnimate = isVisible && android.provider.Settings.Global.getFloat(
+            context.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f
+        ) > 0f
+        if (isVisible) invalidate() else removeCallbacks(tick)
     }
 
     override fun onDetachedFromWindow() {
-        removeCallbacks(ticker)
+        canAnimate = false
+        viewTreeObserver.removeOnScrollChangedListener(scrollListener)
+        removeCallbacks(tick)
         super.onDetachedFromWindow()
     }
 
@@ -48,5 +66,6 @@ class SkinPreviewView @JvmOverloads constructor(
         val cy = height / 2f
         val r = minOf(width, height) * 0.30f
         SkinArt.draw(canvas, cx, cy, r, s, SystemClock.uptimeMillis())
+        schedulePreview()
     }
 }
