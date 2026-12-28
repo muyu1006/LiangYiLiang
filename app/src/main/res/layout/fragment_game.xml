@@ -17,11 +17,14 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/game_title" />
+            android:maxLines="1" android:ellipsize="end" android:text="@string/game_title" />
+
+        <ImageButton android:id="@+id/controls" style="@style/ActionIcon"
+            android:src="@drawable/ic_settings" android:contentDescription="@string/game_controls"/>
 
         <TextView
-            android:id="@+id/tvMode" android:maxWidth="140dp"
-            android:layout_width="wrap_content"
+            android:id="@+id/tvMode" android:maxLines="2"
+            android:layout_width="106dp"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_pill"
             android:paddingStart="12dp"

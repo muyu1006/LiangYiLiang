@@ -14,7 +14,6 @@ import com.example.liangyiliang.R
 import com.example.liangyiliang.game.skin.BallSkin
 import com.example.liangyiliang.game.skin.BallSkins
 import com.example.liangyiliang.game.skin.SkinArt
-import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.exp
@@ -66,7 +65,8 @@ class BalanceBallView @JvmOverloads constructor(
     private var tiltX = 0f
     private var tiltY = 0f
 
-    private var elapsedMs = 0L
+    private var elapsedNs = 0L
+    private val elapsedMs get() = elapsedNs / 1_000_000L
     private var collisions = 0
     private var lastFrameNs = 0L
     private var impactCooldownMs = 0L
@@ -136,7 +136,9 @@ class BalanceBallView @JvmOverloads constructor(
 
     fun loadLevel(level: GameLevel) {
         this.level = level
-        elapsedMs = 0L
+        pending = null
+        elapsedNs = 0L
+        impactCooldownMs = 0L
         collisions = 0
         vx = 0f; vy = 0f
         tiltX = 0f; tiltY = 0f
@@ -172,22 +174,52 @@ class BalanceBallView @JvmOverloads constructor(
         }
     }
 
-    fun resetBall() {
-        val lv = level ?: return
-        vx = 0f; vy = 0f
-        elapsedMs = 0L
-        collisions = 0
-        portalCooldownMs = 0L
-        placeAtStart(lv)
-        phase = Phase.READY
-        trail.clear()
-        particles.clear()
+    internal data class Snapshot(
+        val x: Float, val y: Float, val speedX: Float, val speedY: Float,
+        val elapsed: Long, val hits: Int, val impactDelay: Long, val portalDelay: Long,
+        val collected: List<Boolean>, val finished: Boolean
+    )
+
+    private var pending: Snapshot? = null
+
+    internal fun snapshot(): Snapshot? {
+        pending?.let { return it }
+        if (width == 0 || height == 0 || phase == Phase.READY) return null
+        return Snapshot(bx / width, by / height, vx / width, vy / height,
+            elapsedNs, collisions, impactCooldownMs, portalCooldownMs, rewardGeom.map { it.picked },
+            phase == Phase.FINISHED)
+    }
+
+    internal fun restore(state: Snapshot) {
+        phase = if (state.finished) Phase.FINISHED else Phase.PAUSED
+        elapsedNs = state.elapsed
+        collisions = state.hits
+        impactCooldownMs = state.impactDelay
+        portalCooldownMs = state.portalDelay
+        if (width == 0 || height == 0) {
+            pending = state
+        } else {
+            pending = null
+            bx = state.x * width
+            by = state.y * height
+            vx = state.speedX * width
+            vy = state.speedY * height
+            rewardGeom.forEachIndexed { i, item -> item.picked = state.collected.getOrNull(i) == true }
+        }
+        listener?.onTick(elapsedMs, collisions)
         invalidate()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
+        val playing = phase == Phase.PLAYING
+        val state = pending ?: if (oldw > 0 && oldh > 0 && phase != Phase.READY) {
+            Snapshot(bx / oldw, by / oldh, vx / oldw, vy / oldh, elapsedNs, collisions,
+                impactCooldownMs, portalCooldownMs, rewardGeom.map { it.picked }, phase == Phase.FINISHED)
+        } else null
         rebuildGeometry()
+        if (state != null) restore(state)
+        if (playing) resumePlay()
     }
 
     private fun rebuildGeometry() {
@@ -314,31 +346,46 @@ class BalanceBallView @JvmOverloads constructor(
 
         if (phase == Phase.PLAYING) {
             val frameNow = System.nanoTime()
-            var dt = (frameNow - lastFrameNs) / 1_000_000_000f
+            advance(frameNow - lastFrameNs)
             lastFrameNs = frameNow
-            if (dt > 0.033f) dt = 0.033f
-            if (dt > 0f) {
-                step(dt, w, h, hx, hy)
-                updateFx(dt)
-                elapsedMs += (dt * 1000).toLong()
-                listener?.onTick(elapsedMs, collisions)
-            }
             postInvalidateOnAnimation()
         }
+    }
+
+    internal fun advance(deltaNs: Long) {
+        if (phase != Phase.PLAYING || width <= 0 || height <= 0) return
+        val lv = level ?: return
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val hx = lv.hole.cx * w
+        val hy = lv.hole.cy * h
+        // 计时保留纳秒余量。把长帧分成小步，防止高速时穿过薄墙和机关。
+        var remaining = deltaNs.coerceIn(0L, 250_000_000L)
+        val before = elapsedMs
+        while (remaining > 0 && phase == Phase.PLAYING) {
+            val slice = min(remaining, 8_333_333L)
+            val previous = elapsedMs
+            elapsedNs += slice
+            val delta = elapsedMs - previous
+            impactCooldownMs -= delta
+            portalCooldownMs -= delta
+            val seconds = slice / 1_000_000_000f
+            step(seconds, w, h, hx, hy)
+            remaining -= slice
+        }
+        updateFx((elapsedMs - before) * 0.001f)
+        if (before / 40 != elapsedMs / 40 || phase == Phase.FINISHED) listener?.onTick(elapsedMs, collisions)
     }
 
     private fun flameActive(f: Flame): Boolean =
         (elapsedMs + f.phaseMs) % f.periodMs < f.onMs
 
     private fun step(dt: Float, w: Float, h: Float, holeX: Float, holeY: Float) {
-        impactCooldownMs -= (dt * 1000).toLong()
-        portalCooldownMs -= (dt * 1000).toLong()
-
-        val accelScale = w * 1.75f
+        val accelScale = w * 2.25f
         vx += (tiltX / 30f) * accelScale * dt
         vy += (tiltY / 30f) * accelScale * dt
 
-        val damping = exp(-2.4f * dt)
+        val damping = exp(-(if (tiltX == 0f && tiltY == 0f) 4.8f else 3.1f) * dt)
         vx *= damping; vy *= damping
 
         val maxSpeed = w * 1.25f
@@ -407,12 +454,12 @@ class BalanceBallView @JvmOverloads constructor(
         }
 
         // 终点
-        if (distHole < holeRadius * 0.62f) {
+        if (hypot(holeX - bx, holeY - by) < holeRadius * 0.76f) {
             phase = Phase.FINISHED
             val finalTime = elapsedMs
             val finalCollisions = collisions
             burst(bx, by, 26, 0xFF35E0CF.toInt())
-            post { listener?.onWin(finalTime, finalCollisions) }
+            listener?.onWin(finalTime, finalCollisions)
             invalidate()
             return
         }
@@ -423,7 +470,7 @@ class BalanceBallView @JvmOverloads constructor(
                 r.picked = true
                 burst(r.x, r.y, 18, 0xFFFFD700.toInt())
                 val amount = r.amount
-                post { listener?.onPickup(amount) }
+                listener?.onPickup(amount)
             }
         }
 
@@ -464,8 +511,7 @@ class BalanceBallView @JvmOverloads constructor(
         if (phase == Phase.FINISHED) return
         phase = Phase.FINISHED
         burst(bx, by, 30, if (cause == DeathCause.FIRE) 0xFFFF7A18.toInt() else 0xFFB14BFF.toInt())
-        val c = cause
-        post { listener?.onDeath(c) }
+        listener?.onDeath(cause)
         invalidate()
     }
 
@@ -476,7 +522,7 @@ class BalanceBallView @JvmOverloads constructor(
     }
 
     private inline fun bounce(impactSpeed: Float, apply: () -> Unit) {
-        val impact = abs(impactSpeed)
+        val impact = impactSpeed.coerceAtLeast(0f)
         apply()
         if (impact > width * 0.18f && impactCooldownMs <= 0L) {
             impactCooldownMs = 120L
@@ -505,14 +551,9 @@ class BalanceBallView @JvmOverloads constructor(
 
             val vn = vx * nx + vy * ny
             if (vn < 0f) {
-                val impact = -vn
-                vx -= (1f + WALL_RESTITUTION) * vn * nx
-                vy -= (1f + WALL_RESTITUTION) * vn * ny
-                if (impact > width * 0.18f && impactCooldownMs <= 0L) {
-                    impactCooldownMs = 120L
-                    if (impact > width * 0.32f) collisions++
-                    spawnBurst(impact)
-                    listener?.onImpact(impact)
+                bounce(-vn) {
+                    vx -= (1f + WALL_RESTITUTION) * vn * nx
+                    vy -= (1f + WALL_RESTITUTION) * vn * ny
                 }
             }
         } else {
@@ -606,7 +647,9 @@ class BalanceBallView @JvmOverloads constructor(
                 }
             } else {
                 // 熄灭时的警示灯
-                val warn = if ((now / 500L) % 2L == 0L) 0xFFFF3D6E.toInt() else 0xFF553344.toInt()
+                val f = fg.flame
+                val untilFire = f.periodMs - (elapsedMs + f.phaseMs) % f.periodMs
+                val warn = if (untilFire < 400L) 0xFFFFB347.toInt() else 0xFF35E0CF.toInt()
                 fxPaint.color = warn
                 canvas.drawCircle(r.centerX(), r.centerY(), r.height() * 0.16f, fxPaint)
             }
@@ -784,6 +827,6 @@ class BalanceBallView @JvmOverloads constructor(
     }
 
     companion object {
-        private const val WALL_RESTITUTION = 0.38f
+        private const val WALL_RESTITUTION = 0.26f
     }
 }

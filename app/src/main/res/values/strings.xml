@@ -161,7 +161,7 @@
     <string name="module_env_check">环境检测</string>
     <string name="module_env_check_desc">噪声照度 · 综合报告</string>
     <string name="module_sensor_lab">传感器实验室</string>
-    <string name="module_sensor_lab_desc">查看参数与实时读数</string>
+    <string name="module_sensor_lab_desc">看实时曲线，做传感器实验</string>
 
     <!-- 体感游戏乐园 -->
     <string name="nav_game">体感乐园</string>
@@ -231,7 +231,7 @@
     <string name="calibration_min">70 dB</string>
     <string name="calibration_max">115 dB</string>
     <string name="calibration_formula">显示分贝 = 相对电平 + 偏移\n当前偏移 +%1$d dB\n满量程 0 dB 对应 %1$d dB\n调节偏移可使本机读数与其他声级计对齐</string>
-    <string name="lab_lead">列出本机全部传感器与实时读数，点击任意一项可查看分辨率、量程、功耗等参数。</string>
+    <string name="lab_lead">点开传感器可查看曲线、统计和硬件参数，导出原始数据。试试加速度、旋转、磁场和光照实验。</string>
 
     <string name="reading_zero">0</string>
     <string name="reading_angle">%1$s°</string>
@@ -297,17 +297,17 @@
     <string name="learn_section">传感器科普知识</string>
 
     <string name="lesson_accel">加速度计是如何工作的？</string>
-    <string name="lesson_accel_body"><b>工作原理</b>\n芯片里有一块微小的悬挂质量块。手机加速时，质量块相对外壳偏移，电路将偏移量转换为三个方向的加速度。\n\n<b>手机应用</b>\n手机静止时也能感知重力方向，用它判断横竖屏。\n\n<b>在量一量中</b>\n水平仪根据重力在各轴上的分量计算倾角。\n\n<b>影响因素</b>\n晃动也会产生加速度。把手机放稳，避开凸起的摄像头，再读数。</string>
+    <string name="lesson_accel_body"><b>动手试试</b>\n在实验室平放手机，记录基准，再缓慢竖起。观察 Z 轴减小，另一个轴的分量增大。\n\n<b>工作原理</b>\n芯片里有一块微小的悬挂质量块。手机加速时，质量块相对外壳偏移，电路将偏移量转换为三个方向的加速度。\n\n<b>手机应用</b>\n手机静止时也能感知重力方向，用它判断横竖屏。\n\n<b>在量一量中</b>\n水平仪根据重力在各轴上的分量计算倾角。\n\n<b>影响因素</b>\n晃动也会产生加速度。把手机放稳，避开凸起的摄像头，再读数。</string>
     <string name="lesson_north">手机是如何判断方向的？</string>
-    <string name="lesson_north_body"><b>工作原理</b>\n磁力计感知地磁场，加速度计帮助确定水平面。结合两者就能估计手机顶端相对磁北的方向。\n\n<b>手机应用</b>\n地图会根据手机朝向转动方向箭头。\n\n<b>在量一量中</b>\n指南针展示方位角，磁北和地理北极的方向可能有偏差。\n\n<b>影响因素</b>\n磁吸手机壳、音箱和金属桌面会干扰读数。移开干扰源后再观察。</string>
+    <string name="lesson_north_body"><b>动手试试</b>\n在磁场实验中先原地转向，再保持朝向换个位置。比较两次磁场强度的变化。\n\n<b>工作原理</b>\n磁力计感知地磁场，加速度计帮助确定水平面。结合两者就能估计手机顶端相对磁北的方向。\n\n<b>手机应用</b>\n地图会根据手机朝向转动方向箭头。\n\n<b>在量一量中</b>\n指南针展示方位角，磁北和地理北极的方向可能有偏差。\n\n<b>影响因素</b>\n磁吸手机壳、音箱和金属桌面会干扰读数。移开干扰源后再观察。</string>
     <string name="lesson_lux">为什么光照计能测量亮度？</string>
-    <string name="lesson_lux_body"><b>工作原理</b>\n光线传感器把入射光转换成电信号，经过校准后给出照度，单位是勒克斯（lx）。\n\n<b>手机应用</b>\n自动亮度功能根据周围光线调整屏幕。\n\n<b>在量一量中</b>\n光照计显示传感器所在位置接收到的光，综合环境检测也会用到它。\n\n<b>影响因素</b>\n手指遮挡、屏幕贴膜和入射角都会改变读数。对比两处光照时要保持相同朝向。</string>
+    <string name="lesson_lux_body"><b>动手试试</b>\n记录窗边照度，再用手遮住屏幕上沿。移开后观察读数需要多久才恢复。\n\n<b>工作原理</b>\n光线传感器把入射光转换成电信号，经过校准后给出照度，单位是勒克斯（lx）。\n\n<b>手机应用</b>\n自动亮度功能根据周围光线调整屏幕。\n\n<b>在量一量中</b>\n光照计显示传感器所在位置接收到的光，综合环境检测也会用到它。\n\n<b>影响因素</b>\n手指遮挡、屏幕贴膜和入射角都会改变读数。对比两处光照时要保持相同朝向。</string>
     <string name="lesson_mic">麦克风是如何测量声音的？</string>
-    <string name="lesson_mic_body"><b>工作原理</b>\n声压变化使麦克风振膜振动，产生电信号。手机采样后可以估算声音强度，也能分析各频率的成分。\n\n<b>手机应用</b>\n录音、语音通话都需要麦克风。\n\n<b>在量一量中</b>\n分贝仪估算声级，频谱分析展示声音的频率分布。\n\n<b>影响因素</b>\n风噪、距离和系统自动增益会影响读数。不同机型未经校准的分贝值只适合参考。</string>
+    <string name="lesson_mic_body"><b>动手试试</b>\n保持手机位置不变，轻声哼一个音，再换高音。比较频谱的主峰位置和分贝仪的读数。\n\n<b>工作原理</b>\n声压变化使麦克风振膜振动，产生电信号。手机采样后可以估算声音强度，也能分析各频率的成分。\n\n<b>手机应用</b>\n录音、语音通话都需要麦克风。\n\n<b>在量一量中</b>\n分贝仪估算声级，频谱分析展示声音的频率分布。\n\n<b>影响因素</b>\n风噪、距离和系统自动增益会影响读数。不同机型未经校准的分贝值只适合参考。</string>
     <string name="lesson_pressure">气压计为什么可以估算海拔？</string>
-    <string name="lesson_pressure_body"><b>工作原理</b>\n通常越往高处，头顶的空气越少，气压越低。用当前气压和参考气压就能估算高度。\n\n<b>手机应用</b>\n手机可以跟踪爬楼或登山时的高度变化。\n\n<b>在量一量中</b>\n海拔仪用气压估算所在位置的海拔。\n\n<b>影响因素</b>\n天气变化也会改变气压。参考气压不准时，短时间内的相对高度变化更有参考价值。</string>
+    <string name="lesson_pressure_body"><b>动手试试</b>\n在不同楼层各记录一次气压并比较。尽量在短时间内完成，减少天气的影响。\n\n<b>工作原理</b>\n通常越往高处，头顶的空气越少，气压越低。用当前气压和参考气压就能估算高度。\n\n<b>手机应用</b>\n手机可以跟踪爬楼或登山时的高度变化。\n\n<b>在量一量中</b>\n海拔仪用气压估算所在位置的海拔。\n\n<b>影响因素</b>\n天气变化也会改变气压。参考气压不准时，短时间内的相对高度变化更有参考价值。</string>
     <string name="lesson_play">手机是如何实现体感游戏的？</string>
-    <string name="lesson_play_body"><b>工作原理</b>\n手机连续读取倾斜方向，把它换算成屏幕内的加速度，再逐步更新小球的速度和位置。\n\n<b>手机应用</b>\n转动或倾斜手机就能控制游戏中的方向。\n\n<b>在量一量中</b>\n重力迷宫通过倾斜控制小球。还可以在传感器实验室观察各轴的数值。\n\n<b>影响因素</b>\n起始姿势、手部抖动和传感器延迟都会改变操控感。保持稳定，小幅倾斜更容易控制。</string>
+    <string name="lesson_play_body"><b>动手试试</b>\n在陀螺仪实验里慢转、快转各一次。停住后角速度会回到零附近，而加速度计仍能反映倾斜。\n\n<b>工作原理</b>\n手机连续读取倾斜方向，把它换算成屏幕内的加速度，再逐步更新小球的速度和位置。\n\n<b>手机应用</b>\n转动或倾斜手机就能控制游戏中的方向。\n\n<b>在量一量中</b>\n重力迷宫通过倾斜控制小球。还可以在传感器实验室观察各轴的数值。\n\n<b>影响因素</b>\n起始姿势、手部抖动和传感器延迟都会改变操控感。保持稳定，小幅倾斜更容易控制。</string>
 
     <string name="game_owned">已有皮肤</string>
     <string name="achievement_total">%1$d/%2$d</string>
@@ -365,7 +365,7 @@
     <string name="profile_version">v%1$s</string>
     <string name="profile_angle">%1$s°</string>
     <string name="profile_about_text">量一量  %1$s（%2$d）\n\n你的随身测量工具箱。使用手机传感器测量声音、角度、方向、光照和海拔，生成环境报告。还可以查看传感器、挑战重力迷宫、查阅历史、对比光照及导出 CSV。</string>
-    <string name="profile_guide_text"><b>开始测量</b>\n在测量页点工具卡片，根据提示授权，等待读数稳定。硬件标签可横向滑动。\n\n<b>管理常用工具</b>\n点常用工具旁的铅笔，或从我的进入管理。点加减按钮增删，长按已添加的行拖动，再点保存。\n\n<b>综合环境检测</b>\n进入环境检测，开始后保持手机稳定约 30 秒。报告生成后可填地点并保存，首页将同步更新。\n\n<b>保存与查看</b>\n在支持保存的工具中点右上角保存。到记录页按类别、关键词、时段和收藏筛选。点一条记录即可编辑备注或收藏，长按可多选。点日 / 周 / 月统计查看趋势，数据对比可比较两条同类记录。\n\n<b>导出数据</b>\n在记录页点导出。先筛选可限定范围，核对条数后确认，按提示找到 CSV 文件。数据管理支持备份与合并恢复测量记录，清空前请先备份。\n\n<b>体感游戏</b>\n在探索页点开始游戏，选择模式和关卡。倾斜手机或按方向键控制小球。\n\n<b>测量校准</b>\n在相同声源和位置与参考仪器对照，到我的 → 测量校准调整分贝偏移并保存。磁偏角可单独设置。</string>
+    <string name="profile_guide_text"><b>开始测量</b>\n在测量页点工具卡片，根据提示授权，等待读数稳定。硬件标签可横向滑动。\n\n<b>管理常用工具</b>\n点常用工具旁的铅笔，或从我的进入管理。点加减按钮增删，长按已添加的行拖动，再点保存。\n\n<b>综合环境检测</b>\n进入环境检测，开始后保持手机稳定约 30 秒。报告生成后可填地点并保存，首页将同步更新。\n\n<b>保存与查看</b>\n在支持保存的工具中点右上角保存。实验室从探索页进入，点击传感器可做实验、暂停和导出原始 CSV。离开详情页后样本会清空。到记录页按类别、关键词、时段和收藏筛选。点一条记录即可编辑备注或收藏，长按可多选。点日 / 周 / 月统计查看趋势，数据对比可比较两条同类记录。\n\n<b>导出数据</b>\n在记录页点导出。先筛选可限定范围，核对条数后确认，按提示找到 CSV 文件。数据管理支持备份与合并恢复测量记录，清空前请先备份。\n\n<b>体感游戏</b>\n在探索页点开始游戏，选择模式和关卡。倒计时时保持手机稳定以校准，倾斜手机或按住方向键移动。右上角齿轮可调整灵敏度、重新校准或切换纯方向键。点击模式可暂停。\n\n<b>测量校准</b>\n在相同声源和位置与参考仪器对照，到我的 → 测量校准调整分贝偏移并保存。磁偏角可单独设置。</string>
     <string name="profile_notes_text">手机型号、传感器位置和校准情况都会影响结果。\n\n• 分贝读数受麦克风增益影响，建议用参考仪器校准。\n\n• 指南针会受磁吸配件、金属和周围磁场干扰。\n\n• 海拔由气压估算，天气和参考气压都会引入误差。\n\n• 测光时避免遮挡光线传感器，并保持朝向一致。\n\n• 环境评分仅供参考，缺少一项数据时只评估可用项目。</string>
     <string name="profile_privacy_text"><b>权限用途</b>\n麦克风用于分贝、频谱和环境检测。音频在内存中处理，不保存原始录音。相机权限用于控制手电筒闪光灯。振动权限用于游戏反馈。\n\n<b>设备信息</b>\n读取品牌、型号、系统和硬件能力，不读取设备唯一标识。应用无需账号或网络权限。\n\n<b>本地保存</b>\n测量记录和游戏成绩保存在应用数据库，偏好和游戏资产保存在本机应用设置中。发生异常时会在应用内保存崩溃日志。系统备份行为取决于设备设置。\n\n<b>主动导出</b>\nCSV 包含选定范围的测量记录、地点、备注和附加参数，不含游戏资产。Android 10 及以上保存至公共 Download 目录，旧系统保存至应用专属目录。JSON 备份保存全部测量记录与收藏，文件位置由你指定。分享前请检查文件内容。</string>
 
@@ -404,7 +404,15 @@
     <string name="lab_intervals">采样间隔范围</string>
     <string name="lab_version">硬件版本</string>
     <string name="lab_axis">%1$s  %2$s</string>
-    <string name="game_go">GO</string>
+    <string name="maze_guide">%1$s\n把小球滚入发光的洞\n右上角可暂停或调节操控\n\n点击开始</string>
+    <string name="maze_tip">%1$s · %2$s</string>
+    <string name="maze_help">保持手机稳定，倒计时结束后轻轻倾斜。按住方向键可接管移动，松开减速。滚入发光的洞即可过关。\n\n三星目标 · %1$d 秒内，碰撞最多 %2$d 次。金星在通关时结算。\n\n体感灵敏度</string>
+    <string name="maze_option">%1$s　%2$d%%</string>
+    <string name="maze_stats">共 %1$d 条成绩  ·  三星 %2$d  ·  获胜 %3$d\n平均用时 %4$s  ·  平均碰撞 %5$s 次\n\n各关最快用时\n%6$s</string>
+    <string name="maze_recent">最近 %1$d 条成绩</string>
+    <string name="lab_task">小实验 · %1$s</string>
+    <string name="lab_range">%1$s %2$s  ·  按顺序显示最近 240 点\n统计和导出含全部样本，最多 12,000 点</string>
+    <string name="lab_difference">%1$s · 基准 %2$s %3$s\n当前差值 %4$s　最大偏移 %5$s\n%6$s</string>
     <string name="game_move_left">向左移动</string>
     <string name="game_move_right">向右移动</string>
     <string name="game_move_up">向上移动</string>
@@ -420,4 +428,9 @@
     <string name="skin_buy">未解锁 · %1$s</string>
     <string name="game_continue">继续游戏</string>
     <string name="mode_pause">%1$s，暂停游戏</string>
+    <string name="lab_export">导出 CSV</string>
+    <string name="lab_reset">重新采集</string>
+    <string name="lab_theory">原理与应用</string>
+    <string name="lab_device">硬件参数</string>
+    <string name="game_controls">操控设置与玩法</string>
 </resources>

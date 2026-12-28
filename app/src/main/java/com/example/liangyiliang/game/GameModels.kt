@@ -40,7 +40,7 @@ data class BlackHole(
     val cx: Float,
     val cy: Float,
     val rFactor: Float = 0.062f,
-    val pull: Float = 6.4f
+    val pull: Float = 4.4f
 )
 
 /**
@@ -53,7 +53,7 @@ data class Flame(
     val w: Float,
     val h: Float,
     val periodMs: Long = 2400L,
-    val onMs: Long = 1200L,
+    val onMs: Long = 950L,
     val phaseMs: Long = 0L
 )
 
@@ -95,17 +95,17 @@ object GameLevels {
         GameLevel(
             index = 0,
             name = "第一关 · 绕桩入门",
-            parSec = 20,
+            parSec = 25,
             parCollisions = 8,
             start = BallStart(0.5f, 0.92f),
             hole = Hole(0.5f, 0.08f),
             walls = listOf(
-                Wall(0.08f, 0.30f, 0.56f, 0.028f),
-                Wall(0.36f, 0.52f, 0.56f, 0.028f),
-                Wall(0.08f, 0.74f, 0.56f, 0.028f)
+                Wall(0.00f, 0.30f, 0.64f, 0.028f),
+                Wall(0.36f, 0.52f, 0.64f, 0.028f),
+                Wall(0.00f, 0.74f, 0.64f, 0.028f)
             ),
             rewards = listOf(Reward(0.86f, 0.41f, amount = 30)),
-            tip = "沿缺口左右绕行，角落有隐藏金星"
+            tip = "先向右绕过墙，再向左折返，最后滚入发光的洞"
         ),
         GameLevel(
             index = 1,
@@ -115,11 +115,11 @@ object GameLevels {
             start = BallStart(0.16f, 0.93f),
             hole = Hole(0.82f, 0.08f),
             walls = listOf(
-                Wall(0.08f, 0.22f, 0.62f, 0.028f),
-                Wall(0.30f, 0.40f, 0.62f, 0.028f),
-                Wall(0.08f, 0.60f, 0.52f, 0.028f),
-                Wall(0.42f, 0.78f, 0.50f, 0.028f),
-                Wall(0.70f, 0.50f, 0.028f, 0.20f)
+                Wall(0.00f, 0.22f, 0.70f, 0.028f),
+                Wall(0.30f, 0.40f, 0.70f, 0.028f),
+                Wall(0.00f, 0.60f, 0.60f, 0.028f),
+                Wall(0.42f, 0.78f, 0.58f, 0.028f),
+                Wall(0.78f, 0.50f, 0.028f, 0.18f)
             ),
             rewards = listOf(Reward(0.13f, 0.50f, amount = 40)),
             tip = "连续折返，注意控制速度避免撞墙"
@@ -132,13 +132,13 @@ object GameLevels {
             start = BallStart(0.5f, 0.94f),
             hole = Hole(0.5f, 0.07f),
             walls = listOf(
-                Wall(0.10f, 0.20f, 0.50f, 0.026f),
-                Wall(0.40f, 0.34f, 0.50f, 0.026f),
-                Wall(0.10f, 0.48f, 0.46f, 0.026f),
-                Wall(0.46f, 0.62f, 0.44f, 0.026f),
-                Wall(0.10f, 0.76f, 0.42f, 0.026f),
+                Wall(0.00f, 0.20f, 0.60f, 0.026f),
+                Wall(0.40f, 0.34f, 0.60f, 0.026f),
+                Wall(0.00f, 0.48f, 0.56f, 0.026f),
+                Wall(0.46f, 0.62f, 0.54f, 0.026f),
+                Wall(0.00f, 0.76f, 0.52f, 0.026f),
                 Wall(0.74f, 0.70f, 0.026f, 0.20f),
-                Wall(0.26f, 0.26f, 0.026f, 0.16f)
+                Wall(0.18f, 0.26f, 0.026f, 0.16f)
             ),
             rewards = listOf(Reward(0.90f, 0.14f, amount = 50)),
             tip = "迷宫尽头的角落里藏着一颗金星"
@@ -146,19 +146,19 @@ object GameLevels {
         GameLevel(
             index = 3,
             name = "第四关 · 黑洞回廊",
-            parSec = 34,
+            parSec = 40,
             parCollisions = 12,
             start = BallStart(0.5f, 0.93f),
             hole = Hole(0.5f, 0.08f),
             walls = listOf(
-                Wall(0.10f, 0.28f, 0.52f, 0.028f),
-                Wall(0.38f, 0.48f, 0.52f, 0.028f),
-                Wall(0.10f, 0.68f, 0.52f, 0.028f)
+                Wall(0.00f, 0.28f, 0.62f, 0.028f),
+                Wall(0.38f, 0.48f, 0.62f, 0.028f),
+                Wall(0.00f, 0.68f, 0.62f, 0.028f)
             ),
             blackHoles = listOf(
-                BlackHole(0.80f, 0.39f),
-                BlackHole(0.20f, 0.58f),
-                BlackHole(0.82f, 0.79f)
+                BlackHole(0.88f, 0.39f),
+                BlackHole(0.12f, 0.58f),
+                BlackHole(0.88f, 0.79f)
             ),
             rewards = listOf(Reward(0.52f, 0.58f, amount = 60)),
             tip = "紫黑色黑洞会强力吸扯，被吸进核心就会失败"
@@ -171,12 +171,12 @@ object GameLevels {
             start = BallStart(0.5f, 0.94f),
             hole = Hole(0.5f, 0.08f),
             walls = listOf(
-                Wall(0.08f, 0.26f, 0.34f, 0.028f),
-                Wall(0.58f, 0.26f, 0.34f, 0.028f),
-                Wall(0.08f, 0.50f, 0.34f, 0.028f),
-                Wall(0.58f, 0.50f, 0.34f, 0.028f),
-                Wall(0.08f, 0.74f, 0.34f, 0.028f),
-                Wall(0.58f, 0.74f, 0.34f, 0.028f)
+                Wall(0.00f, 0.26f, 0.42f, 0.028f),
+                Wall(0.58f, 0.26f, 0.42f, 0.028f),
+                Wall(0.00f, 0.50f, 0.42f, 0.028f),
+                Wall(0.58f, 0.50f, 0.42f, 0.028f),
+                Wall(0.00f, 0.74f, 0.42f, 0.028f),
+                Wall(0.58f, 0.74f, 0.42f, 0.028f)
             ),
             flames = listOf(
                 Flame(0.40f, 0.225f, 0.20f, 0.085f, phaseMs = 0L),
@@ -188,7 +188,7 @@ object GameLevels {
                 Reward(0.50f, 0.62f, amount = 40),
                 Reward(0.50f, 0.14f, amount = 70)
             ),
-            tip = "火焰周期性喷射，等熄灭的间隙快速通过"
+            tip = "绿灯时穿过火槽，黄灯预告即将喷火"
         ),
         GameLevel(
             index = 5,
@@ -198,13 +198,13 @@ object GameLevels {
             start = BallStart(0.15f, 0.93f),
             hole = Hole(0.50f, 0.07f),
             walls = listOf(
-                Wall(0.08f, 0.78f, 0.50f, 0.028f),
-                Wall(0.42f, 0.58f, 0.50f, 0.028f),
-                Wall(0.08f, 0.38f, 0.46f, 0.028f),
-                Wall(0.40f, 0.20f, 0.52f, 0.028f)
+                Wall(0.00f, 0.78f, 0.58f, 0.028f),
+                Wall(0.42f, 0.58f, 0.58f, 0.028f),
+                Wall(0.00f, 0.38f, 0.54f, 0.028f),
+                Wall(0.40f, 0.20f, 0.60f, 0.028f)
             ),
             flames = listOf(
-                Flame(0.10f, 0.545f, 0.18f, 0.085f, periodMs = 2200L, onMs = 1100L, phaseMs = 500L)
+                Flame(0.10f, 0.545f, 0.18f, 0.085f, periodMs = 2200L, onMs = 900L, phaseMs = 500L)
             ),
             blackHoles = listOf(BlackHole(0.74f, 0.48f, rFactor = 0.058f)),
             portals = listOf(Portal(0.86f, 0.88f, 0.15f, 0.12f)),

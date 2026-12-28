@@ -16,6 +16,9 @@ import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.databinding.FragmentGameRecordsBinding
 import com.example.liangyiliang.game.data.GameScoreEntity
+import com.example.liangyiliang.game.data.LevelSummary
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -29,7 +32,7 @@ class GameRecordsFragment : Fragment() {
     private val dp: Float get() = resources.displayMetrics.density
     private val dateFormat = SimpleDateFormat("MM-dd HH:mm", Locale.getDefault())
 
-    private var allScores: List<GameScoreEntity> = emptyList()
+    private var observation: Job? = null
     private var filterMode: GameMode? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -43,13 +46,16 @@ class GameRecordsFragment : Fragment() {
 
         filterMode = savedInstanceState?.getString("filter")?.let { GameMode.of(it) } ?: filterMode
         buildFilters()
+    }
 
-        viewLifecycleOwner.lifecycleScope.launch {
+    private fun observeFilter() {
+        observation?.cancel()
+        val repo = LiangApp.instance.gameScores
+        val key = filterMode?.key
+        observation = viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                LiangApp.instance.gameScores.observeRecent().collect { scores ->
-                    allScores = scores
-                    render()
-                }
+                combine(repo.observeRecent(key), repo.observeSummary(key)) { scores, levels -> scores to levels }
+                    .collect { (scores, levels) -> render(scores, levels) }
             }
         }
     }
@@ -60,6 +66,7 @@ class GameRecordsFragment : Fragment() {
     }
 
     private fun buildFilters() {
+        observeFilter()
         val group = binding.filterGroup
         group.removeAllViews()
 
@@ -83,7 +90,6 @@ class GameRecordsFragment : Fragment() {
                 setOnClickListener {
                     filterMode = mode
                     buildFilters()
-                    render()
                 }
             }
             val params = LinearLayout.LayoutParams(
@@ -94,15 +100,14 @@ class GameRecordsFragment : Fragment() {
         }
     }
 
-    private fun render() {
+    private fun render(scores: List<GameScoreEntity>, levels: List<LevelSummary>) {
         val container = binding.listContainer
         container.removeAllViews()
 
-        val scores = allScores.filter { filterMode == null || it.mode == filterMode?.key }
 
         if (scores.isEmpty()) {
             val empty = com.example.liangyiliang.databinding.PanelStatusBinding.inflate(layoutInflater, container, false)
-            val none = allScores.isEmpty()
+            val none = filterMode == null
             empty.stateTitle.setText(if (none) R.string.game_play_empty else R.string.game_filter_empty)
             empty.stateIcon.setImageResource(R.drawable.ic_history)
             empty.stateHint.setText(if (none) R.string.game_play_hint else R.string.game_filter_hint)
@@ -111,13 +116,32 @@ class GameRecordsFragment : Fragment() {
                 if (none) parentFragmentManager.popBackStack() else {
                     filterMode = null
                     buildFilters()
-                    render()
                 }
             }
             container.addView(empty.root, LinearLayout.LayoutParams(-1, -2))
             return
         }
 
+        val runs = levels.sumOf { it.runs }
+        if (runs > 0) {
+            val hits = "%.1f".format(levels.sumOf { it.hits }.toDouble() / runs)
+            val average = GameScoring.formatTime(levels.sumOf { it.totalMs } / runs)
+            val best = levels.joinToString("    ") { "第${it.levelIndex + 1}关  ${GameScoring.formatTime(it.bestMs)}" }
+            container.addView(TextView(requireContext()).apply {
+                setBackgroundResource(R.drawable.bg_lab)
+                setTextAppearance(R.style.Text_Card)
+                val pad = (16 * dp).toInt()
+                setPadding(pad, pad, pad, pad)
+                setLineSpacing(5 * dp, 1f)
+                text = getString(R.string.maze_stats, runs, levels.sumOf { it.triples },
+                    levels.sumOf { it.wins }, average, hits, best)
+            }, LinearLayout.LayoutParams(-1, -2))
+            container.addView(TextView(requireContext()).apply {
+                setTextAppearance(R.style.Text_Section)
+                text = getString(R.string.maze_recent, scores.size)
+                setPadding(0, (16 * dp).toInt(), 0, (8 * dp).toInt())
+            })
+        }
         scores.forEach { score ->
             val card = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL

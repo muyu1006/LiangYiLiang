@@ -8,7 +8,9 @@ import kotlinx.coroutines.flow.Flow
 
 class GameRepository(private val dao: GameScoreDao) {
 
-    fun observeRecent(): Flow<List<GameScoreEntity>> = dao.observeRecent()
+    fun observeRecent(mode: String? = null): Flow<List<GameScoreEntity>> = dao.observeRecent(mode)
+
+    fun observeSummary(mode: String?) = dao.observeSummary(mode)
 
     fun observeBest(): Flow<List<LevelBest>> = dao.observeBestPerLevel()
 

@@ -25,7 +25,7 @@ object Achievements {
         Achievement("first_play", "🎮", "初出茅庐", "完成第 1 局游戏", 1, 50) { it.plays },
         Achievement("plays_10", "🕹️", "小有所成", "累计完成 10 局", 10, 100) { it.plays },
         Achievement("plays_50", "🔥", "身经百战", "累计完成 50 局", 50, 300) { it.plays },
-        Achievement("clear_1", "🏁", "闯关新手", "通过第 1 关", 1, 60) { it.levelsCleared },
+        Achievement("clear_1", "🏁", "闯关新手", "首次通过任意关卡", 1, 60) { it.levelsCleared },
         Achievement("clear_all", "👑", "迷宫大师", "通关 3 个不同关卡", 3, 300) { it.levelsCleared },
         Achievement("stars_9", "🌟", "满天星斗", "累计获得 9 颗星", 9, 200) { it.stars },
         Achievement("three_star", "✨", "完美一击", "任意关卡获得三星", 1, 120) { it.threeStars },
@@ -50,12 +50,6 @@ object Achievements {
 object AchievementEngine {
 
     fun evaluate(profile: GameProfile, stats: GameStats): List<Achievement> {
-        val claimed = profile.claimedAchievements()
-        val newly = Achievements.all.filter { it.isUnlocked(stats) && it.id !in claimed }
-        if (newly.isEmpty()) return emptyList()
-
-        profile.markAchievements(newly.map { it.id })
-        newly.forEach { profile.addCoins(it.reward) }
-        return newly
+        return profile.grantAchievements(Achievements.all.filter { it.isUnlocked(stats) })
     }
 }

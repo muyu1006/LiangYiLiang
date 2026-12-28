@@ -30,15 +30,6 @@ class GameProfile(context: Context) {
         _balance.value = next
     }
 
-    /** 余额足够时扣款并返回 true。 */
-    fun spendCoins(amount: Int): Boolean {
-        if (amount < 0 || _balance.value < amount) return false
-        val next = _balance.value - amount
-        prefs.edit().putInt(KEY_BALANCE, next).apply()
-        _balance.value = next
-        return true
-    }
-
     /** 首次升级到带钱包版本时，把历史累计金币一次性迁入余额。 */
     fun seedIfFirst(historicalEarned: Int) {
         if (prefs.getBoolean(KEY_SEEDED, false)) return
@@ -58,10 +49,12 @@ class GameProfile(context: Context) {
 
     fun buySkin(id: String, price: Int): Boolean {
         if (ownsSkin(id)) return true
-        if (!spendCoins(price)) return false
+        if (price < 0 || _balance.value < price) return false
+        val next = _balance.value - price
         val updated = ownedSkins().toMutableSet().apply { add(id) }
-        prefs.edit().putStringSet(KEY_OWNED_SKINS, updated).apply()
-        selectSkin(id)
+        prefs.edit().putStringSet(KEY_OWNED_SKINS, updated)
+            .putString(KEY_SELECTED_SKIN, id).putInt(KEY_BALANCE, next).apply()
+        _balance.value = next
         return true
     }
 
@@ -73,10 +66,14 @@ class GameProfile(context: Context) {
     fun claimedAchievements(): Set<String> =
         prefs.getStringSet(KEY_CLAIMED_ACH, emptySet())?.toSet() ?: emptySet()
 
-    fun markAchievements(ids: Collection<String>) {
-        if (ids.isEmpty()) return
-        val updated = claimedAchievements().toMutableSet().apply { addAll(ids) }
-        prefs.edit().putStringSet(KEY_CLAIMED_ACH, updated).apply()
+    fun grantAchievements(earned: List<Achievement>): List<Achievement> {
+        val claimed = claimedAchievements().toMutableSet()
+        val fresh = earned.filter { claimed.add(it.id) }
+        if (fresh.isEmpty()) return emptyList()
+        val next = _balance.value + fresh.sumOf { it.reward }
+        prefs.edit().putStringSet(KEY_CLAIMED_ACH, claimed).putInt(KEY_BALANCE, next).apply()
+        _balance.value = next
+        return fresh
     }
 
     companion object {

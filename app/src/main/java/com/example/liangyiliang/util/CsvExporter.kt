@@ -13,12 +13,17 @@ import java.util.Date
 import java.util.Locale
 
 object CsvExporter {
-    fun export(context: Context, records: List<RecordEntity>): Result<String> = runCatching {
-        require(records.isNotEmpty())
-        val name = "liangyiliang_" + SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.CHINA).format(Date()) + ".csv"
+    fun export(context: Context, records: List<RecordEntity>): Result<String> =
+        writeCsv(context, "liangyiliang_") {
+            require(records.isNotEmpty())
+            appendRows(it, records)
+        }
+
+    fun writeCsv(context: Context, prefix: String, rows: (Appendable) -> Unit): Result<String> = runCatching {
+        val name = prefix + SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.CHINA).format(Date()) + ".csv"
         fun write(output: OutputStream) = output.bufferedWriter().use {
             it.write("\uFEFF")
-            appendRows(it, records)
+            rows(it)
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
@@ -71,7 +76,7 @@ object CsvExporter {
     }
 
     // 保护表格软件中的文本列，数值列（包括负数）仍为数字。JSON 备份保留原文。
-    private fun escape(raw: String): String {
+    internal fun escape(raw: String): String {
         val value = if (raw.trimStart().firstOrNull() in listOf('=', '+', '-', '@')) "'$raw" else raw
         if (value.none { it == ',' || it == '"' || it == '\n' || it == '\r' }) return value
         return "\"" + value.replace("\"", "\"\"") + "\""

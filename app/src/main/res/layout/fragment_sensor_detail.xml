@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <LinearLayout style="@style/Header">
+        <ImageButton android:id="@+id/btnBack" style="@style/ActionIcon.Back" android:contentDescription="@string/action_back"/>
+        <TextView android:id="@+id/tvTitle" style="@style/Text.Title" android:layout_width="0dp"
+            android:layout_weight="1" android:layout_height="wrap_content" android:maxLines="2" android:ellipsize="end"/>
+        <Button android:id="@+id/export" style="@style/Action.More" android:text="@string/lab_export"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false"
+        android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingBottom="24dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <LinearLayout style="@style/LabPanel">
+                <TextView android:id="@+id/state" style="@style/Text.Section" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:textColor="@color/accent"/>
+                <TextView android:id="@+id/range" style="@style/LabLine"/>
+                <com.example.liangyiliang.ui.lab.LabPlot android:id="@+id/plot" android:layout_width="match_parent"
+                    android:layout_height="156dp" android:layout_marginTop="8dp"/>
+                <LinearLayout android:id="@+id/stats" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="8dp"/>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp">
+                    <Button android:id="@+id/toggle" style="@style/Action" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content"/>
+                    <Button android:id="@+id/reset" style="@style/Action.Secondary" android:layout_width="0dp"
+                        android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:text="@string/lab_reset"/>
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/trialPanel" style="@style/LabPanel" android:background="@drawable/bg_lab">
+                <TextView android:id="@+id/trialTitle" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/steps" style="@style/LabLine"/>
+                <TextView android:id="@+id/result" style="@style/LabLine" android:textColor="@color/text_primary"/>
+                <Button android:id="@+id/baseline" style="@style/Action.Secondary" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="10dp"/>
+            </LinearLayout>
+            <LinearLayout style="@style/LabPanel">
+                <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/lab_theory"/>
+                <TextView android:id="@+id/theory" style="@style/LabLine"/>
+                <TextView style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp" android:text="@string/lab_device"/>
+                <TextView android:id="@+id/hardware" style="@style/LabLine" android:textIsSelectable="true"/>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

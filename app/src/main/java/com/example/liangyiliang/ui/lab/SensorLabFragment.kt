@@ -16,7 +16,8 @@ import com.example.liangyiliang.databinding.FragmentSensorLabBinding
 import com.example.liangyiliang.databinding.ItemSensorRowBinding
 import com.example.liangyiliang.ui.BaseScreenFragment
 import com.example.liangyiliang.util.Format
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.example.liangyiliang.MainActivity
+import androidx.core.os.bundleOf
 import kotlin.math.sqrt
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -35,7 +36,6 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     private data class Entry(val title: String, val type: Int? = null, val sensor: Sensor? = null)
     private val entries = mutableListOf<Entry>()
     private val visible = mutableMapOf<Sensor, ItemSensorRowBinding>()
-    private var detail: androidx.appcompat.app.AlertDialog? = null
 
     private val triaxialTypes = setOf(
         Sensor.TYPE_ACCELEROMETER,
@@ -69,7 +69,7 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
         val registered = try {
             sensor.reportingMode != Sensor.REPORTING_MODE_ONE_SHOT &&
                 sensorManager.registerListener(this, sensor, SensorManager.SENSOR_DELAY_UI)
-        } catch (_: SecurityException) {
+        } catch (_: RuntimeException) {
             false
         }
         row.tvStatus.setText(if (registered) R.string.lab_available else R.string.lab_unreadable)
@@ -89,8 +89,6 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
     }
 
     override fun onDestroyView() {
-        detail?.dismiss()
-        detail = null
         binding.sensors.adapter = null
         visible.clear()
         entries.clear()
@@ -235,12 +233,14 @@ class SensorLabFragment : BaseScreenFragment(), SensorEventListener {
             appendLine("${getString(R.string.lab_intervals)}：${sensor.minDelay} / ${sensor.maxDelay} μs")
             append("${getString(R.string.lab_dynamic)}：${if (sensor.isDynamicSensor) getString(R.string.lab_available) else "否"}")
         }
-        detail = MaterialAlertDialogBuilder(requireContext())
-            .setIcon(R.drawable.ic_info)
-            .setTitle(displayName)
-            .setMessage(message)
-            .setPositiveButton(android.R.string.ok, null)
-            .show()
+        (requireActivity() as MainActivity).open(SensorDetailFragment().apply {
+            arguments = bundleOf(
+                "title" to displayName, "hardware" to message, "name" to sensor.name,
+                "index" to sensorManager.getSensorList(Sensor.TYPE_ALL).indexOf(sensor),
+                "type" to sensor.type, "unit" to unitOf(sensor.type),
+                "axes" to if (sensor.type in triaxialTypes) 3 else 1
+            )
+        })
     }
 
     private fun unitOf(type: Int): String = when (type) {

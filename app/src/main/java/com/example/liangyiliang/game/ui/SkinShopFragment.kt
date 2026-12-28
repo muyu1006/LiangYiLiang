@@ -17,11 +17,14 @@ import com.example.liangyiliang.LiangApp
 import com.example.liangyiliang.R
 import com.example.liangyiliang.game.skin.BallSkin
 import com.example.liangyiliang.game.skin.BallSkins
+import androidx.appcompat.app.AlertDialog
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
 /** 皮肤商店：金币购买、装备小球皮肤。 */
 class SkinShopFragment : Fragment() {
 
+    private var purchase: AlertDialog? = null
     private var listContainer: LinearLayout? = null
     private var balanceValue: TextView? = null
 
@@ -92,8 +95,15 @@ class SkinShopFragment : Fragment() {
         val profile = LiangApp.instance.profile
         box.removeAllViews()
 
-        BallSkins.all.forEach { skin ->
-            val owned = profile.ownsSkin(skin.id)
+        val ownedIds = profile.ownedSkins()
+        val balance = profile.balance.value
+        BallSkins.all.sortedBy { when {
+            it.id == profile.selectedSkinId -> 0
+            it.id in ownedIds -> 1
+            it.price <= balance -> 2
+            else -> 3
+        } }.forEach { skin ->
+            val owned = skin.id in ownedIds
             val selected = profile.selectedSkinId == skin.id
 
             val card = LinearLayout(context).apply {
@@ -148,9 +158,11 @@ class SkinShopFragment : Fragment() {
                     isClickable = false
                 }
                 owned -> GameUi.button(context, "装备", false)
+                skin.price > balance -> GameUi.button(context, "差 ${skin.price - balance} 币", false)
                 else -> GameUi.button(context, "${skin.price} 金币", true)
             }
             if (!selected) action.setOnClickListener { onAction(skin) }
+            if (!owned && balance < skin.price) desc.append("\n售价 ${skin.price} 金币")
 
             card.addView(preview)
             card.addView(textCol)
@@ -168,27 +180,23 @@ class SkinShopFragment : Fragment() {
                 Toast.makeText(requireContext(), "已装备「${skin.name}」", Toast.LENGTH_SHORT).show()
                 renderSkins()
             }
+            profile.balance.value < skin.price ->
+                Toast.makeText(requireContext(), "通关或解锁成就可获得金币", Toast.LENGTH_SHORT).show()
             else -> {
-                val ok = profile.buySkin(skin.id, skin.price)
-                if (ok) {
-                    Toast.makeText(
-                        requireContext(),
-                        "购买成功，已装备「${skin.name}」",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    renderSkins()
-                } else {
-                    Toast.makeText(
-                        requireContext(),
-                        "金币不足，再玩几局或完成成就攒金币吧",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
+                purchase = MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("购买「${skin.name}」？")
+                    .setMessage("花费 ${skin.price} 金币，购买后余额 ${profile.balance.value - skin.price}。")
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton("购买并装备") { _, _ ->
+                        if (profile.buySkin(skin.id, skin.price)) renderSkins()
+                    }.show()
             }
         }
     }
 
     override fun onDestroyView() {
+        purchase?.dismiss()
+        purchase = null
         super.onDestroyView()
         listContainer = null
         balanceValue = null

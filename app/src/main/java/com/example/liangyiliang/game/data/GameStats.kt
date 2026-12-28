@@ -15,3 +15,8 @@ data class GameStats(
     val versusWins: Int = 0,
     val levelsCleared: Int = 0
 )
+
+data class LevelSummary(
+    val levelIndex: Int, val runs: Int, val wins: Int, val hits: Long,
+    val totalMs: Long, val bestMs: Long, val triples: Int
+)

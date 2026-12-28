@@ -28,8 +28,16 @@ interface GameScoreDao {
     @Insert
     suspend fun insert(score: GameScoreEntity): Long
 
-    @Query("SELECT * FROM game_scores ORDER BY createdAt DESC LIMIT 100")
-    fun observeRecent(): Flow<List<GameScoreEntity>>
+    @Query("SELECT * FROM game_scores WHERE :mode IS NULL OR mode = :mode ORDER BY createdAt DESC, id DESC LIMIT 100")
+    fun observeRecent(mode: String? = null): Flow<List<GameScoreEntity>>
+
+    @Query("""
+        SELECT levelIndex, COUNT(*) AS runs, SUM(won) AS wins, SUM(collisions) AS hits,
+               SUM(timeMs) AS totalMs, MIN(timeMs) AS bestMs,
+               SUM(CASE WHEN stars >= 3 THEN 1 ELSE 0 END) AS triples
+        FROM game_scores WHERE :mode IS NULL OR mode = :mode GROUP BY levelIndex ORDER BY levelIndex
+    """)
+    fun observeSummary(mode: String?): Flow<List<LevelSummary>>
 
     @Query(
         """

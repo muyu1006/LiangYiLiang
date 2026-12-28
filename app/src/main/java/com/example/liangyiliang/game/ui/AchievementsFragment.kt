@@ -86,14 +86,24 @@ class AchievementsFragment : Fragment() {
         val context = requireContext()
         box.removeAllViews()
 
-        val claimed = LiangApp.instance.profile.claimedAchievements()
+        val profile = LiangApp.instance.profile
+        com.example.liangyiliang.game.profile.AchievementEngine.evaluate(profile, stats)
+        val claimed = profile.claimedAchievements()
         val unlockedCount = Achievements.all.count { it.isUnlocked(stats) }
         val totalReward = Achievements.all
             .filter { it.isUnlocked(stats) }
             .sumOf { it.reward }
         summaryValue?.text = getString(R.string.achievement_total, unlockedCount, Achievements.all.size)
 
-        Achievements.all.forEach { ach ->
+        val groups = Achievements.all.partition { !it.isUnlocked(stats) }
+        val ordered = groups.first.sortedByDescending { it.progress(stats).toFloat() / it.target } + groups.second
+        ordered.forEachIndexed { index, ach ->
+            if (index == 0 || index == groups.first.size) {
+                val heading = if (index < groups.first.size) "进行中 · 按完成比例" else "已解锁 · 共 $totalReward 金币"
+                box.addView(GameUi.label(context, heading, 15f, R.color.text_primary).apply {
+                    setPadding(0, GameUi.dp(context, 16), 0, GameUi.dp(context, 10))
+                })
+            }
             val unlocked = ach.isUnlocked(stats)
             val current = ach.progress(stats)
 
